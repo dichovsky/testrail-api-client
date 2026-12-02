@@ -33,6 +33,30 @@ If you set both, the flag takes precedence.
 The same value sets a separate response-body deadline. Use a positive integer up to `300000` milliseconds.
 See [SDK configuration](SDK.md#configuration) for timeout behavior and response-body limits.
 
+### Private servers and plain HTTP
+
+By default, the CLI blocks TestRail servers on private, loopback, and on-premise addresses. It also requires HTTPS.
+An operator can lift each block with one environment variable. No flag lifts these blocks.
+
+| Variable                       | Effect when set to `1`                                                    |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| `TESTRAIL_ALLOW_PRIVATE_HOSTS` | Allows private, loopback, and on-premise addresses. Disables DNS pinning. |
+| `TESTRAIL_ALLOW_INSECURE_HTTP` | Allows an `http://` base URL. HTTP sends the API key in cleartext.        |
+
+Each variable accepts only `1`, `0`, empty, or unset. Other values fail before authentication.
+Set these variables in the shell or CI environment. Do not add them to individual commands.
+A dry run also needs a variable when the base URL uses `http://`, a private IP address, or `localhost`. The CLI checks these before the preview. It checks DNS answers only when it sends a request.
+
+While `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` is set, the CLI rejects `--base-url`. Set `TESTRAIL_BASE_URL` instead.
+Thus, a flag cannot send credentials to a different internal host.
+
+Use plain HTTP only on an isolated network. Node.js prints a warning to stderr for each command that uses HTTP.
+`--quiet` does not suppress this warning. To hide all Node.js warnings, set `NODE_NO_WARNINGS=1`.
+See [Private servers](NETWORKING.md#private-servers) for the checks that `TESTRAIL_ALLOW_PRIVATE_HOSTS` disables.
+
+If your server uses a certificate from an internal certificate authority, keep HTTPS.
+Set [`NODE_EXTRA_CA_CERTS`](NETWORKING.md#proxies-and-custom-certificate-authorities) to your PEM bundle instead.
+
 ## Write payloads
 
 Use exactly one JSON source for an action that needs a body:
