@@ -149,15 +149,17 @@ Check the compact index below first. Read `./reference/payload-schemas.yaml` onl
 ```yaml
 # compact schema index
 schemas:
-- {s: AddCasePayloadSchema, a: "case add", req: [title], opt: 9, ref: "./reference/payload-schemas.yaml#addcasepayloadschema"}
-- {s: AddCasesBulkPayloadSchema, a: "case add-bulk", container: array, item_req: [title], item_opt: 9, ref: "./reference/payload-schemas.yaml#addcasesbulkpayloadschema"}
-- {s: UpdateCasePayloadSchema, a: "case update", req: [], opt: 11, ref: "./reference/payload-schemas.yaml#updatecasepayloadschema"}
+- {s: AddCasePayloadSchema, a: "case add", req: [title], opt: 10, ref: "./reference/payload-schemas.yaml#addcasepayloadschema"}
+- {s: AddCasesBulkPayloadSchema, a: "case add-bulk", container: array, item_req: [title], item_opt: 10, ref: "./reference/payload-schemas.yaml#addcasesbulkpayloadschema"}
+- {s: UpdateCasePayloadSchema, a: "case update", req: [], opt: 12, ref: "./reference/payload-schemas.yaml#updatecasepayloadschema"}
 - {s: UpdateCasesPayloadSchema, a: "case update-bulk", req: [case_ids], opt: 11, ref: "./reference/payload-schemas.yaml#updatecasespayloadschema"}
 - {s: DeleteCasesPayloadSchema, a: "case delete-bulk", req: [case_ids], opt: 0, ref: "./reference/payload-schemas.yaml#deletecasespayloadschema"}
 - {s: CopyCasesToSectionPayloadSchema, a: "case copy-to-section", req: [case_ids], opt: 0, ref: "./reference/payload-schemas.yaml#copycasestosectionpayloadschema"}
 - {s: MoveCasesToSectionPayloadSchema, a: "case move-to-section", req: [case_ids, suite_id], opt: 0, ref: "./reference/payload-schemas.yaml#movecasestosectionpayloadschema"}
-- {s: AddRunPayloadSchema, a: "run add", req: [name], opt: 10, ref: "./reference/payload-schemas.yaml#addrunpayloadschema"}
-- {s: UpdateRunPayloadSchema, a: "run update", req: [], opt: 10, ref: "./reference/payload-schemas.yaml#updaterunpayloadschema"}
+- {s: AddRunPayloadSchema, a: "run add", req: [name], opt: 11, ref: "./reference/payload-schemas.yaml#addrunpayloadschema"}
+- {s: UpdateRunPayloadSchema, a: "run update", req: [], opt: 11, ref: "./reference/payload-schemas.yaml#updaterunpayloadschema"}
+- {s: RerunRunPayloadSchema, a: "run rerun", req: [], opt: 5, ref: "./reference/payload-schemas.yaml#rerunrunpayloadschema"}
+- {s: AddCasesToRunPayloadSchema, a: "run add-cases", req: [case_ids], opt: 0, ref: "./reference/payload-schemas.yaml#addcasestorunpayloadschema"}
 - {s: UpdateTestLabelsPayloadSchema, a: "test update-labels", req: [labels], opt: 0, ref: "./reference/payload-schemas.yaml#updatetestlabelspayloadschema"}
 - {s: UpdateTestsLabelsPayloadSchema, a: "test update-labels-bulk", req: [test_ids, labels], opt: 0, ref: "./reference/payload-schemas.yaml#updatetestslabelspayloadschema"}
 - {s: AddResultPayloadSchema, a: "result add", req: [], opt: 7, ref: "./reference/payload-schemas.yaml#addresultpayloadschema"}
@@ -165,12 +167,14 @@ schemas:
 - {s: AddResultsPayloadSchema, a: "result add-bulk-by-test", req: [results], opt: 0, ref: "./reference/payload-schemas.yaml#addresultspayloadschema"}
 - {s: AddResultPayloadSchema, a: "result add-by-test", req: [], opt: 7, ref: "./reference/payload-schemas.yaml#addresultpayloadschema"}
 - {s: EditResultPayloadSchema, a: "result edit", req: [], opt: 7, ref: "./reference/payload-schemas.yaml#editresultpayloadschema"}
+- {s: UpdateResultsPayloadSchema, a: "result update-bulk", req: [results], opt: 0, ref: "./reference/payload-schemas.yaml#updateresultspayloadschema"}
 - {s: AddPlanPayloadSchema, a: "plan add", req: [name], opt: 6, ref: "./reference/payload-schemas.yaml#addplanpayloadschema"}
 - {s: UpdatePlanPayloadSchema, a: "plan update", req: [], opt: 6, ref: "./reference/payload-schemas.yaml#updateplanpayloadschema"}
 - {s: AddPlanEntryPayloadSchema, a: "plan add-entry", req: [], opt: 12, ref: "./reference/payload-schemas.yaml#addplanentrypayloadschema"}
 - {s: AddRunToPlanEntryPayloadSchema, a: "plan add-run-to-entry", req: [config_ids], opt: 8, ref: "./reference/payload-schemas.yaml#addruntoplanentrypayloadschema"}
 - {s: UpdatePlanEntryPayloadSchema, a: "plan update-entry", req: [], opt: 9, ref: "./reference/payload-schemas.yaml#updateplanentrypayloadschema"}
 - {s: UpdateRunInPlanEntryPayloadSchema, a: "plan update-run-in-entry", req: [], opt: 8, ref: "./reference/payload-schemas.yaml#updateruninplanentrypayloadschema"}
+- {s: RerunPlanPayloadSchema, a: "plan rerun", req: [], opt: 5, ref: "./reference/payload-schemas.yaml#rerunplanpayloadschema"}
 - {s: AddSectionPayloadSchema, a: "section add", req: [name], opt: 3, ref: "./reference/payload-schemas.yaml#addsectionpayloadschema"}
 - {s: UpdateSectionPayloadSchema, a: "section update", req: [], opt: 2, ref: "./reference/payload-schemas.yaml#updatesectionpayloadschema"}
 - {s: MoveSectionPayloadSchema, a: "section move", req: [], opt: 2, ref: "./reference/payload-schemas.yaml#movesectionpayloadschema"}
@@ -253,13 +257,18 @@ Do not combine `--all` with `--limit` or `--offset`. Use `--page-size` and `--st
 
 The aggregate safety flags are `--max-pages`, `--max-items`, `--max-duration-ms`, and `--max-bytes`.
 The default limits are 250 items per page, offset 0, 100 pages, 25,000 items, 5 minutes, and 100 MiB.
-The hard maximums are 250 items per page, 5 minutes, and 1 GiB.
+The hard maximums are 500 items per page, 5 minutes, and 1 GiB. Servers earlier than TestRail 10.10 reject more than 250 items per page.
 The CLI prints no partial array if a limit, continuation, request, or page check fails.
 In the SDK, pagination failures throw `TestRailPaginationError` with reason `max_pages`, `max_items`, `max_duration`, `max_bytes`, `invalid_page`, `invalid_continuation`, or `non_progress`.
 
 The pagination registry includes cases, case history, project BDDs, projects, suites, sections, plans, runs, tests, and milestones.
 It also includes all three result lists, labels, shared steps, shared-step history, and case/run/plan attachments.
 It also includes global users, datasets, variables, roles, groups, and case statuses.
+The registry includes the test states of a run (`result test-states`).
+
+For TestRail 10.10, add `--use-cursor` to `--page` or `--all` to use cursor pagination. A `--page` result has `nextCursor`. Pass it as `--cursor` to get the next page.
+Do not combine the cursor flags with `--offset` or `--start-offset`. Labels, datasets, variables, roles, groups, shared-step history, and case statuses have no cursor flags.
+Use `--view compact` or `--fields <names>` on supported list actions to get smaller rows. Read the command `--help` for the actions that accept them.
 Shared-step history, datasets, variables, roles, groups, and case statuses use response-driven pagination.
 For these endpoints, `--all` accepts safety limits but rejects `--page-size` and `--start-offset`. The `--page` mode rejects `--limit` and `--offset`.
 Test attachments, plan-entry attachments, project user lists, and standard metadata, configuration, and report lists do not support `--page` or `--all`.

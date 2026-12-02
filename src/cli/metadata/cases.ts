@@ -7,7 +7,13 @@ import {
     CopyCasesToSectionPayloadSchema,
     MoveCasesToSectionPayloadSchema,
 } from '../../schemas.js';
-import { handleCaseGet, handleCaseList, handleCaseHistory, handleCaseTitles } from '../handlers/case.js';
+import {
+    handleCaseGet,
+    handleCaseList,
+    handleCaseHistory,
+    handleCaseTitles,
+    handleCaseCount,
+} from '../handlers/case.js';
 import {
     handleCaseAdd,
     handleCaseAddBulk,
@@ -34,6 +40,7 @@ import { defineActions } from './types.js';
  *   [9] delete-bulk     — write (destructive)
  *   [10] copy-to-section — write
  *   [11] move-to-section — write
+ *   [12] count           — read (TestRail 10.9+)
  */
 export const caseReadActions = defineActions([
     {
@@ -66,8 +73,12 @@ export const caseReadActions = defineActions([
             { name: 'updated-before' },
             { name: 'updated-by' },
             { name: 'label-id' },
+            { name: 'status-id' },
+            { name: 'assignedto-id' },
             { name: 'refs' },
             { name: 'filter' },
+            { name: 'view' },
+            { name: 'fields' },
         ],
         isWrite: false,
         handler: handleCaseList,
@@ -89,6 +100,35 @@ export const caseReadActions = defineActions([
         apiEndpoint: 'GET get_case_titles',
         isWrite: false,
         handler: handleCaseTitles,
+    },
+    {
+        resource: 'case',
+        action: 'count',
+        summary: 'Count the cases that match the case list filters, without reading them (TestRail 10.9+)',
+        pathParams: [],
+        apiEndpoint: 'GET get_cases_count/{project_id}',
+        flags: [
+            { name: 'project-id', required: true },
+            { name: 'suite-id' },
+            { name: 'section-id' },
+            { name: 'type-id' },
+            { name: 'priority-id' },
+            { name: 'template-id' },
+            { name: 'milestone-id' },
+            { name: 'created-after' },
+            { name: 'created-before' },
+            { name: 'created-by' },
+            { name: 'updated-after' },
+            { name: 'updated-before' },
+            { name: 'updated-by' },
+            { name: 'label-id' },
+            { name: 'status-id' },
+            { name: 'assignedto-id' },
+            { name: 'refs' },
+            { name: 'filter' },
+        ],
+        isWrite: false,
+        handler: handleCaseCount,
     },
 ]);
 

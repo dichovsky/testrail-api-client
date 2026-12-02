@@ -3,10 +3,10 @@ import type { Project } from '../types.js';
 import { ProjectSchema } from '../schemas.js';
 import type { AddProjectPayload, UpdateProjectPayload } from '../schemas.js';
 import { validateId } from '../validation.js';
-import type { Page, PaginatedRequestOptions } from '../pagination.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
 import { createPaginatedListExecutor } from './paginated-list.js';
 
-export interface GetProjectsOptions {
+export interface GetProjectsOptions extends CursorPaginationOptions {
     /** `true` to return only completed projects, `false` for active projects. */
     isCompleted?: boolean;
     limit?: number;
@@ -29,6 +29,7 @@ export const PROJECTS_PAGINATION = createPaginatedListExecutor<
     itemSchema: ProjectSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: (_args, options) => ({
         operation: 'get_projects',
         query: {
@@ -105,7 +106,11 @@ export class ProjectModule {
         });
     }
 
-    /** @testrail POST delete_project/{project_id} */
+    /**
+     * TestRail 10.10 Cloud queues the deletion. The project can stay readable
+     * for some time after this method returns.
+     * @testrail POST delete_project/{project_id}
+     */
     async deleteProject(projectId: number): Promise<void> {
         validateId(projectId, 'projectId');
         await this.client.request<void>({ method: 'POST', endpoint: `delete_project/${projectId}` });

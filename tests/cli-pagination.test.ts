@@ -103,7 +103,7 @@ describe('CLI pagination modes', () => {
         [{ limit: ' 5' }, '--limit must be a positive safe integer (got:  5)'],
         [{ limit: '' }, '--limit must be a positive safe integer (got: (empty))'],
         [{ limit: '0' }, '--limit must be a positive safe integer (got: 0)'],
-        [{ limit: '251' }, '--limit must not exceed 250 (got: 251)'],
+        [{ limit: '501' }, '--limit must not exceed 500 (got: 501)'],
         [{ limit: '99999999999999999999' }, '--limit must be a safe integer (got: 99999999999999999999)'],
         [{ limit: true }, '--limit requires a value.'],
         [{ offset: 'ten' }, '--offset must be a non-negative safe integer (got: ten)'],

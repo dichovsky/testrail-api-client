@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { zObject, type KnownResponse } from './common.js';
 
 // ── Milestone Schema ──────────────────────────────────────────────────────────
 
@@ -42,6 +42,17 @@ export const MilestoneSchema = zObject({
     ...MilestoneBaseSchema.shape,
     milestones: z.array(MilestoneNodeSchema).nullish(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_milestones`. The
+// field list matches the documentation and a 10.10.2 response.
+export const MilestoneCompactSchema = zObject({
+    id: z.number(),
+    name: z.string(),
+    is_completed: z.boolean(),
+    due_on: z.number().nullish(),
+});
+
+export type MilestoneCompact = KnownResponse<typeof MilestoneCompactSchema>;
 
 // ── Milestone write payloads ──────────────────────────────────────────────────
 

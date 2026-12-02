@@ -191,6 +191,7 @@ which exceeds the 95% compatibility target.
 ## Known gaps against TestRail 10.8-10.10 (checked 2026-11-21)
 
 This section compares the client with the upstream documentation on 2026-11-21.
+[TestRail 10.8-10.10 update (2026-12-02)](#testrail-108-1010-update-2026-12-02) closes most of these gaps.
 The sources were the API reference (27 articles, 135 operations), the
 "Introduction to the TestRail API" article, and the release notes after 10.7.0.
 Those notes cover Cloud 10.7.1 through 10.10.2 and Server 10.7.1 through 10.9.0.
@@ -375,3 +376,105 @@ with identical errors and no output. This existing behavior was preserved.
 The check saved counts and page metadata only. User records and credentials
 were not saved. Older servers and projects with more than 250 users remain
 outside this live check.
+
+## TestRail 10.8-10.10 update (2026-12-02)
+
+This update adds the TestRail 10.8, 10.9, and 10.10 API changes to the client.
+The sources were the release notes through 10.10.3 and the Results, Runs, Plans, Cases, Attachments, BDDs, and Milestones reference articles.
+They also included the "Introduction to the TestRail API" article.
+TestRail 10.10.2 and 10.10.3 are hotfix releases. Their release notes contain no REST API changes.
+
+### Added
+
+- **Nine operations**, each with an SDK method, a CLI command, and a skill recipe. The inventory now has 142 operations; the CLI has 143 actions.
+
+    | Operation                     | SDK method                                   | CLI command                  |
+    | ----------------------------- | -------------------------------------------- | ---------------------------- |
+    | `update_results/{run_id}`     | `results.updateResults()`                    | `result update-bulk`         |
+    | `get_test_states_for_run`     | `results.getTestStatesForRun()` (+ page/all) | `result test-states`         |
+    | `rerun_run`                   | `runs.rerunRun()`                            | `run rerun`                  |
+    | `rerun_plan`                  | `plans.rerunPlan()`                          | `plan rerun`                 |
+    | `add_cases_to_run`            | `runs.addCasesToRun()`                       | `run add-cases`              |
+    | `get_cases_count`             | `cases.getCasesCount()`                      | `case count`                 |
+    | `get_bdds_count`              | `bdd.getBddsCount()`                         | `bdd count`                  |
+    | `delete_attachments_for_run`  | `attachments.deleteAttachmentsForRun()`      | `attachment delete-for-run`  |
+    | `delete_attachments_for_plan` | `attachments.deleteAttachmentsForPlan()`     | `attachment delete-for-plan` |
+
+- **List filters** from the reference tables: case `status_id` and `assignedto_id`; run `assignedto_id`, `updated_after`, and `updated_by`; milestone `updated_after` and `updated_by` (one user ID); and result `assignedto_id` and `created_by`.
+- **Release-note filters:** `updated_after` on plans, BDDs, and the three result lists. The release notes document these filters, but the reference tables do not. The client sends them only when the caller sets them.
+- **Response fields:** case `version`, `is_ai_generated`, and `is_ai_automated`; run `version` and `updated_by`. Write payloads accept `version` on cases and runs.
+- **`delete_attachments_from_closed`** as the JSON body field of the three attachment delete operations.
+- **Page size 500.** `MAX_PAGINATION_LIMIT` is 500. The default page size stays 250, so that aggregates also work on earlier servers.
+- **Cursor pagination** on the 19 registered endpoints that the introduction article lists and that accept request controls. The inventory marks them with `"cursor": true`.
+- **Compact view** (`view`) on the seven documented endpoints, with compact row schemas, and **field selection** (`fields`) on cases, runs, and the three result lists.
+
+### Decisions on conflicting sources
+
+- `update_results`: the reference shows no path parameter, names the array `result` in its table, and documents a partial-success `{ updated, failed }` response.
+  The checked 10.10.2 instance contradicts all three. It requires `run_id` in the path, rejects `result` and requires `results`, and returns the updated results as a list.
+  It also rejects the whole batch with HTTP 400 when one entry is invalid. The client follows the server: `updateResults(runId, payload)` returns `Result[]`.
+  A successful response that is not a list causes an indeterminate-outcome `TestRailApiError`, as for `add_cases`.
+- Attachment deletes: on a closed run without `delete_attachments_from_closed`, the checked instance answers `delete_attachment` and `delete_attachments_for_run` with HTTP 200 and an `error` body, and deletes nothing.
+  The reference does not document this response. The three delete methods throw `TestRailApiError` for it.
+- Case `version`: the reference documents a string. The checked 10.10.2 instance returned an integer on all 500 sampled cases. The schema accepts both.
+- `use_cursor`: the introduction says "Set to `true`". The checked instance rejected `use_cursor=true` as "not a valid boolean" and accepted `use_cursor=1`. The client sends `1`.
+- Milestone `updated_by` accepts one user ID. The other `updated_by` filters accept a list.
+- Run `status_id`, `label_id`, and `priority_id`, and result `updated_by`, stay unmodeled. The reference documents them for 10.8, but the checked 10.10.2 instance rejects each one with HTTP 400 "Filter '<name>' is not supported for <endpoint>".
+- `get_tests` `assigned_to_id` stays unmodeled. The Tests article lists the filter under `get_test`, not `get_tests`.
+
+### Live check (2026-12-02)
+
+A read-only check used one TestRail `10.10.2` instance. It sent only GET requests and saved counts, keys, and value types. It saved no records, instance URL, or credentials.
+
+| Check                                                 | Result                                                                                                               |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `limit=500` and `limit=501`                           | 500 rows; HTTP 400 "Field :limit is too large (maximum 500)."                                                        |
+| `use_cursor=1` on cases, runs, projects               | Envelope without `offset`; `_links.next` with `limit` and a 60-character `cursor`                                    |
+| Three cursor pages of runs                            | Distinct IDs in descending order                                                                                     |
+| A cursor request without `limit`                      | The server used `limit=250`                                                                                          |
+| `offset` with `use_cursor`                            | HTTP 400 "Field :cursor cannot be combined with the offset parameter."                                               |
+| An invalid cursor                                     | HTTP 400 "Field :cursor is not a valid pagination cursor."                                                           |
+| `use_cursor=1` on `get_labels`                        | Ordinary offset envelope: the endpoint ignores cursor pagination                                                     |
+| `view=compact`                                        | Exactly the documented compact fields on cases, runs, milestones, sections, and suites                               |
+| `view=bogus`                                          | HTTP 400                                                                                                             |
+| `fields=id,title`                                     | Rows with only `id` and `title`; the next link keeps `fields`                                                        |
+| `get_cases_count`, `get_bdds_count`                   | `{ count, pages, requests }`; `pages` follows a supplied `limit`                                                     |
+| `get_test_states_for_run`                             | `results` envelope with full result rows, in offset and cursor modes                                                 |
+| Run `status_id`, `label_id`, `priority_id`            | HTTP 400 "Filter '<name>' is not supported for get_runs"                                                             |
+| Run `assignedto_id`, `updated_after`, `updated_by`    | Accepted                                                                                                             |
+| Result `updated_by` on all three routes               | HTTP 400 "Filter 'updated_by' is not supported for <endpoint>"                                                       |
+| Result `assignedto_id`, `created_by`, `updated_after` | Accepted on all three routes                                                                                         |
+| Plan and BDD `updated_after`                          | Accepted                                                                                                             |
+| Compact `get_results_for_run`                         | The documented fields and an undocumented `case_id`                                                                  |
+| Smoke test of the built client                        | Cursor and offset aggregates of 725 cases agree; compact, field-selection, and count reads report no schema mismatch |
+
+### Live write check (2026-12-03)
+
+A second check sent write operations to the same instance. All writes stayed in throwaway projects. Each project was deleted after the check.
+The check saved status codes, server error messages, response keys, value types, and counts. It saved no records, instance URL, or credentials.
+
+| Check                                                              | Result                                                                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `update_results` without a path parameter                          | HTTP 400 "Field :run_id is a required field." (also with `run_id` in the body)                               |
+| `update_results/{run_id}` with valid entries                       | HTTP 200; list of the updated result rows; the new values round-trip                                         |
+| `update_results/{run_id}` with one unknown or foreign result       | HTTP 400 "...contains one or more invalid results..."; no entry applied                                      |
+| `update_results/{run_id}` with status Untested, or empty `results` | HTTP 400                                                                                                     |
+| `update_results/{run_id}` with the key `result`                    | HTTP 400 "Field :results cannot be empty"                                                                    |
+| `add_cases_to_run`                                                 | The run, with one test for each distinct case ID                                                             |
+| `rerun_run` without a body, and with `status_ids` and `name`       | A new run that copies all tests, or only the tests with the given status                                     |
+| `rerun_run` on a closed run                                        | A new run                                                                                                    |
+| `rerun_run` on a run of a plan                                     | HTTP 403 "...Please use API endpoints for test plan entries."                                                |
+| `rerun_plan` without a body, and with `name`                       | A new plan with the same entries                                                                             |
+| `delete_attachments_for_run`, `delete_attachments_for_plan`        | `{ deleted_count }`; the plan count includes the attachments of its runs                                     |
+| Attachment deletes on a closed run without the flag                | HTTP 200 with an `error` body; nothing deleted                                                               |
+| Attachment deletes on a closed run with the flag                   | Single delete: HTTP 200 without a body. Run delete: `{ deleted_count }`                                      |
+| `delete_project`                                                   | HTTP 200; the project stays readable. A second call: HTTP 400 "This project is already queued for deletion." |
+| `get_attachments_for_run` after one upload                         | Two rows for the one upload (`size: 2`)                                                                      |
+| Schema check of all responses                                      | No mismatch other than the refused-delete `error` body                                                       |
+
+### Remaining gaps
+
+- Datasets, groups, roles, and variables keep response-driven pagination. The introduction now lists them under offset and cursor pagination, but the client sends no request controls to them.
+- The introduction lists `get_attachments_for_section`, `get_all_runs`, and `get_all_suites`. No reference article documents their paths or parameters.
+- The count methods do not send `limit`, although the checked instance used it to compute `pages`.
+- `get_attachments_for_run` can list one upload as two rows. The client returns the rows as the server sends them.

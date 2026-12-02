@@ -1,18 +1,36 @@
 import { z } from 'zod';
 import { TestRailClientCore } from '../client-core.js';
-import { TestRailValidationError } from '../errors.js';
-import type { Page, PaginatedRequestOptions } from '../pagination.js';
-import type { AddResultPayload, AddResultsForCasesPayload, AddResultsPayload, EditResultPayload } from '../schemas.js';
-import { ResultSchema } from '../schemas.js';
-import type { GetResultsForRunOptions, GetResultsOptions, Result } from '../types.js';
+import { HTTP_OK_STATUS } from '../constants.js';
+import { TestRailApiError, TestRailValidationError } from '../errors.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
+import type {
+    AddResultPayload,
+    AddResultsForCasesPayload,
+    AddResultsPayload,
+    EditResultPayload,
+    UpdateResultsPayload,
+} from '../schemas.js';
+import { ResultCompactSchema, ResultSchema, type ResultCompact } from '../schemas.js';
+import type { GetResultsForRunOptions, GetResultsOptions, Result, FieldSelection, CompactView } from '../types.js';
 import { serializeIdFilter } from '../utils.js';
 import { validateId, validateTimestamp } from '../validation.js';
-import { createPaginatedListExecutor } from './paginated-list.js';
+import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
 export interface GetAllResultsOptions extends Omit<GetResultsOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}
 
 export interface GetAllResultsForRunOptions
     extends Omit<GetResultsForRunOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}
+
+/** Pagination controls for the TestRail 10.9+ `get_test_states_for_run` endpoint. It has no filters. */
+export interface GetTestStatesForRunOptions extends CursorPaginationOptions {
+    /** Maximum number of test states to return. */
+    limit?: number;
+    /** Pagination offset. */
+    offset?: number;
+}
+
+export type GetAllTestStatesForRunOptions = Omit<GetTestStatesForRunOptions, 'limit' | 'offset'> &
+    PaginatedRequestOptions;
 
 interface ResultsPaginationArgs {
     readonly operation: 'get_results';
@@ -41,8 +59,10 @@ export const RESULTS_PAGINATION = createPaginatedListExecutor<
     operations: ['get_results', 'get_results_for_case', 'get_results_for_run'],
     collectionKey: 'results',
     itemSchema: ResultSchema,
+    compactItemSchema: ResultCompactSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: (args, options) => {
         let pathParameters: readonly number[];
         switch (args.operation) {
@@ -64,10 +84,18 @@ export const RESULTS_PAGINATION = createPaginatedListExecutor<
         const includeCreatedFilters = args.operation === 'get_results_for_run';
         const createdAfter = includeCreatedFilters ? (options?.createdAfter ?? options?.created_after) : undefined;
         const createdBefore = includeCreatedFilters ? (options?.createdBefore ?? options?.created_before) : undefined;
-        const createdBy = includeCreatedFilters ? (options?.createdBy ?? options?.created_by) : undefined;
+        // TestRail 10.8 documents `created_by` on all three routes. The
+        // snake_case alias stays limited to the run route, where it existed.
+        const createdBy = options?.createdBy ?? (includeCreatedFilters ? options?.created_by : undefined);
         const statusId = options?.statusId ?? options?.status_id;
         validateTimestamp(createdAfter, 'createdAfter');
         validateTimestamp(createdBefore, 'createdBefore');
+        validateTimestamp(options?.updatedAfter, 'updatedAfter');
+        // TestRail documents the compact view only for `get_results_for_run`.
+        const { query: projectionQuery, projection } = prepareProjection(options, {
+            view: includeCreatedFilters,
+            fields: true,
+        });
 
         return {
             operation: args.operation,
@@ -78,8 +106,30 @@ export const RESULTS_PAGINATION = createPaginatedListExecutor<
                 created_by: serializeIdFilter(createdBy, 'createdBy'),
                 status_id: serializeIdFilter(statusId, 'statusId'),
                 defects_filter: options?.defectsFilter ?? options?.defects_filter,
+                assignedto_id: serializeIdFilter(options?.assignedtoId, 'assignedtoId'),
+                updated_after: options?.updatedAfter,
+                ...projectionQuery,
             },
+            projection,
         };
+    },
+});
+
+export const TEST_STATES_PAGINATION = createPaginatedListExecutor<
+    { readonly runId: number },
+    GetTestStatesForRunOptions,
+    GetAllTestStatesForRunOptions,
+    Result
+>({
+    operations: ['get_test_states_for_run'],
+    collectionKey: 'results',
+    itemSchema: ResultSchema,
+    response: 'envelope',
+    requestControls: true,
+    cursor: true,
+    prepare: ({ runId }) => {
+        validateId(runId, 'runId');
+        return { operation: 'get_test_states_for_run', pathParameters: [runId] };
     },
 });
 
@@ -87,48 +137,136 @@ export class ResultModule {
     constructor(private readonly client: TestRailClientCore) {}
 
     /** @testrail GET get_results/{test_id} */
-    async getResults(testId: number, options?: GetResultsOptions): Promise<Result[]> {
+    async getResults(testId: number, options: GetResultsOptions & FieldSelection): Promise<Partial<Result>[]>;
+    async getResults(testId: number, options?: GetResultsOptions): Promise<Result[]>;
+    async getResults(testId: number, options?: GetResultsOptions): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.items(this.client, { operation: 'get_results', testId }, options);
     }
 
     /** Fetch one normalized results-for-test page. */
-    async getResultsPage(testId: number, options?: GetResultsOptions): Promise<Page<Result>> {
+    async getResultsPage(testId: number, options: GetResultsOptions & FieldSelection): Promise<Page<Partial<Result>>>;
+    async getResultsPage(testId: number, options?: GetResultsOptions): Promise<Page<Result>>;
+    async getResultsPage(testId: number, options?: GetResultsOptions): Promise<Page<Result | Partial<Result>>> {
         return RESULTS_PAGINATION.page(this.client, { operation: 'get_results', testId }, options);
     }
 
     /** Fetch all results-for-test pages. Explicit aggregate safety limits apply. */
-    async getAllResults(testId: number, options?: GetAllResultsOptions): Promise<Result[]> {
+    async getAllResults(testId: number, options: GetAllResultsOptions & FieldSelection): Promise<Partial<Result>[]>;
+    async getAllResults(testId: number, options?: GetAllResultsOptions): Promise<Result[]>;
+    async getAllResults(testId: number, options?: GetAllResultsOptions): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.all(this.client, { operation: 'get_results', testId }, options);
     }
 
     /** @testrail GET get_results_for_case/{run_id}/{case_id} */
-    async getResultsForCase(runId: number, caseId: number, options?: GetResultsOptions): Promise<Result[]> {
+    async getResultsForCase(
+        runId: number,
+        caseId: number,
+        options: GetResultsOptions & FieldSelection,
+    ): Promise<Partial<Result>[]>;
+    async getResultsForCase(runId: number, caseId: number, options?: GetResultsOptions): Promise<Result[]>;
+    async getResultsForCase(
+        runId: number,
+        caseId: number,
+        options?: GetResultsOptions,
+    ): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.items(this.client, { operation: 'get_results_for_case', runId, caseId }, options);
     }
 
     /** Fetch one normalized results-for-case page. */
-    async getResultsForCasePage(runId: number, caseId: number, options?: GetResultsOptions): Promise<Page<Result>> {
+    async getResultsForCasePage(
+        runId: number,
+        caseId: number,
+        options: GetResultsOptions & FieldSelection,
+    ): Promise<Page<Partial<Result>>>;
+    async getResultsForCasePage(runId: number, caseId: number, options?: GetResultsOptions): Promise<Page<Result>>;
+    async getResultsForCasePage(
+        runId: number,
+        caseId: number,
+        options?: GetResultsOptions,
+    ): Promise<Page<Result | Partial<Result>>> {
         return RESULTS_PAGINATION.page(this.client, { operation: 'get_results_for_case', runId, caseId }, options);
     }
 
     /** Fetch all results-for-case pages. Explicit aggregate safety limits apply. */
-    async getAllResultsForCase(runId: number, caseId: number, options?: GetAllResultsOptions): Promise<Result[]> {
+    async getAllResultsForCase(
+        runId: number,
+        caseId: number,
+        options: GetAllResultsOptions & FieldSelection,
+    ): Promise<Partial<Result>[]>;
+    async getAllResultsForCase(runId: number, caseId: number, options?: GetAllResultsOptions): Promise<Result[]>;
+    async getAllResultsForCase(
+        runId: number,
+        caseId: number,
+        options?: GetAllResultsOptions,
+    ): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.all(this.client, { operation: 'get_results_for_case', runId, caseId }, options);
     }
 
     /** @testrail GET get_results_for_run/{run_id} */
-    async getResultsForRun(runId: number, options?: GetResultsForRunOptions): Promise<Result[]> {
+    async getResultsForRun(
+        runId: number,
+        options: GetResultsForRunOptions & FieldSelection,
+    ): Promise<Partial<Result>[]>;
+    async getResultsForRun(runId: number, options: GetResultsForRunOptions & CompactView): Promise<ResultCompact[]>;
+    async getResultsForRun(runId: number, options?: GetResultsForRunOptions): Promise<Result[]>;
+    async getResultsForRun(
+        runId: number,
+        options?: GetResultsForRunOptions,
+    ): Promise<Result[] | ResultCompact[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.items(this.client, { operation: 'get_results_for_run', runId }, options);
     }
 
     /** Fetch one normalized results-for-run page. */
-    async getResultsForRunPage(runId: number, options?: GetResultsForRunOptions): Promise<Page<Result>> {
+    async getResultsForRunPage(
+        runId: number,
+        options: GetResultsForRunOptions & FieldSelection,
+    ): Promise<Page<Partial<Result>>>;
+    async getResultsForRunPage(
+        runId: number,
+        options: GetResultsForRunOptions & CompactView,
+    ): Promise<Page<ResultCompact>>;
+    async getResultsForRunPage(runId: number, options?: GetResultsForRunOptions): Promise<Page<Result>>;
+    async getResultsForRunPage(
+        runId: number,
+        options?: GetResultsForRunOptions,
+    ): Promise<Page<Result | ResultCompact | Partial<Result>>> {
         return RESULTS_PAGINATION.page(this.client, { operation: 'get_results_for_run', runId }, options);
     }
 
     /** Fetch all results-for-run pages. Explicit aggregate safety limits apply. */
-    async getAllResultsForRun(runId: number, options?: GetAllResultsForRunOptions): Promise<Result[]> {
+    async getAllResultsForRun(
+        runId: number,
+        options: GetAllResultsForRunOptions & FieldSelection,
+    ): Promise<Partial<Result>[]>;
+    async getAllResultsForRun(
+        runId: number,
+        options: GetAllResultsForRunOptions & CompactView,
+    ): Promise<ResultCompact[]>;
+    async getAllResultsForRun(runId: number, options?: GetAllResultsForRunOptions): Promise<Result[]>;
+    async getAllResultsForRun(
+        runId: number,
+        options?: GetAllResultsForRunOptions,
+    ): Promise<Result[] | ResultCompact[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.all(this.client, { operation: 'get_results_for_run', runId }, options);
+    }
+
+    /**
+     * Get the latest result of each test in a run, without the result
+     * history. Requires TestRail 10.9 or later.
+     * @testrail GET get_test_states_for_run/{run_id}
+     */
+    async getTestStatesForRun(runId: number, options?: GetTestStatesForRunOptions): Promise<Result[]> {
+        return TEST_STATES_PAGINATION.items(this.client, { runId }, options);
+    }
+
+    /** Fetch one normalized test-states page. */
+    async getTestStatesForRunPage(runId: number, options?: GetTestStatesForRunOptions): Promise<Page<Result>> {
+        return TEST_STATES_PAGINATION.page(this.client, { runId }, options);
+    }
+
+    /** Fetch all test-state pages. Explicit aggregate safety limits apply. */
+    async getAllTestStatesForRun(runId: number, options?: GetAllTestStatesForRunOptions): Promise<Result[]> {
+        return TEST_STATES_PAGINATION.all(this.client, { runId }, options);
     }
 
     /** @testrail POST add_result/{test_id} */
@@ -191,5 +329,51 @@ export class ResultModule {
             schema: ResultSchema,
             body: { kind: 'json', data: payload },
         });
+    }
+
+    /**
+     * Update many existing results of one run in one request. Each entry
+     * changes only the supplied fields, like `editResult()`. The batch is
+     * atomic: TestRail rejects the whole request with HTTP 400 when any entry
+     * is invalid, for example a result of another run. Returns the updated
+     * results. Requires TestRail 10.8 or later.
+     *
+     * The TestRail reference omits `run_id` and documents a partial-success
+     * response. TestRail 10.10 requires `run_id` in the path and returns the
+     * updated results (live check, 2026-12-03).
+     *
+     * @throws {TestRailApiError} When a successful response is not a list. The
+     * write outcome is indeterminate, and callers must not retry the write
+     * blindly.
+     *
+     * @testrail POST update_results/{run_id}
+     */
+    async updateResults(runId: number, payload: UpdateResultsPayload): Promise<Result[]> {
+        validateId(runId, 'runId');
+        const results: unknown = (payload as { results?: unknown } | undefined)?.results;
+        if (!Array.isArray(results) || results.length === 0) {
+            throw new TestRailValidationError('results must contain at least one result update');
+        }
+        for (const [index, entry] of (results as readonly unknown[]).entries()) {
+            validateId(
+                (entry as { result_id?: number } | undefined)?.result_id as number,
+                `results[${index}].result_id`,
+            );
+        }
+        const raw = await this.client.request<unknown>({
+            method: 'POST',
+            endpoint: `update_results/${runId}`,
+            schema: z.array(ResultSchema),
+            body: { kind: 'json', data: payload },
+        });
+        // A non-list success body does not show which updates TestRail applied.
+        if (!Array.isArray(raw)) {
+            throw new TestRailApiError(
+                HTTP_OK_STATUS,
+                'update_results succeeded but returned an unrecognized response; write outcome is indeterminate',
+                raw,
+            );
+        }
+        return raw as Result[];
     }
 }

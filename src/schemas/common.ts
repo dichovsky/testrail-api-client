@@ -64,8 +64,8 @@ export type KnownResponse<TSchema extends z.ZodObject> = KnownObject<TSchema['sh
  * Caller-supplied controls for one TestRail list request.
  *
  * This schema is an input schema, not a response-envelope schema. It applies
- * the same rules as `validatePaginationParams`: TestRail accepts a page size in
- * `[1, 250]` and a non-negative starting offset.
+ * the same rules as `validatePaginationParams`: TestRail 10.10 accepts a page
+ * size in `[1, 500]` and a non-negative starting offset.
  */
 export const PaginationRequestSchema = zObject({
     limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT).optional(),
@@ -83,6 +83,19 @@ export const PaginationSchema = zObject({
     limit: z.number().optional(),
     offset: z.number().optional(),
 });
+
+/**
+ * Response of the TestRail 10.9+ count endpoints `get_cases_count` and
+ * `get_bdds_count`. `pages` and `requests` give the number of list requests
+ * that the matching entities need at the default page size.
+ */
+export const ListCountSchema = zObject({
+    count: z.number(),
+    pages: z.number().nullish(),
+    requests: z.number().nullish(),
+});
+
+export type ListCount = KnownResponse<typeof ListCountSchema>;
 
 /**
  * Runtime structural and numeric contract for {@link TestRailConfig}.

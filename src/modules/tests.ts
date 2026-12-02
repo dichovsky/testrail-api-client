@@ -56,6 +56,7 @@ export const TESTS_PAGINATION = createPaginatedListExecutor<
     itemSchema: TestSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: ({ runId }, options) => {
         validateId(runId, 'runId');
         const statusId = options?.statusId ?? options?.status_id;

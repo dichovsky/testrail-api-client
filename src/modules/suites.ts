@@ -1,18 +1,18 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { Suite, SoftDeleteOptions } from '../types.js';
-import { SuiteSchema, SoftDeletePreviewSchema } from '../schemas.js';
+import type { ListViewOptions, Suite, SoftDeleteOptions, CompactView } from '../types.js';
+import { SuiteCompactSchema, SuiteSchema, SoftDeletePreviewSchema, type SuiteCompact } from '../schemas.js';
 import type { AddSuitePayload, SoftDeletePreview, UpdateSuitePayload } from '../schemas.js';
 import { validateId } from '../validation.js';
 import { buildEndpoint } from '../url.js';
-import type { Page, PaginatedRequestOptions } from '../pagination.js';
-import { createPaginatedListExecutor } from './paginated-list.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
+import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
-export interface GetSuitesOptions {
+export interface GetSuitesOptions extends ListViewOptions, CursorPaginationOptions {
     limit?: number;
     offset?: number;
 }
 
-export type GetAllSuitesOptions = PaginatedRequestOptions;
+export type GetAllSuitesOptions = Omit<GetSuitesOptions, 'limit' | 'offset'> & PaginatedRequestOptions;
 
 export const SUITES_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
@@ -23,11 +23,14 @@ export const SUITES_PAGINATION = createPaginatedListExecutor<
     operations: ['get_suites'],
     collectionKey: 'suites',
     itemSchema: SuiteSchema,
+    compactItemSchema: SuiteCompactSchema,
     response: 'envelope',
     requestControls: true,
-    prepare: ({ projectId }) => {
+    cursor: true,
+    prepare: ({ projectId }, options) => {
         validateId(projectId, 'projectId');
-        return { operation: 'get_suites', pathParameters: [projectId] };
+        const { query, projection } = prepareProjection(options, { view: true });
+        return { operation: 'get_suites', pathParameters: [projectId], query, projection };
     },
 });
 
@@ -55,17 +58,23 @@ export class SuiteModule {
      * @throws {TestRailApiError} When the API request fails
      * @testrail GET get_suites/{project_id}
      */
-    async getSuites(projectId: number, options?: GetSuitesOptions): Promise<Suite[]> {
+    async getSuites(projectId: number, options: GetSuitesOptions & CompactView): Promise<SuiteCompact[]>;
+    async getSuites(projectId: number, options?: GetSuitesOptions): Promise<Suite[]>;
+    async getSuites(projectId: number, options?: GetSuitesOptions): Promise<Suite[] | SuiteCompact[]> {
         return SUITES_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Get one response page. When TestRail sends pagination metadata, the method keeps it. */
-    async getSuitesPage(projectId: number, options?: GetSuitesOptions): Promise<Page<Suite>> {
+    async getSuitesPage(projectId: number, options: GetSuitesOptions & CompactView): Promise<Page<SuiteCompact>>;
+    async getSuitesPage(projectId: number, options?: GetSuitesOptions): Promise<Page<Suite>>;
+    async getSuitesPage(projectId: number, options?: GetSuitesOptions): Promise<Page<Suite | SuiteCompact>> {
         return SUITES_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Get all suites. The configured pagination safety limits apply. */
-    async getAllSuites(projectId: number, options?: GetAllSuitesOptions): Promise<Suite[]> {
+    async getAllSuites(projectId: number, options: GetAllSuitesOptions & CompactView): Promise<SuiteCompact[]>;
+    async getAllSuites(projectId: number, options?: GetAllSuitesOptions): Promise<Suite[]>;
+    async getAllSuites(projectId: number, options?: GetAllSuitesOptions): Promise<Suite[] | SuiteCompact[]> {
         return SUITES_PAGINATION.all(this.client, { projectId }, options);
     }
 

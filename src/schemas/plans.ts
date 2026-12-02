@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { zObject, type KnownResponse } from './common.js';
 import { RunSchema } from './runs.js';
 import { DynamicFiltersPayloadSchema } from './metadata.js';
 
@@ -74,6 +74,21 @@ export const PlanSchema = zObject({
     due_on: z.number().nullish(),
     refs: z.string().nullish(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_plans`. The
+// field list matches the documentation and a 10.10.2 response.
+export const PlanCompactSchema = zObject({
+    id: z.number(),
+    name: z.string(),
+    milestone_id: z.number().nullish(),
+    is_completed: z.boolean(),
+    passed_count: z.number(),
+    failed_count: z.number(),
+    untested_count: z.number(),
+    updated_on: z.number().nullish(),
+});
+
+export type PlanCompact = KnownResponse<typeof PlanCompactSchema>;
 
 // ── Plan write payloads ───────────────────────────────────────────────────────
 // Plans nest entries, and entries nest runs. The run shape inside a plan entry
@@ -206,3 +221,15 @@ export const UpdatePlanPayloadSchema = zObject({
 });
 
 export type UpdatePlanPayload = z.infer<typeof UpdatePlanPayloadSchema>;
+
+// `rerun_plan` (TestRail 10.9+) creates a new plan from an existing plan. All
+// fields are optional.
+export const RerunPlanPayloadSchema = zObject({
+    name: z.string().optional(),
+    milestone_id: z.number().optional(),
+    status_ids: z.array(z.number().int().positive()).optional(),
+    copy_assignees: z.boolean().optional(),
+    copy_ai_priority: z.boolean().optional(),
+});
+
+export type RerunPlanPayload = z.infer<typeof RerunPlanPayloadSchema>;

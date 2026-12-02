@@ -195,14 +195,14 @@ describe('validation', () => {
             expect(() => validatePaginationParams(Number.NaN)).toThrow(TestRailValidationError);
         });
 
-        it('rejects limit above the TestRail bulk cap (250)', () => {
-            // Live-audit finding (B.30/B.31): the server returns 400 for limit > 250.
+        it('rejects limit above the TestRail 10.10 bulk cap (500)', () => {
+            // TestRail 10.10 accepts 1-500. Earlier servers return 400 above 250.
             // Reject client-side with a clearer error than a server round-trip.
-            expect(() => validatePaginationParams(251)).toThrow('limit must not exceed 250');
-            expect(() => validatePaginationParams(251)).toThrow(TestRailValidationError);
-            expect(() => validatePaginationParams(1000)).toThrow('limit must not exceed 250');
-            // Boundary: exactly 250 is still accepted.
-            expect(() => validatePaginationParams(250)).not.toThrow();
+            expect(() => validatePaginationParams(501)).toThrow('limit must not exceed 500');
+            expect(() => validatePaginationParams(501)).toThrow(TestRailValidationError);
+            expect(() => validatePaginationParams(1000)).toThrow('limit must not exceed 500');
+            // Boundary: exactly 500 is accepted.
+            expect(() => validatePaginationParams(500)).not.toThrow();
         });
 
         it('rejects negative offset', () => {

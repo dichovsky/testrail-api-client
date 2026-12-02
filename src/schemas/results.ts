@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { zObject, type KnownResponse } from './common.js';
 
 // ── Result Schema ─────────────────────────────────────────────────────────────
 
@@ -54,6 +54,19 @@ export const ResultSchema = zObject({
     case_title: z.string().nullish(),
     case_refs: z.string().nullish(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_results_for_run`. The
+// field list matches the documentation and a 10.10.2 response.
+export const ResultCompactSchema = zObject({
+    id: z.number(),
+    test_id: z.number(),
+    // Not in the documented field list, but present on a 10.10.2 response.
+    case_id: z.number().nullish(),
+    status_id: z.number().nullish(),
+    created_on: z.number().nullish(),
+});
+
+export type ResultCompact = KnownResponse<typeof ResultCompactSchema>;
 
 // ── Result write payloads ─────────────────────────────────────────────────────
 
@@ -168,3 +181,29 @@ export const AddResultsPayloadSchema = zObject({
 });
 
 export type AddResultsPayload = z.infer<typeof AddResultsPayloadSchema>;
+
+// ── Bulk result update (TestRail 10.8+) ──────────────────────────────────────
+
+// One `update_results` entry. Each entry follows the `edit_result` partial-update
+// semantics: TestRail changes only the supplied fields. `zObject` keeps
+// `custom_*` result fields.
+export const UpdateResultsEntryPayloadSchema = zObject({
+    result_id: z.number().int().positive(),
+    status_id: z.number().optional(),
+    comment: z.string().optional(),
+    elapsed: z.string().optional(),
+    version: z.string().optional(),
+    defects: z.string().optional(),
+    assignedto_id: z.number().optional(),
+});
+
+export type UpdateResultsEntryPayload = z.infer<typeof UpdateResultsEntryPayloadSchema>;
+
+// The reference parameter table names the array `result`. TestRail 10.10
+// rejects that key and requires `results`. The response is the list of
+// updated results, as for `add_results`.
+export const UpdateResultsPayloadSchema = zObject({
+    results: z.array(UpdateResultsEntryPayloadSchema).min(1),
+});
+
+export type UpdateResultsPayload = z.infer<typeof UpdateResultsPayloadSchema>;

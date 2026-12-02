@@ -46,7 +46,7 @@ describe('strict list and page decoding', () => {
     it('rejects envelope limits above the decoder maximum during advisory validation', () => {
         const raw = {
             offset: 0,
-            limit: 251,
+            limit: 501,
             size: 0,
             _links: { next: null, prev: null },
             items: [],
@@ -141,7 +141,7 @@ describe('strict list and page decoding', () => {
         { offset: 0, limit: 2, size: 0, _links: { next: null, prev: null } },
         { items: 'oops', offset: 0, limit: 2, size: 0, _links: { next: null, prev: null } },
         { items: [], offset: -1, limit: 2, size: 0, _links: { next: null, prev: null } },
-        { items: [], offset: 0, limit: 251, size: 0, _links: { next: null, prev: null } },
+        { items: [], offset: 0, limit: 501, size: 0, _links: { next: null, prev: null } },
         { items: [], offset: 0, limit: 2, size: -1, _links: { next: null, prev: null } },
         { items: [], offset: 0, limit: 2, size: 0, _links: { next: 1, prev: null } },
         { items: [], offset: 0, limit: 2, size: 0, _links: { next: null, prev: 1 } },
@@ -248,7 +248,7 @@ describe('continuation validation', () => {
         '/index.php?/api/v2/get_cases/1&offset=-1',
         '/index.php?/api/v2/get_cases/1&offset=9007199254740992',
         '/index.php?/api/v2/get_cases/1&offset=2&limit=0',
-        '/index.php?/api/v2/get_cases/1&offset=2&limit=251',
+        '/index.php?/api/v2/get_cases/1&offset=2&limit=501',
         '/index.php?/api/v2/get_cases/1&offset=2&limit=1&limit=2',
         '/api/v2/get_cases/1&offset=250?offset=500',
         '/api/v2/get_cases/1&limit=250',

@@ -9,7 +9,14 @@
 import { parseArgs } from 'node:util';
 
 export type ActionCapability =
-    'body' | 'destructive' | 'file-input' | 'file-output' | 'pagination' | 'pagination-request' | 'write';
+    | 'body'
+    | 'destructive'
+    | 'file-input'
+    | 'file-output'
+    | 'pagination'
+    | 'pagination-request'
+    | 'pagination-cursor'
+    | 'write';
 
 interface CliFlagBase {
     readonly scope: 'global' | 'action' | 'meta' | 'action-meta';
@@ -64,12 +71,15 @@ const FLAG_CATALOG = defineFlagCatalog({
     'updated-before': { type: 'string', scope: 'action', handlerKey: 'updatedBefore' },
     'updated-by': { type: 'string', scope: 'action', handlerKey: 'updatedBy' },
     'label-id': { type: 'string', scope: 'action', handlerKey: 'labelId' },
+    'assignedto-id': { type: 'string', scope: 'action', handlerKey: 'assignedtoId' },
     refs: { type: 'string', scope: 'action', handlerKey: 'refs' },
     filter: { type: 'string', scope: 'action', handlerKey: 'filter' },
     'include-plan-runs': { type: 'boolean', default: false, scope: 'action', handlerKey: 'includePlanRuns' },
     'is-completed': { type: 'string', scope: 'action', handlerKey: 'isCompleted' },
     'is-started': { type: 'string', scope: 'action', handlerKey: 'isStarted' },
     'with-data': { type: 'string', scope: 'action', handlerKey: 'withData' },
+    view: { type: 'string', scope: 'action', handlerKey: 'view' },
+    fields: { type: 'string', scope: 'action', handlerKey: 'fields' },
 
     limit: {
         type: 'string',
@@ -97,6 +107,14 @@ const FLAG_CATALOG = defineFlagCatalog({
         capability: 'pagination-request',
         paginationKey: 'startOffset',
     },
+    'use-cursor': {
+        type: 'boolean',
+        default: false,
+        scope: 'action',
+        capability: 'pagination-cursor',
+        paginationKey: 'useCursor',
+    },
+    cursor: { type: 'string', scope: 'action', capability: 'pagination-cursor', paginationKey: 'cursor' },
     'max-pages': {
         type: 'string',
         scope: 'action',
@@ -152,6 +170,7 @@ const FLAG_CATALOG = defineFlagCatalog({
         handlerKey: 'soft',
     },
     'keep-in-cases': { type: 'string', scope: 'action', handlerKey: 'keepInCases' },
+    'from-closed': { type: 'boolean', default: false, scope: 'action', handlerKey: 'fromClosed' },
     interval: { type: 'string', scope: 'action', handlerKey: 'interval' },
     once: { type: 'boolean', default: false, scope: 'action', handlerKey: 'once' },
 
@@ -274,62 +293,94 @@ export const CLI_OPTION_DOCUMENTATION: Readonly<Record<CliOptionName, CliOptionD
     version: { scope: 'Top level', description: 'Print the package CLI version and exit.' },
     'project-id': {
         value: '<id>',
-        scope: 'case, suite, run, plan, milestone, shared-step, user, and bdd lists; case delete-bulk',
+        scope: 'case, suite, run, plan, milestone, shared-step, user, and bdd lists; case and bdd count; case delete-bulk',
         description: 'Select the TestRail project for actions whose endpoint does not carry project_id positionally.',
     },
     'suite-id': {
         value: '<ids>',
-        scope: 'case, section, bdd, and run list actions',
+        scope: 'case, section, bdd, and run list actions; case and bdd count',
         description: 'Filter by suite. run list accepts comma-separated IDs; other consumers require one ID.',
     },
-    'section-id': { value: '<id>', scope: 'case list; bdd list', description: 'Filter results to one section.' },
-    'run-id': { value: '<id>', scope: 'result list', description: 'Select the run whose results should be listed.' },
-    'type-id': { value: '<ids>', scope: 'case list', description: 'Filter by comma-separated case type IDs.' },
-    'priority-id': { value: '<ids>', scope: 'case list', description: 'Filter by comma-separated priority IDs.' },
-    'template-id': { value: '<ids>', scope: 'case list', description: 'Filter by comma-separated template IDs.' },
+    'section-id': {
+        value: '<id>',
+        scope: 'case and bdd lists; case and bdd count',
+        description: 'Filter results to one section.',
+    },
+    'run-id': {
+        value: '<id>',
+        scope: 'result list; result test-states',
+        description: 'Select the run whose results should be listed.',
+    },
+    'type-id': {
+        value: '<ids>',
+        scope: 'case list; case count',
+        description: 'Filter by comma-separated case type IDs.',
+    },
+    'priority-id': {
+        value: '<ids>',
+        scope: 'case list; case count',
+        description: 'Filter by comma-separated priority IDs.',
+    },
+    'template-id': {
+        value: '<ids>',
+        scope: 'case list; case count',
+        description: 'Filter by comma-separated template IDs.',
+    },
     'milestone-id': {
         value: '<ids>',
-        scope: 'case, run, and plan list actions',
+        scope: 'case, run, and plan list actions; case count',
         description: 'Filter by comma-separated milestone IDs.',
     },
     'created-after': {
         value: '<timestamp>',
-        scope: 'case, run, plan, and shared-step lists; result list',
+        scope: 'case, run, plan, and shared-step lists; case count; result list',
         description: 'Return entities created after this Unix timestamp.',
     },
     'created-before': {
         value: '<timestamp>',
-        scope: 'case, run, plan, and shared-step lists; result list',
+        scope: 'case, run, plan, and shared-step lists; case count; result list',
         description: 'Return entities created before this Unix timestamp.',
     },
     'created-by': {
         value: '<ids>',
-        scope: 'case, run, plan, and shared-step lists; result list',
-        description: 'Filter by comma-separated creator user IDs.',
+        scope: 'case, run, plan, and shared-step lists; case count; result list/list-for-test/list-for-case',
+        description:
+            'Filter by comma-separated creator user IDs. result list-for-test and list-for-case require TestRail 10.8+.',
     },
     'updated-after': {
         value: '<timestamp>',
-        scope: 'case list; shared-step list',
-        description: 'Return entities updated after this Unix timestamp.',
+        scope: 'case, run, plan, milestone, bdd, and shared-step lists; case and bdd count; result list/list-for-test/list-for-case',
+        description:
+            'Return entities updated after this Unix timestamp. run and milestone lists require TestRail 10.9+; plan, bdd, and result lists follow the 10.8/10.9 release notes.',
     },
     'updated-before': {
         value: '<timestamp>',
-        scope: 'case list; shared-step list',
+        scope: 'case and shared-step lists; case count',
         description: 'Return entities updated before this Unix timestamp.',
     },
-    'updated-by': { value: '<ids>', scope: 'case list', description: 'Filter by comma-separated updater user IDs.' },
+    'updated-by': {
+        value: '<ids>',
+        scope: 'case, run, and milestone lists; case count',
+        description:
+            'Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run and milestone lists require TestRail 10.8+.',
+    },
     'label-id': {
         value: '<ids>',
-        scope: 'case, bdd, and test list actions',
+        scope: 'case, bdd, and test list actions; case and bdd count',
         description: 'Filter by comma-separated label IDs.',
+    },
+    'assignedto-id': {
+        value: '<ids>',
+        scope: 'case and run lists; case count; result list/list-for-test/list-for-case',
+        description: 'Filter by comma-separated assignee user IDs. Requires TestRail 10.8+.',
     },
     refs: {
         value: '<refs>',
-        scope: 'case, bdd, run, plan, and shared-step list actions',
+        scope: 'case, bdd, run, plan, and shared-step list actions; case and bdd count',
         description:
             'Filter by references. case and bdd lists accept comma-separated TestRail 10.7 refs; run, plan, and shared-step lists accept one reference.',
     },
-    filter: { value: '<text>', scope: 'case list', description: 'Filter by case-title substring.' },
+    filter: { value: '<text>', scope: 'case list; case count', description: 'Filter by case-title substring.' },
     'include-plan-runs': { scope: 'run list', description: 'Include runs owned by test plans.' },
     'is-completed': {
         value: '<true|false|1|0>',
@@ -345,6 +396,18 @@ export const CLI_OPTION_DOCUMENTATION: Readonly<Record<CliOptionName, CliOptionD
         value: '<0|1>',
         scope: 'test get',
         description: 'Request the enriched test projection with 1, or the ordinary response with 0.',
+    },
+    view: {
+        value: '<compact|full>',
+        scope: 'case, run, plan, milestone, section, suite, and result list actions',
+        description:
+            'compact returns only the documented compact fields of each row; full (the default) returns all fields. Requires TestRail 10.10+.',
+    },
+    fields: {
+        value: '<names>',
+        scope: 'case and run lists; result list/list-for-test/list-for-case',
+        description:
+            'Return only these comma-separated fields in each row, for example id,title,updated_on. Requires TestRail 10.8+.',
     },
     limit: {
         value: '<n>',
@@ -368,12 +431,23 @@ export const CLI_OPTION_DOCUMENTATION: Readonly<Record<CliOptionName, CliOptionD
     'page-size': {
         value: '<n>',
         scope: '--all on request-controlled paginated actions',
-        description: 'Per-request page size; default and maximum 250.',
+        description: 'Per-request page size; default 250, maximum 500 (TestRail 10.10+).',
     },
     'start-offset': {
         value: '<n>',
         scope: '--all on request-controlled paginated actions',
         description: 'Initial aggregate offset; default 0.',
+    },
+    'use-cursor': {
+        scope: '--page or --all on cursor-capable paginated actions',
+        description:
+            'Use cursor pagination instead of offsets. --page returns nextCursor; --all follows cursors. Incompatible with --offset and --start-offset. Requires TestRail 10.10+.',
+    },
+    cursor: {
+        value: '<cursor>',
+        scope: '--page or --all on cursor-capable paginated actions',
+        description:
+            'Continue cursor pagination from the nextCursor of an earlier --page result. TestRail keeps a cursor valid for 24 hours.',
     },
     'max-pages': { value: '<n>', scope: '--all', description: 'Maximum pages fetched; default 100.' },
     'max-items': { value: '<n>', scope: '--all', description: 'Maximum accumulated items; default 25000.' },
@@ -389,8 +463,9 @@ export const CLI_OPTION_DOCUMENTATION: Readonly<Record<CliOptionName, CliOptionD
     },
     'status-id': {
         value: '<ids>',
-        scope: 'test list; result list/list-for-test/list-for-case',
-        description: 'Filter by comma-separated TestRail status IDs.',
+        scope: 'case and test lists; case count; result list/list-for-test/list-for-case',
+        description:
+            'Filter by comma-separated status IDs. case list requires TestRail 10.8+ and uses case status IDs.',
     },
     'defects-filter': {
         value: '<text>',
@@ -445,6 +520,11 @@ export const CLI_OPTION_DOCUMENTATION: Readonly<Record<CliOptionName, CliOptionD
         scope: 'shared-step delete',
         description:
             'Choose whether deleted shared-step content remains in referencing cases; TestRail defaults to true.',
+    },
+    'from-closed': {
+        scope: 'attachment delete, delete-for-run, and delete-for-plan',
+        description:
+            'Also delete attachments of closed or archived runs and plans. Requires TestRail 10.9+ and the Delete Attachments in Closed/Archived Runs permission.',
     },
     interval: {
         value: '<seconds>',

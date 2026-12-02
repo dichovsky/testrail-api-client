@@ -6,16 +6,16 @@ import type { User } from '../types.js';
 import { validateId } from '../validation.js';
 import { buildEndpoint } from '../url.js';
 import { TESTRAIL_USER_EMAIL_PATTERN } from '../constants.js';
-import type { Page, PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
 import { listOf, unwrapList } from './list.js';
 import { createPaginatedListExecutor } from './paginated-list.js';
 
-export interface GetUsersOptions {
+export interface GetUsersOptions extends CursorPaginationOptions {
     limit?: number;
     offset?: number;
 }
 
-export type GetAllUsersOptions = PaginatedRequestOptions;
+export type GetAllUsersOptions = PaginatedRequestOptions & CursorPaginationOptions;
 
 export const USERS_PAGINATION = createPaginatedListExecutor<undefined, GetUsersOptions, GetAllUsersOptions, User>({
     operations: ['get_users'],
@@ -23,6 +23,7 @@ export const USERS_PAGINATION = createPaginatedListExecutor<undefined, GetUsersO
     itemSchema: UserSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: () => ({ operation: 'get_users' }),
 });
 

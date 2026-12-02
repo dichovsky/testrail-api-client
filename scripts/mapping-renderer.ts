@@ -15,11 +15,18 @@
 
 import { z } from 'zod';
 
-export const PaginationMetadataSchema = z.object({
-    response: z.enum(['envelope', 'nested-envelope']),
-    requestControls: z.boolean(),
-    collectionKey: z.string().regex(/^[a-z][a-z0-9_]*$/, 'collectionKey must be snake_case'),
-});
+export const PaginationMetadataSchema = z
+    .object({
+        response: z.enum(['envelope', 'nested-envelope']),
+        requestControls: z.boolean(),
+        collectionKey: z.string().regex(/^[a-z][a-z0-9_]*$/, 'collectionKey must be snake_case'),
+        /** `true` when TestRail 10.10 documents cursor pagination for the endpoint. Omit otherwise. */
+        cursor: z.literal(true).optional(),
+    })
+    .strict()
+    .refine((pagination) => pagination.cursor !== true || pagination.requestControls, {
+        message: 'cursor pagination requires requestControls',
+    });
 
 export type PaginationMetadata = z.infer<typeof PaginationMetadataSchema>;
 

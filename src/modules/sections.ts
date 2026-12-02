@@ -1,13 +1,13 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { Section, SoftDeleteOptions } from '../types.js';
+import type { ListViewOptions, Section, SoftDeleteOptions, CompactView } from '../types.js';
 import type { AddSectionPayload, MoveSectionPayload, SoftDeletePreview, UpdateSectionPayload } from '../schemas.js';
-import { SectionSchema, SoftDeletePreviewSchema } from '../schemas.js';
+import { SectionCompactSchema, SectionSchema, SoftDeletePreviewSchema, type SectionCompact } from '../schemas.js';
 import { validateId } from '../validation.js';
 import { buildEndpoint } from '../url.js';
-import type { Page, PaginatedRequestOptions } from '../pagination.js';
-import { createPaginatedListExecutor } from './paginated-list.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
+import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
-export interface GetSectionsOptions {
+export interface GetSectionsOptions extends ListViewOptions, CursorPaginationOptions {
     suiteId?: number;
     limit?: number;
     offset?: number;
@@ -24,16 +24,20 @@ export const SECTIONS_PAGINATION = createPaginatedListExecutor<
     operations: ['get_sections'],
     collectionKey: 'sections',
     itemSchema: SectionSchema,
+    compactItemSchema: SectionCompactSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: ({ projectId }, options) => {
         validateId(projectId, 'projectId');
         const { suiteId } = options ?? {};
         if (suiteId !== undefined) validateId(suiteId, 'suiteId');
+        const { query, projection } = prepareProjection(options, { view: true });
         return {
             operation: 'get_sections',
             pathParameters: [projectId],
-            query: { suite_id: suiteId },
+            query: { suite_id: suiteId, ...query },
+            projection,
         };
     },
 });
@@ -52,17 +56,23 @@ export class SectionModule {
     }
 
     /** @testrail GET get_sections/{project_id} */
-    async getSections(projectId: number, options?: GetSectionsOptions): Promise<Section[]> {
+    async getSections(projectId: number, options: GetSectionsOptions & CompactView): Promise<SectionCompact[]>;
+    async getSections(projectId: number, options?: GetSectionsOptions): Promise<Section[]>;
+    async getSections(projectId: number, options?: GetSectionsOptions): Promise<Section[] | SectionCompact[]> {
         return SECTIONS_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Get one response page. When TestRail sends pagination metadata, the method keeps it. */
-    async getSectionsPage(projectId: number, options?: GetSectionsOptions): Promise<Page<Section>> {
+    async getSectionsPage(projectId: number, options: GetSectionsOptions & CompactView): Promise<Page<SectionCompact>>;
+    async getSectionsPage(projectId: number, options?: GetSectionsOptions): Promise<Page<Section>>;
+    async getSectionsPage(projectId: number, options?: GetSectionsOptions): Promise<Page<Section | SectionCompact>> {
         return SECTIONS_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Get all sections. The configured pagination safety limits apply. */
-    async getAllSections(projectId: number, options?: GetAllSectionsOptions): Promise<Section[]> {
+    async getAllSections(projectId: number, options: GetAllSectionsOptions & CompactView): Promise<SectionCompact[]>;
+    async getAllSections(projectId: number, options?: GetAllSectionsOptions): Promise<Section[]>;
+    async getAllSections(projectId: number, options?: GetAllSectionsOptions): Promise<Section[] | SectionCompact[]> {
         return SECTIONS_PAGINATION.all(this.client, { projectId }, options);
     }
 

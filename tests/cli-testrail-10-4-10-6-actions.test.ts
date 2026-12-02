@@ -109,7 +109,7 @@ describe('TestRail 10.4–10.6 CLI actions', () => {
     });
 
     it('declares metadata that matches the SDK endpoints and payload schema', () => {
-        expect(resultWriteActions.at(-1)).toMatchObject({
+        expect(resultWriteActions.find(({ action }) => action === 'edit')).toMatchObject({
             resource: 'result',
             action: 'edit',
             apiEndpoint: 'POST edit_result/{result_id}',

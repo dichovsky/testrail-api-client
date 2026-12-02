@@ -3,14 +3,21 @@ import {
     AddResultsForCasesPayloadSchema,
     AddResultsPayloadSchema,
     EditResultPayloadSchema,
+    UpdateResultsPayloadSchema,
 } from '../../schemas.js';
-import { handleResultList, handleResultListForCase, handleResultListForTest } from '../handlers/result.js';
+import {
+    handleResultList,
+    handleResultListForCase,
+    handleResultListForTest,
+    handleResultTestStates,
+} from '../handlers/result.js';
 import {
     handleResultAdd,
     handleResultAddBulk,
     handleResultAddBulkByTest,
     handleResultAddByTest,
     handleResultEdit,
+    handleResultUpdateBulk,
 } from '../handlers/result-write.js';
 import { defineActions } from './types.js';
 
@@ -24,6 +31,8 @@ import { defineActions } from './types.js';
  *   [5] add-bulk-by-test  — write
  *   [6] add-by-test       — write
  *   [7] edit              — write
+ *   [8] test-states       — read (TestRail 10.9+)
+ *   [9] update-bulk       — write (TestRail 10.8+)
  */
 export const resultReadActions = defineActions([
     {
@@ -39,6 +48,10 @@ export const resultReadActions = defineActions([
             { name: 'created-by' },
             { name: 'status-id' },
             { name: 'defects-filter' },
+            { name: 'assignedto-id' },
+            { name: 'updated-after' },
+            { name: 'view' },
+            { name: 'fields' },
         ],
         isWrite: false,
         handler: handleResultList,
@@ -49,7 +62,14 @@ export const resultReadActions = defineActions([
         summary: 'List results for a single test (paginated; --status-id / --defects-filter supported)',
         pathParams: [{ name: 'test_id', description: 'TestRail test ID' }],
         apiEndpoint: 'GET get_results/{test_id}',
-        flags: [{ name: 'status-id' }, { name: 'defects-filter' }],
+        flags: [
+            { name: 'status-id' },
+            { name: 'defects-filter' },
+            { name: 'assignedto-id' },
+            { name: 'created-by' },
+            { name: 'updated-after' },
+            { name: 'fields' },
+        ],
         isWrite: false,
         handler: handleResultListForTest,
     },
@@ -62,9 +82,26 @@ export const resultReadActions = defineActions([
             { name: 'case_id', description: 'TestRail case ID' },
         ],
         apiEndpoint: 'GET get_results_for_case/{run_id}/{case_id}',
-        flags: [{ name: 'status-id' }, { name: 'defects-filter' }],
+        flags: [
+            { name: 'status-id' },
+            { name: 'defects-filter' },
+            { name: 'assignedto-id' },
+            { name: 'created-by' },
+            { name: 'updated-after' },
+            { name: 'fields' },
+        ],
         isWrite: false,
         handler: handleResultListForCase,
+    },
+    {
+        resource: 'result',
+        action: 'test-states',
+        summary: 'List the latest result of each test in a run (paginated; TestRail 10.9+)',
+        pathParams: [],
+        apiEndpoint: 'GET get_test_states_for_run/{run_id}',
+        flags: [{ name: 'run-id', required: true }],
+        isWrite: false,
+        handler: handleResultTestStates,
     },
 ]);
 
@@ -126,5 +163,17 @@ export const resultWriteActions = defineActions([
         helpExample: `--data '{"comment":"Updated comment"}'`,
         isWrite: true,
         handler: handleResultEdit,
+    },
+    {
+        resource: 'result',
+        action: 'update-bulk',
+        summary:
+            'Partially update many results of one run in one call; one invalid entry rejects the batch (TestRail 10.8+)',
+        pathParams: [{ name: 'run_id', description: 'TestRail run ID' }],
+        apiEndpoint: 'POST update_results/{run_id}',
+        bodySchema: UpdateResultsPayloadSchema,
+        helpExample: `--data '{"results":[{"result_id":101,"status_id":1}]}'`,
+        isWrite: true,
+        handler: handleResultUpdateBulk,
     },
 ]);

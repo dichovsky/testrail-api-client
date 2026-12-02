@@ -5,6 +5,7 @@ import {
     AddRunToPlanEntryPayloadSchema,
     UpdatePlanEntryPayloadSchema,
     UpdateRunInPlanEntryPayloadSchema,
+    RerunPlanPayloadSchema,
 } from '../../schemas.js';
 import { handlePlanGet, handlePlanList } from '../handlers/plan.js';
 import {
@@ -18,6 +19,7 @@ import {
     handlePlanDelete,
     handlePlanDeleteEntry,
     handlePlanDeleteRunFromEntry,
+    handlePlanRerun,
 } from '../handlers/plan-write.js';
 import { defineActions } from './types.js';
 
@@ -60,6 +62,8 @@ export const planReadActions = defineActions([
             { name: 'is-completed' },
             { name: 'milestone-id' },
             { name: 'refs' },
+            { name: 'updated-after' },
+            { name: 'view' },
         ],
         isWrite: false,
         handler: handlePlanList,
@@ -188,5 +192,17 @@ export const planWriteActions = defineActions([
         destructive: true,
         helpExample: '(no body; --soft NOT supported)',
         handler: handlePlanDeleteRunFromEntry,
+    },
+    {
+        resource: 'plan',
+        action: 'rerun',
+        summary:
+            'Create a new plan from an existing plan; an absent body copies all tests and the name (TestRail 10.9+)',
+        pathParams: [{ name: 'plan_id', description: 'TestRail plan ID to rerun' }],
+        apiEndpoint: 'POST rerun_plan/{plan_id}',
+        bodySchema: RerunPlanPayloadSchema,
+        helpExample: `--data '{"status_ids":[5,2],"copy_assignees":true}' (body optional)`,
+        isWrite: true,
+        handler: handlePlanRerun,
     },
 ]);

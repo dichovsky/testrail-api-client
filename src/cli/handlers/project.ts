@@ -1,7 +1,7 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseOptionalBoolean } from '../filters.js';
 import { parseId } from '../ids.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 
 export async function handleProjectGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'project id');
@@ -10,15 +10,12 @@ export async function handleProjectGet(ctx: HandlerContext): Promise<void> {
 
 export async function handleProjectList(ctx: HandlerContext): Promise<void> {
     const isCompleted = parseOptionalBoolean(ctx.args.isCompleted, '--is-completed');
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
     const filters = {
         ...(isCompleted !== undefined && { isCompleted }),
     };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.projects.getProjects(pageOptions),

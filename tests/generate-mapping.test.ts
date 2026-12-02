@@ -117,9 +117,9 @@ describe('pagination registry', () => {
     );
     const paginated = inventory.filter((endpoint) => endpoint.pagination !== undefined);
 
-    it('pins the agreed 25 endpoints and 19/6 request-control split', () => {
-        expect(paginated).toHaveLength(25);
-        expect(paginated.filter((endpoint) => endpoint.pagination?.requestControls === true)).toHaveLength(19);
+    it('pins the agreed 26 endpoints and 20/6 request-control split', () => {
+        expect(paginated).toHaveLength(26);
+        expect(paginated.filter((endpoint) => endpoint.pagination?.requestControls === true)).toHaveLength(20);
         expect(paginated.filter((endpoint) => endpoint.pagination?.requestControls === false)).toHaveLength(6);
         expect(paginated.filter((endpoint) => endpoint.pagination?.response === 'nested-envelope')).toEqual([
             expect.objectContaining({ operation: 'get_history_for_case' }),

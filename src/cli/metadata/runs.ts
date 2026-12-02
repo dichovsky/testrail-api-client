@@ -1,6 +1,18 @@
-import { AddRunPayloadSchema, UpdateRunPayloadSchema } from '../../schemas.js';
+import {
+    AddCasesToRunPayloadSchema,
+    AddRunPayloadSchema,
+    RerunRunPayloadSchema,
+    UpdateRunPayloadSchema,
+} from '../../schemas.js';
 import { handleRunGet, handleRunList } from '../handlers/run.js';
-import { handleRunAdd, handleRunUpdate, handleRunClose, handleRunDelete } from '../handlers/run-write.js';
+import {
+    handleRunAdd,
+    handleRunUpdate,
+    handleRunClose,
+    handleRunDelete,
+    handleRunRerun,
+    handleRunAddCases,
+} from '../handlers/run-write.js';
 import { handleRunWatch } from '../handlers/run-watch.js';
 import { defineActions } from './types.js';
 
@@ -13,6 +25,8 @@ import { defineActions } from './types.js';
  *   [4] update — write
  *   [5] close  — write (destructive)
  *   [6] delete — write (destructive)
+ *   [7] rerun     — write (TestRail 10.9+)
+ *   [8] add-cases — write (TestRail 10.9+)
  */
 export const runReadActions = defineActions([
     {
@@ -40,6 +54,11 @@ export const runReadActions = defineActions([
             { name: 'milestone-id' },
             { name: 'refs' },
             { name: 'suite-id' },
+            { name: 'assignedto-id' },
+            { name: 'updated-after' },
+            { name: 'updated-by' },
+            { name: 'view' },
+            { name: 'fields' },
         ],
         isWrite: false,
         handler: handleRunList,
@@ -105,5 +124,28 @@ export const runWriteActions = defineActions([
         destructive: true,
         softMode: 'optional',
         handler: handleRunDelete,
+    },
+    {
+        resource: 'run',
+        action: 'rerun',
+        summary:
+            'Create a new run from an existing run; an absent body copies all cases, name, and milestone (TestRail 10.9+)',
+        pathParams: [{ name: 'run_id', description: 'TestRail run ID to rerun' }],
+        apiEndpoint: 'POST rerun_run/{run_id}',
+        bodySchema: RerunRunPayloadSchema,
+        helpExample: `--data '{"status_ids":[5,2],"copy_assignees":true}' (body optional)`,
+        isWrite: true,
+        handler: handleRunRerun,
+    },
+    {
+        resource: 'run',
+        action: 'add-cases',
+        summary: 'Append cases to the case selection of an existing run (TestRail 10.9+)',
+        pathParams: [{ name: 'run_id', description: 'TestRail run ID' }],
+        apiEndpoint: 'POST add_cases_to_run/{run_id}',
+        bodySchema: AddCasesToRunPayloadSchema,
+        helpExample: `--data '{"case_ids":[201,202]}'`,
+        isWrite: true,
+        handler: handleRunAddCases,
     },
 ]);

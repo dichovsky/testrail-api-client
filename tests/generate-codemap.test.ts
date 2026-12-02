@@ -458,7 +458,7 @@ describe('CODEMAP.md structural invariants', () => {
         expect(Array.isArray(data.files)).toBe(true);
     });
 
-    it('size is under the 480 KB sanity bound', () => {
+    it('size is under the 560 KB sanity bound', () => {
         // Guards against runaway generation (duplicated entries, an unbounded
         // loop), not against ordinary growth. The bound includes modest
         // headroom for the internal pagination, cache, and CLI diagnostic interfaces that
@@ -469,7 +469,12 @@ describe('CODEMAP.md structural invariants', () => {
         // one new file, unchanged public exports, and no duplicate symbol keys.
         // Keep roughly 4% headroom for ordinary growth while detecting runaway
         // generation before it makes the index expensive to consume.
+        //
+        // Raised from 480 KB for the TestRail 10.8-10.10 surface: nine endpoint
+        // methods, seven compact row schemas, cursor pagination, and new list
+        // filters. The index grew to about 516,000 bytes with no duplicate
+        // symbol keys; the new bound keeps about 8% headroom.
         const md = readFileSync(join(REPO_ROOT, 'CODEMAP.md'), 'utf8');
-        expect(Buffer.byteLength(md, 'utf8')).toBeLessThan(480_000);
+        expect(Buffer.byteLength(md, 'utf8')).toBeLessThan(560_000);
     });
 });

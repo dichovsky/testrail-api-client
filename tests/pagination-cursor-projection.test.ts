@@ -1,0 +1,327 @@
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { TestRailPaginationError, TestRailValidationError, type TestRailClient } from '../src/client.js';
+import { MAX_PAGINATION_CURSOR_LENGTH } from '../src/constants.js';
+import { decodePage, parseCursorContinuation, validatePaginationCursor } from '../src/pagination.js';
+import type { Case, CaseCompact, RunCompact } from '../src/index.js';
+import type { SchemaMismatch } from '../src/types.js';
+import { createClient, mockOk, MOCK_CASE, MOCK_RUN } from './helpers.js';
+
+const mockFetch = vi.fn();
+global.fetch = mockFetch;
+
+const CURSOR_A = 'AAAB9GcqF2Q3vT_-x.y~z=';
+const CURSOR_B = 'BBBB9GcqF2Q3vT';
+
+function sentEndpoint(call = 0): string {
+    const [url] = mockFetch.mock.calls[call] as [string];
+    return decodeURIComponent(url.split('/api/v2/')[1] ?? '');
+}
+
+function cursorPage(key: string, items: unknown[], next: string | null, limit = 250): Record<string, unknown> {
+    return { limit, size: items.length, _links: { next, prev: null }, [key]: items };
+}
+
+function offsetPage(key: string, items: unknown[], offset = 0): Record<string, unknown> {
+    return { offset, limit: 250, size: items.length, _links: { next: null, prev: null }, [key]: items };
+}
+
+describe('cursor decoding and continuation', () => {
+    it('decodes a cursor envelope and extracts the next cursor from a path-style link', () => {
+        const page = decodePage(
+            'cases',
+            cursorPage('cases', [{ id: 1 }], `/api/v2/get_cases/3&limit=500&cursor=${encodeURIComponent(CURSOR_A)}`),
+            undefined,
+            'cursor',
+        );
+        expect(page).toEqual({
+            kind: 'cursor',
+            items: [{ id: 1 }],
+            limit: 250,
+            size: 1,
+            _links: { next: `/api/v2/get_cases/3&limit=500&cursor=${encodeURIComponent(CURSOR_A)}`, prev: null },
+            nextCursor: CURSOR_A,
+        });
+    });
+
+    it('decodes the last cursor page, and an offset reply to a cursor request as an offset page', () => {
+        expect(decodePage('runs', cursorPage('runs', [], null), undefined, 'cursor')).toMatchObject({
+            kind: 'cursor',
+            nextCursor: null,
+        });
+        expect(decodePage('runs', offsetPage('runs', []), undefined, 'cursor')).toMatchObject({ kind: 'envelope' });
+        // Offset mode keeps requiring the offset.
+        expect(() => decodePage('runs', cursorPage('runs', [], null))).toThrow(TestRailPaginationError);
+    });
+
+    it('keeps a literal plus in a cursor, and decodes a percent-encoded one', () => {
+        expect(parseCursorContinuation('/api/v2/get_runs/1&limit=2&cursor=ab+cd/ef')).toBe('ab+cd/ef');
+        expect(parseCursorContinuation('/api/v2/get_runs/1&cursor=ab%2Bcd')).toBe('ab+cd');
+        expect(parseCursorContinuation('/x?cursor=a+b')).toBe('a+b');
+    });
+
+    it('rejects a continuation link with a malformed percent-encoding', () => {
+        expect(() => parseCursorContinuation('/api/v2/get_runs/1&cursor=%E0%A4%A')).toThrow(
+            expect.objectContaining({ reason: 'invalid_continuation' }) as Error,
+        );
+    });
+
+    it('accepts a query-style cursor link', () => {
+        expect(parseCursorContinuation(`https://other.invalid/x?cursor=${CURSOR_B}&limit=2`)).toBe(CURSOR_B);
+    });
+
+    it.each([
+        ['no cursor', '/api/v2/get_runs/1&limit=2'],
+        ['two cursors', `/api/v2/get_runs/1&cursor=${CURSOR_A}?cursor=${CURSOR_B}`],
+        ['an offset', `/api/v2/get_runs/1&cursor=${CURSOR_A}&offset=2`],
+        ['a control character', '/api/v2/get_runs/1&cursor=a%0Ab'],
+        ['an empty cursor', '/api/v2/get_runs/1&cursor='],
+        ['an oversized cursor', `/api/v2/get_runs/1&cursor=${'a'.repeat(MAX_PAGINATION_CURSOR_LENGTH + 1)}`],
+        ['an empty link', ''],
+    ])('rejects a cursor link with %s', (_name, link) => {
+        expect(() => parseCursorContinuation(link)).toThrow(
+            expect.objectContaining({ reason: 'invalid_continuation' }) as Error,
+        );
+    });
+
+    it('rejects a cursor page whose next link has no cursor', () => {
+        expect(() =>
+            decodePage('runs', cursorPage('runs', [], '/api/v2/get_runs/1&limit=2'), undefined, 'cursor'),
+        ).toThrow(expect.objectContaining({ reason: 'invalid_continuation' }) as Error);
+    });
+
+    it('validates caller-supplied cursors', () => {
+        expect(() => validatePaginationCursor(CURSOR_A)).not.toThrow();
+        for (const bad of ['', 'a b', 7, null, 'x'.repeat(MAX_PAGINATION_CURSOR_LENGTH + 1)]) {
+            expect(() => validatePaginationCursor(bad)).toThrow(TestRailValidationError);
+        }
+    });
+});
+
+describe('cursor pagination through the SDK', () => {
+    let client: TestRailClient;
+    let mismatches: SchemaMismatch[];
+
+    beforeEach(() => {
+        mockFetch.mockReset();
+        mismatches = [];
+        client = createClient({ onSchemaMismatch: (mismatch) => void mismatches.push(mismatch) });
+    });
+
+    afterEach(() => {
+        client.destroy();
+    });
+
+    it('requests a first cursor page without an offset and returns its next cursor', async () => {
+        mockFetch.mockResolvedValueOnce(
+            mockOk(cursorPage('runs', [MOCK_RUN], `/api/v2/get_runs/1&limit=2&cursor=${CURSOR_A}`, 2)),
+        );
+        const page = await client.runs.getRunsPage(1, { useCursor: true, limit: 2 });
+        expect(sentEndpoint()).toBe('get_runs/1&limit=2&use_cursor=1');
+        expect(page).toMatchObject({ kind: 'cursor', items: [MOCK_RUN], nextCursor: CURSOR_A });
+        expect(mismatches).toEqual([]);
+    });
+
+    it('sends a supplied cursor instead of use_cursor, and returns items in default mode', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], null)));
+        await expect(client.cases.getCases(1, { cursor: CURSOR_B, useCursor: true })).resolves.toEqual([MOCK_CASE]);
+        expect(sentEndpoint()).toBe(`get_cases/1&cursor=${CURSOR_B}`);
+        expect(mismatches).toEqual([]);
+    });
+
+    it.each([
+        ['offset with useCursor', (c: TestRailClient) => c.runs.getRuns(1, { useCursor: true, offset: 0 })],
+        ['offset with cursor', (c: TestRailClient) => c.runs.getRunsPage(1, { cursor: CURSOR_A, offset: 5 })],
+        ['a non-boolean useCursor', (c: TestRailClient) => c.runs.getRuns(1, { useCursor: 'yes' as never })],
+        ['a malformed cursor', (c: TestRailClient) => c.runs.getRuns(1, { cursor: 'a b' })],
+        [
+            'startOffset with useCursor',
+            (c: TestRailClient) => c.runs.getAllRuns(1, { useCursor: true, startOffset: 0 }),
+        ],
+        ['a malformed aggregate cursor', (c: TestRailClient) => c.runs.getAllRuns(1, { cursor: '' })],
+    ])('rejects %s before any request', async (_name, call) => {
+        await expect(call(client)).rejects.toThrow(TestRailValidationError);
+        expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it('follows cursors in an aggregate and resends the page size on each request', async () => {
+        mockFetch
+            .mockResolvedValueOnce(mockOk(cursorPage('runs', [{ ...MOCK_RUN, id: 3 }], `/x&cursor=${CURSOR_A}`, 1)))
+            .mockResolvedValueOnce(mockOk(cursorPage('runs', [{ ...MOCK_RUN, id: 2 }], `/x&cursor=${CURSOR_B}`, 1)))
+            .mockResolvedValueOnce(mockOk(cursorPage('runs', [{ ...MOCK_RUN, id: 1 }], null, 1)));
+        const runs = await client.runs.getAllRuns(1, { useCursor: true, pageSize: 1, isCompleted: false });
+        expect(runs.map(({ id }) => id)).toEqual([3, 2, 1]);
+        expect(sentEndpoint(0)).toBe('get_runs/1&is_completed=0&limit=1&use_cursor=1');
+        expect(sentEndpoint(1)).toBe(`get_runs/1&is_completed=0&limit=1&cursor=${CURSOR_A}`);
+        expect(sentEndpoint(2)).toBe(`get_runs/1&is_completed=0&limit=1&cursor=${CURSOR_B}`);
+    });
+
+    it('starts an aggregate from a supplied cursor', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk(cursorPage('users', [], null)));
+        await expect(client.users.getAllUsers({ cursor: CURSOR_A })).resolves.toEqual([]);
+        expect(sentEndpoint()).toBe(`get_users&limit=250&cursor=${CURSOR_A}`);
+    });
+
+    it('fails when the server answers a cursor aggregate with offset pages', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk(offsetPage('runs', [MOCK_RUN])));
+        await expect(client.runs.getAllRuns(1, { useCursor: true })).rejects.toMatchObject({
+            reason: 'invalid_page',
+            message: expect.stringContaining('does not support cursor pagination') as string,
+        });
+    });
+
+    it('stops a cursor aggregate that repeats a cursor, and one that exceeds maxPages', async () => {
+        mockFetch
+            .mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], `/x&cursor=${CURSOR_A}`)))
+            .mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], `/x&cursor=${CURSOR_A}`)));
+        await expect(client.cases.getAllCases(1, { useCursor: true })).rejects.toMatchObject({
+            reason: 'non_progress',
+        });
+
+        mockFetch.mockReset();
+        mockFetch.mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], `/x&cursor=${CURSOR_B}`)));
+        await expect(client.cases.getAllCases(1, { cursor: CURSOR_A, maxPages: 1 })).rejects.toMatchObject({
+            reason: 'max_pages',
+        });
+    });
+
+    it('follows cursors through the nested case-history envelope', async () => {
+        const entry = { id: 1, user_id: 1, type_id: 6, created_on: 1, changes: [] };
+        mockFetch
+            .mockResolvedValueOnce(mockOk([cursorPage('history', [entry], `/x&cursor=${CURSOR_A}`)]))
+            .mockResolvedValueOnce(mockOk([cursorPage('history', [{ ...entry, id: 2 }], null)]));
+        const history = await client.cases.getAllHistoryForCase(7, { useCursor: true, pageSize: 1 });
+        expect(history.map(({ id }) => id)).toEqual([1, 2]);
+        expect(sentEndpoint(0)).toBe('get_history_for_case/7&limit=1&use_cursor=1');
+        expect(sentEndpoint(1)).toBe(`get_history_for_case/7&limit=1&cursor=${CURSOR_A}`);
+        expect(mismatches).toEqual([]);
+    });
+
+    it('reports the real progress when a later cursor link is invalid', async () => {
+        mockFetch
+            .mockResolvedValueOnce(mockOk(cursorPage('runs', [MOCK_RUN, MOCK_RUN], `/x&cursor=${CURSOR_A}`)))
+            .mockResolvedValueOnce(mockOk(cursorPage('runs', [MOCK_RUN], `/x&cursor=${CURSOR_B}&offset=7`)));
+        await expect(client.runs.getAllRuns(1, { useCursor: true })).rejects.toMatchObject({
+            reason: 'invalid_continuation',
+            pagesFetched: 1,
+            itemsFetched: 2,
+        });
+    });
+
+    it('treats a bare array as the last page of a cursor aggregate', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk([MOCK_CASE]));
+        await expect(client.cases.getAllCases(1, { useCursor: true })).resolves.toEqual([MOCK_CASE]);
+    });
+
+    it('does not send cursor controls to endpoints without documented cursor pagination', async () => {
+        mockFetch.mockImplementation(() => Promise.resolve(mockOk({ ...offsetPage('labels', []) })));
+        await client.labels.getLabels(1, { useCursor: true } as never);
+        expect(sentEndpoint(0)).toBe('get_labels/1');
+
+        mockFetch.mockImplementation(() => Promise.resolve(mockOk({ attachments: [] })));
+        await client.attachments.getAttachmentsForTest(9, { limit: 5, useCursor: true } as never);
+        expect(sentEndpoint(1)).toBe('get_attachments_for_test/9&limit=5');
+    });
+});
+
+describe('compact view and field selection', () => {
+    let client: TestRailClient;
+    let mismatches: SchemaMismatch[];
+
+    beforeEach(() => {
+        mockFetch.mockReset();
+        mismatches = [];
+        client = createClient({ onSchemaMismatch: (mismatch) => void mismatches.push(mismatch) });
+    });
+
+    afterEach(() => {
+        client.destroy();
+    });
+
+    const compactCase = { id: 1, title: 'T', section_id: 2, suite_id: 3, priority_id: 4, type_id: 5, updated_on: 6 };
+
+    it('validates compact rows against the compact schema, not the full schema', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk(offsetPage('cases', [compactCase])));
+        await expect(client.cases.getCases(1, { view: 'compact', suiteId: 3 })).resolves.toEqual([compactCase]);
+        expect(sentEndpoint()).toBe('get_cases/1&suite_id=3&view=compact');
+        expect(mismatches).toEqual([]);
+
+        // A compact row without its title still reports a mismatch.
+        mockFetch.mockResolvedValueOnce(mockOk(offsetPage('cases', [{ id: 9 }])));
+        await client.cases.getCases(1, { view: 'compact', limit: 1 });
+        expect(mismatches).toHaveLength(1);
+    });
+
+    it('accepts partial rows for a field selection, on pages and aggregates', async () => {
+        mockFetch
+            .mockResolvedValueOnce(mockOk(offsetPage('runs', [{ id: 1, name: 'A' }])))
+            .mockResolvedValueOnce(mockOk(offsetPage('runs', [{ id: 1 }])));
+        await client.runs.getRunsPage(1, { fields: ['id', 'name'] });
+        await client.runs.getAllRuns(1, { fields: ['id'] });
+        expect(sentEndpoint(0)).toBe('get_runs/1&fields=id,name');
+        expect(sentEndpoint(1)).toBe('get_runs/1&fields=id&limit=250&offset=0');
+        expect(mismatches).toEqual([]);
+    });
+
+    it('sends view=full with the full schema, and omits an empty field list', async () => {
+        mockFetch.mockImplementation(() => Promise.resolve(mockOk(offsetPage('runs', [{ id: 1 }]))));
+        await client.runs.getRuns(1, { view: 'full' });
+        expect(sentEndpoint(0)).toBe('get_runs/1&view=full');
+        expect(mismatches).toHaveLength(1);
+        await client.runs.getRuns(1, { fields: [] });
+        expect(sentEndpoint(1)).toBe('get_runs/1');
+    });
+
+    it('sends the compact view on every compact endpoint, and fields on every field endpoint', async () => {
+        mockFetch.mockImplementation((url: string) => {
+            const key = /get_([a-z]+?)(?:_for_run)?\//.exec(url)?.[1] ?? 'results';
+            return Promise.resolve(mockOk(offsetPage(key, [])));
+        });
+        await client.plans.getPlans(1, { view: 'compact' });
+        await client.milestones.getMilestones(1, { view: 'compact' });
+        await client.sections.getSections(1, { view: 'compact' });
+        await client.suites.getSuites(1, { view: 'compact' });
+        await client.results.getResultsForRun(1, { view: 'compact', fields: ['id'] });
+        await client.results.getResults(1, { fields: ['id', 'status_id'] });
+        await client.results.getResultsForCase(1, 2, { fields: ['id'] });
+        expect(mockFetch.mock.calls.map((_call, index) => sentEndpoint(index))).toEqual([
+            'get_plans/1&view=compact',
+            'get_milestones/1&view=compact',
+            'get_sections/1&view=compact',
+            'get_suites/1&view=compact',
+            'get_results_for_run/1&view=compact&fields=id',
+            'get_results/1&fields=id,status_id',
+            'get_results_for_case/1/2&fields=id',
+        ]);
+    });
+
+    it('does not send a view to the result routes without a documented compact view', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk(offsetPage('results', [])));
+        await client.results.getResults(1, { view: 'compact' } as never);
+        expect(sentEndpoint()).toBe('get_results/1');
+    });
+
+    it.each([
+        ['an unknown view', (c: TestRailClient) => c.cases.getCases(1, { view: 'tiny' as never })],
+        ['a non-array field list', (c: TestRailClient) => c.runs.getRuns(1, { fields: 'id' as never })],
+        ['a field name with a comma', (c: TestRailClient) => c.runs.getRuns(1, { fields: ['id,name'] })],
+        ['an empty field name', (c: TestRailClient) => c.results.getResults(1, { fields: [''] })],
+    ])('rejects %s before any request', async (_name, call) => {
+        await expect(call(client)).rejects.toThrow(TestRailValidationError);
+        expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it('types the rows from the options at the call site', () => {
+        const compact = (c: TestRailClient) => c.cases.getCases(1, { view: 'compact' });
+        const selected = (c: TestRailClient) => c.cases.getCases(1, { fields: ['id', 'title'] });
+        const plain = (c: TestRailClient) => c.cases.getCases(1);
+        const filtered = (c: TestRailClient) => c.cases.getCases(1, { suiteId: 2, view: 'full' });
+        const compactRuns = (c: TestRailClient) => c.runs.getAllRuns(1, { view: 'compact', useCursor: true });
+        const compactPage = (c: TestRailClient) => c.runs.getRunsPage(1, { view: 'compact' });
+        expectTypeOf<Awaited<ReturnType<typeof compact>>>().toEqualTypeOf<CaseCompact[]>();
+        expectTypeOf<Awaited<ReturnType<typeof selected>>>().toEqualTypeOf<Partial<Case>[]>();
+        expectTypeOf<Awaited<ReturnType<typeof plain>>>().toEqualTypeOf<Case[]>();
+        expectTypeOf<Awaited<ReturnType<typeof filtered>>>().toEqualTypeOf<Case[]>();
+        expectTypeOf<Awaited<ReturnType<typeof compactRuns>>>().toEqualTypeOf<RunCompact[]>();
+        expectTypeOf<Awaited<ReturnType<typeof compactPage>>['items']>().toEqualTypeOf<RunCompact[]>();
+    });
+});

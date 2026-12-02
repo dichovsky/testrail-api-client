@@ -1,6 +1,7 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseId } from '../ids.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
+import { parseOptionalView } from '../filters.js';
 
 export async function handleSuiteGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'suite id');
@@ -9,17 +10,13 @@ export async function handleSuiteGet(ctx: HandlerContext): Promise<void> {
 
 export async function handleSuiteList(ctx: HandlerContext): Promise<void> {
     const pid = parseId(ctx.args.projectId, '--project-id');
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
-    const pageOptions = {
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
-    };
-    const hasRequestControls = limit !== undefined || offset !== undefined;
+    const view = parseOptionalView(ctx.args.view);
+    const filters = { ...(view !== undefined && { view }) };
+    const pageOptions = { ...filters, ...getPageRequestOptions(ctx.pagination) };
+    const hasOptions = Object.keys(pageOptions).length > 0;
     await outputPaginated(ctx, {
-        items: () =>
-            hasRequestControls ? ctx.client.suites.getSuites(pid, pageOptions) : ctx.client.suites.getSuites(pid),
+        items: () => (hasOptions ? ctx.client.suites.getSuites(pid, pageOptions) : ctx.client.suites.getSuites(pid)),
         page: () => ctx.client.suites.getSuitesPage(pid, pageOptions),
-        all: () => ctx.client.suites.getAllSuites(pid, getPaginatedRequestOptions(ctx.pagination)),
+        all: () => ctx.client.suites.getAllSuites(pid, { ...filters, ...getPaginatedRequestOptions(ctx.pagination) }),
     });
 }

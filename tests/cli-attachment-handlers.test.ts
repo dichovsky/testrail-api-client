@@ -653,7 +653,7 @@ describe('handleAttachmentDelete', () => {
         const client = buildClient();
         const { ctx, out } = buildCtx(client, { pathParams: ['42'], confirmDestructive: true });
         await handleAttachmentDelete(ctx);
-        expect(client.attachments.deleteAttachment).toHaveBeenCalledWith(42);
+        expect(client.attachments.deleteAttachment).toHaveBeenCalledWith(42, {});
         expect(out).toHaveBeenCalledWith({ attachmentId: 42, deleted: true });
         expect(JSON.stringify(out.mock.calls[0]?.[0])).toBe('{"attachmentId":42,"deleted":true}');
     });
@@ -700,7 +700,7 @@ describe('handleAttachmentDelete', () => {
         const client = buildClient();
         const { ctx, out } = buildCtx(client, { pathParams: [UUID_ID], confirmDestructive: true });
         await handleAttachmentDelete(ctx);
-        expect(client.attachments.deleteAttachment).toHaveBeenCalledWith(UUID_ID);
+        expect(client.attachments.deleteAttachment).toHaveBeenCalledWith(UUID_ID, {});
         expect(out).toHaveBeenCalledWith({ attachmentId: UUID_ID, deleted: true });
         expect(JSON.stringify(out.mock.calls[0]?.[0])).toBe(
             '{"attachmentId":"2ec27be4-812f-4806-9a5d-d39130d1691a","deleted":true}',

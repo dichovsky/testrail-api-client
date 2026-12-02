@@ -2294,3 +2294,7 @@ Each item was checked against the source code at the 10.0.0 release preparation.
 ### Architecture — moved from `BACKLOG.md`
 
 - [x] **2026-09-18 architecture review.** All tasks are complete. The changes are internal and do not modify the public API. Version `8.0.0` includes them. That version is a major release because PR #285 increased the minimum runtime to Node 24. ARCH #4 has a reduced scope; see its entry above. Gate D remains a script check because `docs/testrail-endpoints.json` uses manual maintenance.
+
+## Spec parity — moved from `BACKLOG.md` (2026-12-02)
+
+- [x] **TestRail 10.8-10.10 gaps.** The client adds the nine missing operations, the 500-item page size, cursor pagination, the compact view, field selection, the new list filters, and the new response fields. See [TestRail 10.8-10.10 update](../TESTRAIL-10.7.0-COMPATIBILITY.md#testrail-108-1010-update-2026-12-02). Response-driven endpoints (datasets, groups, roles, variables) keep their pagination, and three undocumented introduction-only operations stay unmodeled.

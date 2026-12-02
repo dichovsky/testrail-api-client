@@ -3923,9 +3923,9 @@ describe('TestRailClient', () => {
             expect(url).not.toContain('limit');
         });
 
-        it('does not send run-only creator/date filters to getResults or getResultsForCase', async () => {
+        it('does not send run-only date filters to getResults or getResultsForCase', async () => {
             mockFetch.mockResolvedValueOnce(mockOk({ results: [] })).mockResolvedValueOnce(mockOk({ results: [] }));
-            const runOptions = { createdAfter: 100, createdBefore: 200, createdBy: [7], statusId: [1] };
+            const runOptions = { createdAfter: 100, createdBefore: 200, statusId: [1] };
 
             await client.results.getResults(1, runOptions);
             await client.results.getResultsForCase(2, 3, runOptions);
@@ -3934,9 +3934,23 @@ describe('TestRailClient', () => {
                 const url = String(rawUrl);
                 expect(url).not.toContain('created_after');
                 expect(url).not.toContain('created_before');
-                expect(url).not.toContain('created_by');
                 expect(url).toContain('status_id=1');
             }
+        });
+
+        it('sends the TestRail 10.8 creator filter on every result route, but keeps the snake_case alias run-only', async () => {
+            mockFetch.mockImplementation(() => Promise.resolve(mockOk({ results: [] })));
+
+            await client.results.getResults(1, { createdBy: [7, 8] });
+            await client.results.getResultsForCase(2, 3, { createdBy: 7 });
+            await client.results.getResults(1, { created_by: [9] } as never);
+            await client.results.getResultsForRun(4, { created_by: [9] });
+
+            const urls = mockFetch.mock.calls.map(([rawUrl]) => decodeURIComponent(String(rawUrl)));
+            expect(urls[0]).toContain('created_by=7,8');
+            expect(urls[1]).toContain('created_by=7');
+            expect(urls[2]).not.toContain('created_by');
+            expect(urls[3]).toContain('created_by=9');
         });
 
         it('should omit empty array filters for getResults', async () => {

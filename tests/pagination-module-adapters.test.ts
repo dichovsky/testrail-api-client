@@ -406,7 +406,7 @@ describe('pagination module adapters', () => {
     });
 
     it('does not cache an envelope whose server limit exceeds the decoder maximum', async () => {
-        const malformed = envelope('cases', [MOCK_CASE], 0, 251, null);
+        const malformed = envelope('cases', [MOCK_CASE], 0, 501, null);
         mockFetch.mockResolvedValueOnce(mockOk(malformed)).mockResolvedValueOnce(mockOk(malformed));
 
         await expect(client.cases.getCasesPage(1, { limit: 250, offset: 0 })).rejects.toMatchObject({

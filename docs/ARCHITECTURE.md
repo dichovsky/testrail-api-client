@@ -347,7 +347,7 @@ the endpoint with the original validated parameters and filters. A bare array
 stops pagination after one page. Aggregates never return partial results. Invalid pages,
 continuations, non-progress, or exceeded bounds throw `TestRailPaginationError`.
 
-The 25 registered endpoints appear in the [SDK endpoint list](SDK.md#pagination),
+The 26 registered endpoints appear in the [SDK endpoint list](SDK.md#pagination),
 with their request-control exceptions. This set includes project BDDs, labels, and global users.
 `tests/pagination-descriptor-inventory.test.ts` compares the keys, response shapes,
 and 19/6 `requestControls` split with the endpoint inventory.

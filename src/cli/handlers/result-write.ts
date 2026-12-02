@@ -3,6 +3,7 @@ import {
     AddResultsForCasesPayloadSchema,
     AddResultsPayloadSchema,
     EditResultPayloadSchema,
+    UpdateResultsPayloadSchema,
 } from '../../schemas.js';
 import { createWriteHandler } from '../write-handler-factory.js';
 
@@ -39,4 +40,16 @@ export const handleResultEdit = createWriteHandler({
     pathParams: ['result_id'],
     bodySchema: EditResultPayloadSchema,
     call: (client, [resultId], body) => client.results.editResult(resultId, body),
+});
+
+/**
+ * Atomic bulk partial update of existing results of one run (TestRail 10.8+).
+ * TestRail rejects the whole batch when any entry is invalid.
+ */
+export const handleResultUpdateBulk = createWriteHandler({
+    action: 'result update-bulk',
+    pathParams: ['run_id'],
+    bodySchema: UpdateResultsPayloadSchema,
+    previewExtras: (body) => ({ count: body.results.length }),
+    call: (client, [runId], body) => client.results.updateResults(runId, body),
 });

@@ -104,10 +104,9 @@ export function validateAttachmentId(id: number | string): void {
  * Validates optional pagination parameters.
  *
  * `limit` must be a positive integer no greater than {@link MAX_PAGINATION_LIMIT}
- * (TestRail's server-side bulk cap; values outside `[1, 250]` are rejected with a
- * 400 server-side — live-audit findings B.30/B.31). `offset` must be a
- * non-negative integer.
- * @throws {TestRailValidationError} When limit is not a positive integer ≤ 250, or offset is not a non-negative integer
+ * (500 on TestRail 10.10 and later; earlier servers reject values above 250
+ * with HTTP 400). `offset` must be a non-negative integer.
+ * @throws {TestRailValidationError} When limit is not a positive integer ≤ 500, or offset is not a non-negative integer
  */
 export function validatePaginationParams(limit?: number, offset?: number): void {
     if (limit !== undefined) {

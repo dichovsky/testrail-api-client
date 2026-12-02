@@ -1,12 +1,12 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { Page, PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
 import type { AddSharedStepPayload, SharedStep, StepHistoryEntry, UpdateSharedStepPayload } from '../schemas.js';
 import { SharedStepSchema, StepHistoryEntrySchema } from '../schemas.js';
 import { serializeIdFilter } from '../utils.js';
 import { validateId, validateTimestamp } from '../validation.js';
 import { createPaginatedListExecutor } from './paginated-list.js';
 
-export interface GetSharedStepsOptions {
+export interface GetSharedStepsOptions extends CursorPaginationOptions {
     /** Only return shared steps created after this Unix timestamp. */
     createdAfter?: number;
     /** Only return shared steps created before this Unix timestamp. */
@@ -47,6 +47,7 @@ export const SHARED_STEPS_PAGINATION = createPaginatedListExecutor<
     itemSchema: SharedStepSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: ({ projectId }, options) => {
         validateId(projectId, 'projectId');
         const { createdAfter, createdBefore, createdBy, updatedAfter, updatedBefore, refs } = options ?? {};

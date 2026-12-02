@@ -1,7 +1,7 @@
 import type { HandlerContext } from '../handler-context.js';
-import { parseOptionalBoolean } from '../filters.js';
+import { parseOptionalBoolean, parseOptionalId, parseListView } from '../filters.js';
 import { parseId } from '../ids.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 
 export async function handleMilestoneGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'milestone id');
@@ -12,16 +12,18 @@ export async function handleMilestoneList(ctx: HandlerContext): Promise<void> {
     const pid = parseId(ctx.args.projectId, '--project-id');
     const isCompleted = parseOptionalBoolean(ctx.args.isCompleted, '--is-completed');
     const isStarted = parseOptionalBoolean(ctx.args.isStarted, '--is-started');
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
+    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedBy = parseOptionalId(ctx.args.updatedBy, '--updated-by');
     const filters = {
         ...(isCompleted !== undefined && { isCompleted }),
         ...(isStarted !== undefined && { isStarted }),
+        ...(updatedAfter !== undefined && { updatedAfter }),
+        ...(updatedBy !== undefined && { updatedBy }),
+        ...parseListView(ctx.args),
     };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.milestones.getMilestones(pid, pageOptions),

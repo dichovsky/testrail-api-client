@@ -3,8 +3,8 @@ import { TestRailClientCore } from '../client-core.js';
 import { TestRailApiError, TestRailValidationError } from '../errors.js';
 import { validateId, validateIdList, validateTimestamp } from '../validation.js';
 import { buildEndpoint } from '../url.js';
-import type { Case, GetCasesOptions, HistoryEntry, SoftDeleteOptions } from '../types.js';
-import type { Page, PaginatedRequestOptions } from '../pagination.js';
+import type { Case, GetCasesOptions, HistoryEntry, SoftDeleteOptions, FieldSelection, CompactView } from '../types.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
 import type {
     AddCasePayload,
     AddCasesBulkPayload,
@@ -15,13 +15,22 @@ import type {
     MoveCasesToSectionPayload,
     SoftDeletePreview,
     CaseTitle,
+    CaseCompact,
+    ListCount,
 } from '../schemas.js';
-import { CaseSchema, CaseTitleSchema, HistoryEntrySchema, SoftDeletePreviewSchema } from '../schemas.js';
+import {
+    CaseCompactSchema,
+    CaseSchema,
+    CaseTitleSchema,
+    HistoryEntrySchema,
+    ListCountSchema,
+    SoftDeletePreviewSchema,
+} from '../schemas.js';
 import { listOf, unwrapList } from './list.js';
-import { createPaginatedListExecutor } from './paginated-list.js';
+import { createPaginatedListExecutor, prepareProjection, type PaginatedQueryValue } from './paginated-list.js';
 import { serializeIdFilter } from '../utils.js';
 
-export interface GetHistoryForCaseOptions {
+export interface GetHistoryForCaseOptions extends CursorPaginationOptions {
     /** Maximum number of history entries to return */
     limit?: number;
     /** Pagination offset */
@@ -30,7 +39,13 @@ export interface GetHistoryForCaseOptions {
 
 export interface GetAllCasesOptions extends Omit<GetCasesOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}
 
-export type GetAllHistoryForCaseOptions = PaginatedRequestOptions;
+/** Filters that the TestRail 10.9+ `get_cases_count` endpoint accepts: the `get_cases` filters. */
+export type GetCasesCountOptions = Omit<
+    GetCasesOptions,
+    'limit' | 'offset' | 'view' | 'fields' | keyof CursorPaginationOptions
+>;
+
+export type GetAllHistoryForCaseOptions = PaginatedRequestOptions & CursorPaginationOptions;
 
 export const CASES_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
@@ -41,57 +56,70 @@ export const CASES_PAGINATION = createPaginatedListExecutor<
     operations: ['get_cases'],
     collectionKey: 'cases',
     itemSchema: CaseSchema,
+    compactItemSchema: CaseCompactSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: ({ projectId }, options) => {
         validateId(projectId, 'projectId');
-        const {
-            suiteId,
-            sectionId,
-            typeId,
-            priorityId,
-            templateId,
-            milestoneId,
-            createdAfter,
-            createdBefore,
-            createdBy,
-            filter,
-            updatedAfter,
-            updatedBefore,
-            updatedBy,
-            labelId,
-            refs,
-        } = options ?? {};
-        if (suiteId !== undefined) validateId(suiteId, 'suiteId');
-        if (sectionId !== undefined) validateId(sectionId, 'sectionId');
-        validateTimestamp(createdAfter, 'createdAfter');
-        validateTimestamp(createdBefore, 'createdBefore');
-        validateTimestamp(updatedAfter, 'updatedAfter');
-        validateTimestamp(updatedBefore, 'updatedBefore');
+        const { query, projection } = prepareProjection(options, { view: true, fields: true });
         return {
             operation: 'get_cases',
             pathParameters: [projectId],
-            query: {
-                suite_id: suiteId,
-                section_id: sectionId,
-                type_id: serializeIdFilter(typeId, 'typeId'),
-                priority_id: serializeIdFilter(priorityId, 'priorityId'),
-                template_id: serializeIdFilter(templateId, 'templateId'),
-                milestone_id: serializeIdFilter(milestoneId, 'milestoneId'),
-                created_after: createdAfter,
-                created_before: createdBefore,
-                created_by: serializeIdFilter(createdBy, 'createdBy'),
-                filter,
-                updated_after: updatedAfter,
-                updated_before: updatedBefore,
-                updated_by: serializeIdFilter(updatedBy, 'updatedBy'),
-                label_id: serializeIdFilter(labelId, 'labelId'),
-                refs: typeof refs === 'string' ? refs : undefined,
-                'refs[]': Array.isArray(refs) ? refs : undefined,
-            },
+            query: { ...casesFilterQuery(options), ...query },
+            projection,
         };
     },
 });
+
+/** Validate and serialize the `get_cases` filters that `get_cases_count` also accepts. */
+function casesFilterQuery(options: GetCasesCountOptions | undefined): Readonly<Record<string, PaginatedQueryValue>> {
+    const {
+        suiteId,
+        sectionId,
+        typeId,
+        priorityId,
+        templateId,
+        milestoneId,
+        createdAfter,
+        createdBefore,
+        createdBy,
+        filter,
+        updatedAfter,
+        updatedBefore,
+        updatedBy,
+        labelId,
+        statusId,
+        assignedtoId,
+        refs,
+    } = options ?? {};
+    if (suiteId !== undefined) validateId(suiteId, 'suiteId');
+    if (sectionId !== undefined) validateId(sectionId, 'sectionId');
+    validateTimestamp(createdAfter, 'createdAfter');
+    validateTimestamp(createdBefore, 'createdBefore');
+    validateTimestamp(updatedAfter, 'updatedAfter');
+    validateTimestamp(updatedBefore, 'updatedBefore');
+    return {
+        suite_id: suiteId,
+        section_id: sectionId,
+        type_id: serializeIdFilter(typeId, 'typeId'),
+        priority_id: serializeIdFilter(priorityId, 'priorityId'),
+        template_id: serializeIdFilter(templateId, 'templateId'),
+        milestone_id: serializeIdFilter(milestoneId, 'milestoneId'),
+        created_after: createdAfter,
+        created_before: createdBefore,
+        created_by: serializeIdFilter(createdBy, 'createdBy'),
+        filter,
+        updated_after: updatedAfter,
+        updated_before: updatedBefore,
+        updated_by: serializeIdFilter(updatedBy, 'updatedBy'),
+        label_id: serializeIdFilter(labelId, 'labelId'),
+        status_id: serializeIdFilter(statusId, 'statusId'),
+        assignedto_id: serializeIdFilter(assignedtoId, 'assignedtoId'),
+        refs: typeof refs === 'string' ? refs : undefined,
+        'refs[]': Array.isArray(refs) ? refs : undefined,
+    };
+}
 
 export const CASE_HISTORY_PAGINATION = createPaginatedListExecutor<
     { readonly caseId: number },
@@ -104,6 +132,7 @@ export const CASE_HISTORY_PAGINATION = createPaginatedListExecutor<
     itemSchema: HistoryEntrySchema,
     response: 'nested-envelope',
     requestControls: true,
+    cursor: true,
     prepare: ({ caseId }) => {
         validateId(caseId, 'caseId');
         return { operation: 'get_history_for_case', pathParameters: [caseId] };
@@ -138,18 +167,48 @@ export class CaseModule {
     }
 
     /** @testrail GET get_cases/{project_id} */
-    async getCases(projectId: number, options?: GetCasesOptions): Promise<Case[]> {
+    async getCases(projectId: number, options: GetCasesOptions & FieldSelection): Promise<Partial<Case>[]>;
+    async getCases(projectId: number, options: GetCasesOptions & CompactView): Promise<CaseCompact[]>;
+    async getCases(projectId: number, options?: GetCasesOptions): Promise<Case[]>;
+    async getCases(projectId: number, options?: GetCasesOptions): Promise<Case[] | CaseCompact[] | Partial<Case>[]> {
         return CASES_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Fetch one normalized cases page and keep the TestRail pagination metadata. */
-    async getCasesPage(projectId: number, options?: GetCasesOptions): Promise<Page<Case>> {
+    async getCasesPage(projectId: number, options: GetCasesOptions & FieldSelection): Promise<Page<Partial<Case>>>;
+    async getCasesPage(projectId: number, options: GetCasesOptions & CompactView): Promise<Page<CaseCompact>>;
+    async getCasesPage(projectId: number, options?: GetCasesOptions): Promise<Page<Case>>;
+    async getCasesPage(
+        projectId: number,
+        options?: GetCasesOptions,
+    ): Promise<Page<Case | CaseCompact | Partial<Case>>> {
         return CASES_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Fetch all cases pages. Explicit aggregate safety limits apply. */
-    async getAllCases(projectId: number, options?: GetAllCasesOptions): Promise<Case[]> {
+    async getAllCases(projectId: number, options: GetAllCasesOptions & FieldSelection): Promise<Partial<Case>[]>;
+    async getAllCases(projectId: number, options: GetAllCasesOptions & CompactView): Promise<CaseCompact[]>;
+    async getAllCases(projectId: number, options?: GetAllCasesOptions): Promise<Case[]>;
+    async getAllCases(
+        projectId: number,
+        options?: GetAllCasesOptions,
+    ): Promise<Case[] | CaseCompact[] | Partial<Case>[]> {
         return CASES_PAGINATION.all(this.client, { projectId }, options);
+    }
+
+    /**
+     * Count the cases that match the `getCases()` filters, without reading
+     * them. `pages` and `requests` give the number of list requests at the
+     * default page size. Requires TestRail 10.9 or later.
+     * @testrail GET get_cases_count/{project_id}
+     */
+    async getCasesCount(projectId: number, options?: GetCasesCountOptions): Promise<ListCount> {
+        validateId(projectId, 'projectId');
+        return this.client.request<ListCount>({
+            method: 'GET',
+            endpoint: buildEndpoint(`get_cases_count/${projectId}`, casesFilterQuery(options)),
+            schema: ListCountSchema,
+        });
     }
 
     /** @testrail POST add_case/{section_id} */

@@ -40,6 +40,13 @@ export const CaseSchema = zObject({
     // speculative structure.
     refs_data: z.unknown().nullish(),
     ai_automated_test: z.unknown().nullish(),
+    // TestRail 10.9+. The reference documents `version` as a string, but a
+    // 10.10.2 instance returned an integer on every case. Accept both.
+    version: z.union([z.number(), z.string()]).nullish(),
+    // TestRail 10.9+, TestRail Cloud only. Server instances return `false` or
+    // omit the fields.
+    is_ai_generated: z.boolean().nullish(),
+    is_ai_automated: z.boolean().nullish(),
 });
 
 // Lightweight projection returned by TestRail 10.5+'s `get_case_titles`.
@@ -49,6 +56,20 @@ export const CaseTitleSchema = zObject({
 });
 
 export type CaseTitle = KnownResponse<typeof CaseTitleSchema>;
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_cases`. The
+// field list matches the documentation and a 10.10.2 response.
+export const CaseCompactSchema = zObject({
+    id: z.number(),
+    title: z.string(),
+    section_id: z.number(),
+    suite_id: z.number(),
+    priority_id: z.number().nullish(),
+    type_id: z.number().nullish(),
+    updated_on: z.number(),
+});
+
+export type CaseCompact = KnownResponse<typeof CaseCompactSchema>;
 
 // ── History Schemas ───────────────────────────────────────────────────────────
 
@@ -116,6 +137,8 @@ export const AddCasePayloadSchema = zObject({
     labels: z.array(z.union([z.number(), z.string()])).optional(),
     is_legacy: z.boolean().optional(),
     custom_fields: z.record(z.string(), z.unknown()).optional(),
+    // TestRail 10.9+. Documented as a string; responses carry an integer.
+    version: z.union([z.string(), z.number()]).optional(),
 });
 
 export type AddCasePayload = z.infer<typeof AddCasePayloadSchema>;
@@ -132,6 +155,8 @@ export const UpdateCasePayloadSchema = zObject({
     labels: z.array(z.union([z.number(), z.string()])).optional(),
     is_legacy: z.boolean().optional(),
     custom_fields: z.record(z.string(), z.unknown()).optional(),
+    // TestRail 10.9+. `update_case` accepts the `add_case` fields.
+    version: z.union([z.string(), z.number()]).optional(),
 });
 
 export type UpdateCasePayload = z.infer<typeof UpdateCasePayloadSchema>;

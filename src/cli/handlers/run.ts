@@ -1,7 +1,13 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseId } from '../ids.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
-import { parseOptionalBoolean, parseOptionalId, parseOptionalIdList, parseOptionalSingleRef } from '../filters.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
+import {
+    parseOptionalBoolean,
+    parseOptionalId,
+    parseOptionalIdList,
+    parseOptionalSingleRef,
+    parseListProjection,
+} from '../filters.js';
 
 export async function handleRunGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'run id');
@@ -17,8 +23,9 @@ export async function handleRunList(ctx: HandlerContext): Promise<void> {
     const milestoneId = parseOptionalIdList(ctx.args.milestoneId, '--milestone-id');
     const refs = parseOptionalSingleRef(ctx.args.refs);
     const suiteId = parseOptionalIdList(ctx.args.suiteId, '--suite-id');
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
+    const assignedtoId = parseOptionalIdList(ctx.args.assignedtoId, '--assignedto-id');
+    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedBy = parseOptionalIdList(ctx.args.updatedBy, '--updated-by');
     const filters = {
         ...(createdAfter !== undefined && { createdAfter }),
         ...(createdBefore !== undefined && { createdBefore }),
@@ -28,11 +35,14 @@ export async function handleRunList(ctx: HandlerContext): Promise<void> {
         ...(milestoneId !== undefined && { milestoneId }),
         ...(refs !== undefined && { refs }),
         ...(suiteId !== undefined && { suiteId }),
+        ...(assignedtoId !== undefined && { assignedtoId }),
+        ...(updatedAfter !== undefined && { updatedAfter }),
+        ...(updatedBy !== undefined && { updatedBy }),
+        ...parseListProjection(ctx.args),
     };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.runs.getRuns(pid, pageOptions),

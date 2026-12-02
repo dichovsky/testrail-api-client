@@ -1,4 +1,5 @@
 import type { HandlerContext } from '../handler-context.js';
+import type { DeleteAttachmentsOptions } from '../../modules/attachments.js';
 import { parseId, parseEntryId, parseAttachmentId } from '../ids.js';
 import { setupUpload, uploadPayload } from '../upload.js';
 import { executeDestructive } from '../destructive.js';
@@ -41,6 +42,11 @@ export async function handleAttachmentAddToPlanEntry(ctx: HandlerContext): Promi
     );
 }
 
+/** `--from-closed` sends `delete_attachments_from_closed: true` (TestRail 10.9+). */
+function deleteAttachmentsOptions(ctx: HandlerContext): DeleteAttachmentsOptions {
+    return ctx.args.fromClosed === true ? { deleteAttachmentsFromClosed: true } : {};
+}
+
 /**
  * Destructive: deletes the attachment permanently. TestRail's
  * `delete_attachment` has no `soft=1` preview, so `--soft` is rejected.
@@ -52,14 +58,50 @@ export async function handleAttachmentAddToPlanEntry(ctx: HandlerContext): Promi
  */
 export async function handleAttachmentDelete(ctx: HandlerContext): Promise<void> {
     const attachmentId = parseAttachmentId(ctx.args.pathParams[0], 'attachment_id');
+    const options = deleteAttachmentsOptions(ctx);
     await executeDestructive(ctx, {
         preview: () => ({
             dryRun: true,
             action: 'attachment delete',
             attachmentId,
+            ...options,
             destructive: true,
         }),
-        call: () => ctx.client.attachments.deleteAttachment(attachmentId),
+        call: () => ctx.client.attachments.deleteAttachment(attachmentId, options),
         formatResult: () => ({ attachmentId, deleted: true }),
+    });
+}
+
+/**
+ * The deleted count from a bulk attachment delete. Advisory validation can
+ * return any successful body, and the deletion has already happened, so a
+ * malformed body omits the count instead of failing. The SDK throws for a
+ * refusal body (`error`), so this function never receives one.
+ */
+function deletedCount(result: unknown): unknown {
+    return typeof result === 'object' && result !== null
+        ? (result as { deleted_count?: unknown }).deleted_count
+        : undefined;
+}
+
+/** Delete all attachments of a run, its tests, and its results (TestRail 10.9+). */
+export async function handleAttachmentDeleteForRun(ctx: HandlerContext): Promise<void> {
+    const runId = parseId(ctx.args.pathParams[0], 'run_id');
+    const options = deleteAttachmentsOptions(ctx);
+    await executeDestructive(ctx, {
+        preview: () => ({ dryRun: true, action: 'attachment delete-for-run', runId, ...options, destructive: true }),
+        call: () => ctx.client.attachments.deleteAttachmentsForRun(runId, options),
+        formatResult: (result) => ({ runId, deleted: true, deletedCount: deletedCount(result) }),
+    });
+}
+
+/** Delete all attachments of a plan, its runs, tests, and results (TestRail 10.9+). */
+export async function handleAttachmentDeleteForPlan(ctx: HandlerContext): Promise<void> {
+    const planId = parseId(ctx.args.pathParams[0], 'plan_id');
+    const options = deleteAttachmentsOptions(ctx);
+    await executeDestructive(ctx, {
+        preview: () => ({ dryRun: true, action: 'attachment delete-for-plan', planId, ...options, destructive: true }),
+        call: () => ctx.client.attachments.deleteAttachmentsForPlan(planId, options),
+        formatResult: (result) => ({ planId, deleted: true, deletedCount: deletedCount(result) }),
     });
 }

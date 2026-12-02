@@ -5,6 +5,7 @@ import {
     DEFAULT_MAX_PAGES,
     DEFAULT_PAGE_SIZE,
     MAX_PAGINATION_BYTES,
+    MAX_PAGINATION_CURSOR_LENGTH,
     MAX_PAGINATION_LIMIT,
     MAX_TIMEOUT_MS,
 } from './constants.js';
@@ -16,7 +17,13 @@ export interface PageLinks {
     prev: string | null;
 }
 
-/** A normalized TestRail list response without invented legacy metadata. */
+/**
+ * A normalized TestRail list response without invented legacy metadata.
+ *
+ * A `cursor` page comes only from a request with `useCursor` or `cursor`
+ * (TestRail 10.10+). It has no offset. Pass its `nextCursor` as `cursor` to
+ * get the next page; `null` marks the last page.
+ */
 export type Page<T> =
     | {
           kind: 'envelope';
@@ -27,10 +34,21 @@ export type Page<T> =
           _links: PageLinks;
       }
     | {
+          kind: 'cursor';
+          items: T[];
+          limit: number;
+          size: number;
+          _links: PageLinks;
+          nextCursor: string | null;
+      }
+    | {
           kind: 'legacy-array';
           items: T[];
           size: number;
       };
+
+/** Pagination mode of one list request. */
+export type PaginationMode = 'offset' | 'cursor';
 
 export type PaginationErrorReason =
     'max_pages' | 'max_items' | 'max_duration' | 'max_bytes' | 'invalid_page' | 'invalid_continuation' | 'non_progress';
@@ -49,10 +67,30 @@ export interface PaginatedRequestOptions extends PaginationSafetyOptions {
     startOffset?: number;
 }
 
+/**
+ * Cursor pagination controls (TestRail 10.10+), for the endpoints that
+ * support cursor pagination. A cursor request cannot also send an offset.
+ *
+ * - On a single-page read, `useCursor: true` gets the first cursor page, and
+ *   `cursor` gets the page after a previous `Page.nextCursor`. Send the same
+ *   `limit` again with `cursor`: TestRail resets an omitted `limit` to 250.
+ * - On a `getAll*()` read, `useCursor: true` follows cursors from the first
+ *   page, and `cursor` continues from that cursor. TestRail keeps a cursor
+ *   valid for 24 hours.
+ */
+export interface CursorPaginationOptions {
+    useCursor?: boolean;
+    cursor?: string;
+}
+
 /** Trusted values passed to a domain adapter for one component request. */
 export interface PaginationRequest {
     readonly offset: number | undefined;
     readonly limit: number | undefined;
+    /** Cursor mode: the validated cursor of the next page, or `undefined` for the first page. */
+    readonly cursor?: string | undefined;
+    /** Cursor mode: `true` on the first page, which has no cursor yet. */
+    readonly useCursor?: boolean;
     /**
      * Always `'fresh-read'`. An aggregate must fetch each page. It must not
      * combine cached snapshots of different ages, or evict unrelated entries.
@@ -72,7 +110,7 @@ interface CollectionStats {
     readonly itemsFetched: number;
 }
 
-interface ControlledCollectionOptions<T> extends PaginatedRequestOptions {
+interface ControlledCollectionOptions<T> extends PaginatedRequestOptions, CursorPaginationOptions {
     readonly requestControls?: true;
     readonly fetchPage: (request: PaginationRequest) => Promise<Page<T>>;
     /** @internal Injectable monotonic-ish wall clock for deterministic tests. */
@@ -83,6 +121,8 @@ interface EnvelopeOnlyCollectionOptions<T> extends PaginationSafetyOptions {
     readonly requestControls: false;
     readonly pageSize?: never;
     readonly startOffset?: never;
+    readonly useCursor?: never;
+    readonly cursor?: never;
     readonly fetchPage: (request: PaginationRequest) => Promise<Page<T>>;
     /** @internal Injectable monotonic-ish wall clock for deterministic tests. */
     readonly now?: () => number;
@@ -94,6 +134,8 @@ interface ResolvedCollectionOptions {
     readonly requestControls: boolean;
     readonly pageSize: number | undefined;
     readonly startOffset: number | undefined;
+    /** Cursor mode: `null` before the first page, otherwise the starting cursor. `undefined` in offset mode. */
+    readonly startCursor: string | null | undefined;
     readonly maxPages: number;
     readonly maxItems: number;
     readonly maxDurationMs: number;
@@ -125,7 +167,33 @@ function invalidPage(message: string, stats: CollectionStats = { pagesFetched: 0
     throw new TestRailPaginationError('invalid_page', message, stats.pagesFetched, stats.itemsFetched);
 }
 
-function decodeEnvelope<T>(key: string, raw: Record<string, unknown>, stats?: CollectionStats): Page<T> {
+const CURSOR_TOKEN_PATTERN = /^[\x21-\x7e]+$/;
+
+/** True for a non-empty, bounded cursor of visible ASCII characters. */
+function isCursorToken(value: unknown): value is string {
+    return (
+        typeof value === 'string' && value.length <= MAX_PAGINATION_CURSOR_LENGTH && CURSOR_TOKEN_PATTERN.test(value)
+    );
+}
+
+/**
+ * Validates a caller-supplied cursor before the client puts it in a request.
+ * @throws {TestRailValidationError} When the cursor is empty, too long, or has a character other than visible ASCII
+ */
+export function validatePaginationCursor(cursor: unknown, name = 'cursor'): asserts cursor is string {
+    if (!isCursorToken(cursor)) {
+        throw new TestRailValidationError(
+            `${name} must be a non-empty string of visible ASCII characters, with a maximum of ${MAX_PAGINATION_CURSOR_LENGTH}`,
+        );
+    }
+}
+
+function decodeEnvelope<T>(
+    key: string,
+    raw: Record<string, unknown>,
+    stats?: CollectionStats,
+    mode: PaginationMode = 'offset',
+): Page<T> {
     if (!Object.prototype.hasOwnProperty.call(raw, key)) {
         return invalidPage(`Pagination envelope is missing the "${key}" collection`, stats);
     }
@@ -134,7 +202,11 @@ function decodeEnvelope<T>(key: string, raw: Record<string, unknown>, stats?: Co
     if (collection !== null && !Array.isArray(collection)) {
         return invalidPage(`Pagination envelope field "${key}" must be an array or null`, stats);
     }
-    if (!isNonNegativeInteger(raw['offset'])) {
+    // A cursor page has no offset. A server that ignores the cursor request
+    // (TestRail before 10.10, or an endpoint without cursor support) sends an
+    // ordinary offset envelope, which decodes as one.
+    const cursorShape = mode === 'cursor' && !Object.prototype.hasOwnProperty.call(raw, 'offset');
+    if (!cursorShape && !isNonNegativeInteger(raw['offset'])) {
         return invalidPage('Pagination envelope offset must be a non-negative safe integer', stats);
     }
     if (!isPositiveInteger(raw['limit']) || raw['limit'] > MAX_PAGINATION_LIMIT) {
@@ -163,10 +235,20 @@ function decodeEnvelope<T>(key: string, raw: Record<string, unknown>, stats?: Co
         return invalidPage('Pagination envelope _links.prev must be a string or null', stats);
     }
 
+    if (cursorShape) {
+        return {
+            kind: 'cursor',
+            items: (collection ?? []) as T[],
+            limit: raw['limit'],
+            size: raw['size'],
+            _links: { next, prev },
+            nextCursor: next === null ? null : parseCursorContinuation(next, stats),
+        };
+    }
     return {
         kind: 'envelope',
         items: (collection ?? []) as T[],
-        offset: raw['offset'],
+        offset: raw['offset'] as number,
         limit: raw['limit'],
         size: raw['size'],
         _links: { next, prev },
@@ -179,7 +261,12 @@ function decodeEnvelope<T>(key: string, raw: Record<string, unknown>, stats?: Co
  * schema mismatch stays usable. Pagination metadata and the outer collection
  * fail closed.
  */
-export function decodePage<T>(key: string, raw: unknown, stats?: CollectionStats): Page<T> {
+export function decodePage<T>(
+    key: string,
+    raw: unknown,
+    stats?: CollectionStats,
+    mode: PaginationMode = 'offset',
+): Page<T> {
     if (key.length === 0) {
         throw new TestRailValidationError('pagination collection key must not be empty');
     }
@@ -189,7 +276,7 @@ export function decodePage<T>(key: string, raw: unknown, stats?: CollectionStats
     if (!isRecord(raw)) {
         return invalidPage('Paginated response must be an envelope or a legacy array', stats);
     }
-    return decodeEnvelope<T>(key, raw, stats);
+    return decodeEnvelope<T>(key, raw, stats, mode);
 }
 
 /**
@@ -197,9 +284,14 @@ export function decodePage<T>(key: string, raw: unknown, stats?: CollectionStats
  * outer array. The function rejects multiple or mixed envelopes, because they
  * are ambiguous.
  */
-export function decodeNestedPage<T>(key: string, raw: unknown, stats?: CollectionStats): Page<T> {
+export function decodeNestedPage<T>(
+    key: string,
+    raw: unknown,
+    stats?: CollectionStats,
+    mode: PaginationMode = 'offset',
+): Page<T> {
     if (!Array.isArray(raw)) {
-        return decodePage<T>(key, raw, stats);
+        return decodePage<T>(key, raw, stats, mode);
     }
 
     const values = raw as unknown[];
@@ -221,7 +313,7 @@ export function decodeNestedPage<T>(key: string, raw: unknown, stats?: Collectio
     // The one-envelope cardinality check above proves this value is the record
     // that contributed the sole index.
     const envelope = values[0] as Record<string, unknown>;
-    return decodeEnvelope<T>(key, envelope, stats);
+    return decodeEnvelope<T>(key, envelope, stats, mode);
 }
 
 function parseCanonicalInteger(values: string[], name: string, allowZero: boolean, stats: CollectionStats): number {
@@ -260,52 +352,94 @@ function parseCanonicalInteger(values: string[], name: string, allowZero: boolea
  * discards the host and path that the server returns. Domain adapters rebuild
  * their known endpoint.
  */
-export function parsePaginationContinuation(
-    next: string,
-    stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 },
-): PaginationContinuation {
+function invalidContinuation(message: string, stats: CollectionStats): never {
+    throw new TestRailPaginationError('invalid_continuation', message, stats.pagesFetched, stats.itemsFetched);
+}
+
+/**
+ * Reads the values of one control from a continuation link. TestRail emits
+ * both conventional query links and path-style links such as
+ * `/api/v2/get_cases/1&limit=250&offset=250`. The function reads both
+ * locations, so that the callers can apply their exactly-once rules to the
+ * combined values and cross-form duplicates cannot bypass them.
+ */
+function continuationValues(next: string, stats: CollectionStats): (name: string) => string[] {
     if (next.length === 0) {
-        throw new TestRailPaginationError(
-            'invalid_continuation',
-            'Pagination continuation link must not be empty',
-            stats.pagesFetched,
-            stats.itemsFetched,
-        );
+        return invalidContinuation('Pagination continuation link must not be empty', stats);
     }
 
     let url: URL;
     try {
         url = new URL(next, 'https://pagination.invalid/');
     } catch {
-        throw new TestRailPaginationError(
-            'invalid_continuation',
-            'Pagination continuation link is not a valid URL reference',
-            stats.pagesFetched,
-            stats.itemsFetched,
-        );
+        return invalidContinuation('Pagination continuation link is not a valid URL reference', stats);
     }
 
-    // TestRail emits both conventional query links and path-style links such
-    // as `/api/v2/get_cases/1&limit=250&offset=250`. Read controls from both
-    // locations, then validate the combined values so cross-form duplicates
-    // cannot bypass the exactly-once requirement.
+    // Split the controls by hand: URLSearchParams applies form decoding, which
+    // changes a literal `+` in an opaque cursor into a space. In a URL path or
+    // query, RFC 3986 treats `+` as a literal character.
     const pathControlIndex = url.pathname.indexOf('&');
-    const pathSearchParams = new globalThis.URLSearchParams(
-        pathControlIndex === -1 ? '' : url.pathname.slice(pathControlIndex + 1),
-    );
-    const offsetValues = [...url.searchParams.getAll('offset'), ...pathSearchParams.getAll('offset')];
-    const offset = parseCanonicalInteger(offsetValues, 'offset', true, stats);
-    const limitValues = [...url.searchParams.getAll('limit'), ...pathSearchParams.getAll('limit')];
+    const segments = [
+        ...(pathControlIndex === -1 ? [] : url.pathname.slice(pathControlIndex + 1).split('&')),
+        ...(url.search.length > 1 ? url.search.slice(1).split('&') : []),
+    ];
+    const controls = segments.map((segment) => {
+        const separator = segment.indexOf('=');
+        const key = separator === -1 ? segment : segment.slice(0, separator);
+        const value = separator === -1 ? '' : segment.slice(separator + 1);
+        try {
+            return [decodeURIComponent(key), decodeURIComponent(value)] as const;
+        } catch {
+            return invalidContinuation('Pagination continuation link has a malformed percent-encoding', stats);
+        }
+    });
+    return (name) => controls.filter(([key]) => key === name).map(([, value]) => value);
+}
+
+/**
+ * Extracts only validated continuation controls. The function intentionally
+ * discards the host and path that the server returns. Domain adapters rebuild
+ * their known endpoint.
+ */
+export function parsePaginationContinuation(
+    next: string,
+    stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 },
+): PaginationContinuation {
+    const values = continuationValues(next, stats);
+    const offset = parseCanonicalInteger(values('offset'), 'offset', true, stats);
+    const limitValues = values('limit');
     const limit = limitValues.length === 0 ? undefined : parseCanonicalInteger(limitValues, 'limit', false, stats);
     if (limit !== undefined && limit > MAX_PAGINATION_LIMIT) {
-        throw new TestRailPaginationError(
-            'invalid_continuation',
-            `Pagination continuation limit must not exceed ${MAX_PAGINATION_LIMIT}`,
-            stats.pagesFetched,
-            stats.itemsFetched,
-        );
+        return invalidContinuation(`Pagination continuation limit must not exceed ${MAX_PAGINATION_LIMIT}`, stats);
     }
     return { offset, limit };
+}
+
+/**
+ * Extracts only the validated cursor from a TestRail 10.10 cursor link. As with
+ * {@link parsePaginationContinuation}, the function discards the host, the
+ * path, and the other controls. The executor sends its own validated page size.
+ */
+export function parseCursorContinuation(
+    next: string,
+    stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 },
+): string {
+    const values = continuationValues(next, stats);
+    if (values('offset').length > 0) {
+        return invalidContinuation('Pagination cursor continuation must not contain an offset parameter', stats);
+    }
+    const cursors = values('cursor');
+    if (cursors.length !== 1) {
+        return invalidContinuation('Pagination cursor continuation must contain exactly one cursor parameter', stats);
+    }
+    const [cursor] = cursors;
+    if (!isCursorToken(cursor)) {
+        return invalidContinuation(
+            `Pagination continuation cursor must be visible ASCII with a maximum of ${MAX_PAGINATION_CURSOR_LENGTH} characters`,
+            stats,
+        );
+    }
+    return cursor;
 }
 
 function validatePositiveBound(value: number, name: string, maximum?: number): void {
@@ -320,10 +454,37 @@ function defaultWhenUndefined<T>(value: T | undefined, fallback: T): T {
     return value;
 }
 
+/**
+ * Resolves the cursor controls of one request or aggregate.
+ *
+ * @returns `undefined` in offset mode, `null` for a first cursor page, or the validated starting cursor
+ * @throws {TestRailValidationError} When a control is malformed, or cursor mode is combined with an offset
+ */
+export function resolveCursorStart(
+    useCursor: unknown,
+    cursor: unknown,
+    offset: unknown,
+    offsetName: string,
+): string | null | undefined {
+    if (useCursor !== undefined && typeof useCursor !== 'boolean') {
+        throw new TestRailValidationError('useCursor must be a boolean');
+    }
+    if (cursor !== undefined) validatePaginationCursor(cursor);
+    if (useCursor !== true && cursor === undefined) return undefined;
+    if (offset !== undefined) {
+        throw new TestRailValidationError(`${offsetName} cannot be combined with useCursor or cursor`);
+    }
+    return cursor ?? null;
+}
+
 function resolveCollectionOptions<T>(options: CollectAllPagesOptions<T>): ResolvedCollectionOptions {
     const requestControls = options.requestControls !== false;
     const pageSize = requestControls ? defaultWhenUndefined(options.pageSize, DEFAULT_PAGE_SIZE) : undefined;
-    const startOffset = requestControls ? defaultWhenUndefined(options.startOffset, 0) : undefined;
+    const startCursor = requestControls
+        ? resolveCursorStart(options.useCursor, options.cursor, options.startOffset, 'startOffset')
+        : undefined;
+    const startOffset =
+        requestControls && startCursor === undefined ? defaultWhenUndefined(options.startOffset, 0) : undefined;
     const maxPages = defaultWhenUndefined(options.maxPages, DEFAULT_MAX_PAGES);
     const maxItems = defaultWhenUndefined(options.maxItems, DEFAULT_MAX_ITEMS);
     const maxDurationMs = defaultWhenUndefined(options.maxDurationMs, DEFAULT_MAX_PAGINATION_DURATION_MS);
@@ -338,7 +499,7 @@ function resolveCollectionOptions<T>(options: CollectAllPagesOptions<T>): Resolv
     validatePositiveBound(maxDurationMs, 'maxDurationMs', MAX_TIMEOUT_MS);
     validatePositiveBound(maxBytes, 'maxBytes', MAX_PAGINATION_BYTES);
 
-    return { requestControls, pageSize, startOffset, maxPages, maxItems, maxDurationMs, maxBytes };
+    return { requestControls, pageSize, startOffset, startCursor, maxPages, maxItems, maxDurationMs, maxBytes };
 }
 
 function serializedByteLength(items: readonly unknown[], stats: CollectionStats): number {
@@ -379,6 +540,11 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
     let nextOffset = resolved.startOffset;
     let nextLimit = resolved.pageSize;
     let expectedOffset = resolved.startOffset ?? 0;
+    const cursorMode = resolved.startCursor !== undefined;
+    let nextCursor = resolved.startCursor ?? undefined;
+    // A repeated cursor means that TestRail returns the same position again.
+    // A longer cycle stops at maxPages.
+    const seenCursors = new Set<string>(nextCursor === undefined ? [] : [nextCursor]);
 
     const collectNext = async (): Promise<T[]> => {
         const remainingTimeMs = Math.ceil(deadlineAt - now());
@@ -394,6 +560,7 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
             page = await options.fetchPage({
                 offset: nextOffset,
                 limit: nextLimit,
+                ...(cursorMode && { cursor: nextCursor, useCursor: nextCursor === undefined }),
                 intent: 'fresh-read',
                 deadlineAt,
             });
@@ -410,9 +577,12 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
                     maxDurationMs: resolved.maxDurationMs,
                 });
             }
+            // Page decoding runs before the collector knows its progress, so a
+            // decode error (including a cursor continuation, which the cursor
+            // page decodes) carries zero counters. Restate it with real ones.
             if (
                 error instanceof TestRailPaginationError &&
-                error.reason === 'invalid_page' &&
+                (error.reason === 'invalid_page' || error.reason === 'invalid_continuation') &&
                 (error.pagesFetched !== beforeStats.pagesFetched || error.itemsFetched !== beforeStats.itemsFetched)
             ) {
                 const validationPrefix = 'TestRail Validation Error: ';
@@ -421,7 +591,7 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
                 // same error with corrected progress counters.
                 const message = error.message.slice(validationPrefix.length);
                 throw new TestRailPaginationError(
-                    'invalid_page',
+                    error.reason,
                     message,
                     beforeStats.pagesFetched,
                     beforeStats.itemsFetched,
@@ -437,6 +607,13 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
             return policyError('max_duration', 'Pagination aggregate exceeded maxDurationMs', stats, {
                 maxDurationMs: resolved.maxDurationMs,
             });
+        }
+
+        if (cursorMode && page.kind === 'envelope') {
+            return invalidPage(
+                'TestRail returned an offset page for a cursor request; the endpoint or server does not support cursor pagination (TestRail 10.10+)',
+                stats,
+            );
         }
 
         if (page.kind === 'envelope' && page.offset !== expectedOffset) {
@@ -466,7 +643,7 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
             });
         }
 
-        const next = page.kind === 'envelope' ? page._links.next : null;
+        const next = page.kind === 'envelope' ? page._links.next : page.kind === 'cursor' ? page.nextCursor : null;
         if (next === null) {
             appendPageItems(items, page.items);
             if (now() >= deadlineAt) {
@@ -477,8 +654,11 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
             return items;
         }
 
-        const continuation = parsePaginationContinuation(next, stats);
-        if (page.kind === 'envelope' && continuation.offset <= page.offset) {
+        if (page.kind === 'cursor' && seenCursors.has(next)) {
+            return policyError('non_progress', 'Pagination cursor repeats an earlier cursor', stats);
+        }
+        const continuation = page.kind === 'cursor' ? undefined : parsePaginationContinuation(next, stats);
+        if (continuation !== undefined && page.kind === 'envelope' && continuation.offset <= page.offset) {
             return policyError('non_progress', 'Pagination continuation offset does not advance', stats, {
                 offset: continuation.offset,
                 currentOffset: page.offset,
@@ -486,7 +666,11 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
         }
         // Both offsets are non-negative safe integers and next > current here,
         // so subtraction stays safe even when addition at MAX_SAFE_INTEGER would not.
-        if (page.kind === 'envelope' && continuation.offset - page.offset < page.items.length) {
+        if (
+            continuation !== undefined &&
+            page.kind === 'envelope' &&
+            continuation.offset - page.offset < page.items.length
+        ) {
             return policyError('non_progress', 'Pagination continuation overlaps the current page', stats, {
                 offset: continuation.offset,
                 currentOffset: page.offset,
@@ -511,6 +695,11 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
         }
 
         appendPageItems(items, page.items);
+        if (continuation === undefined) {
+            seenCursors.add(next);
+            nextCursor = next;
+            return collectNext();
+        }
         nextOffset = continuation.offset;
         expectedOffset = continuation.offset;
         nextLimit = resolved.requestControls ? resolved.pageSize : continuation.limit;

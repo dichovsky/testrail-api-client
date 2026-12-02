@@ -40,3 +40,43 @@ export function parseOptionalSingleRef(raw: string | undefined, name = '--refs')
     }
     return refs;
 }
+
+/** Parse the TestRail 10.10 `--view` list option. */
+export function parseOptionalView(raw: string | undefined): 'compact' | 'full' | undefined {
+    if (raw === undefined) return undefined;
+    if (raw === 'compact' || raw === 'full') return raw;
+    throw new IdParseError(`--view must be compact or full (got: ${raw === '' ? '(empty)' : raw})`);
+}
+
+/** Parse the TestRail 10.8 `--fields` list option: comma-separated field names. */
+export function parseOptionalFields(raw: string | undefined): string[] | undefined {
+    if (raw === undefined) return undefined;
+    const fields = raw.split(',').map((value) => value.trim());
+    if (fields.some((value) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(value))) {
+        throw new IdParseError('--fields must be a comma-separated list of field names, for example id,title');
+    }
+    return fields;
+}
+
+/** Parse `--view` for list actions whose endpoint documents only the compact view. */
+export function parseListView(args: { readonly view?: string }): { view?: 'compact' | 'full' } {
+    const view = parseOptionalView(args.view);
+    return view === undefined ? {} : { view };
+}
+
+/** Parse `--fields` for list actions whose endpoint documents only field selection. */
+export function parseListFields(args: { readonly fields?: string }): { fields?: string[] } {
+    const fields = parseOptionalFields(args.fields);
+    return fields === undefined ? {} : { fields };
+}
+
+/**
+ * Parse `--view` and `--fields`. The invocation contract admits each flag only
+ * on the list actions whose endpoint documents it.
+ */
+export function parseListProjection(args: { readonly view?: string; readonly fields?: string }): {
+    view?: 'compact' | 'full';
+    fields?: string[];
+} {
+    return { ...parseListView(args), ...parseListFields(args) };
+}

@@ -27,7 +27,7 @@ export const suiteReadActions = defineActions([
         summary: 'List suites in a project (paginated)',
         pathParams: [],
         apiEndpoint: 'GET get_suites/{project_id}',
-        flags: [{ name: 'project-id', required: true }],
+        flags: [{ name: 'project-id', required: true }, { name: 'view' }],
         isWrite: false,
         handler: handleSuiteList,
     },

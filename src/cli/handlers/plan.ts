@@ -1,7 +1,13 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseId } from '../ids.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
-import { parseOptionalBoolean, parseOptionalId, parseOptionalIdList, parseOptionalSingleRef } from '../filters.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
+import {
+    parseOptionalBoolean,
+    parseOptionalId,
+    parseOptionalIdList,
+    parseOptionalSingleRef,
+    parseListView,
+} from '../filters.js';
 
 export async function handlePlanGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'plan_id');
@@ -16,8 +22,7 @@ export async function handlePlanList(ctx: HandlerContext): Promise<void> {
     const isCompleted = parseOptionalBoolean(ctx.args.isCompleted, '--is-completed');
     const milestoneId = parseOptionalIdList(ctx.args.milestoneId, '--milestone-id');
     const refs = parseOptionalSingleRef(ctx.args.refs);
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
+    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
     const filters = {
         ...(createdAfter !== undefined && { createdAfter }),
         ...(createdBefore !== undefined && { createdBefore }),
@@ -25,11 +30,12 @@ export async function handlePlanList(ctx: HandlerContext): Promise<void> {
         ...(isCompleted !== undefined && { isCompleted }),
         ...(milestoneId !== undefined && { milestoneId }),
         ...(refs !== undefined && { refs }),
+        ...(updatedAfter !== undefined && { updatedAfter }),
+        ...parseListView(ctx.args),
     };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.plans.getPlans(pid, pageOptions),

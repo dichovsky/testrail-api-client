@@ -15,6 +15,7 @@ schemas:
       - "labels:union[]"
       - "is_legacy:boolean"
       - "custom_fields:Record<string, unknown>"
+      - "version:union"
 
   AddCasesBulkPayloadSchema:
     actions: ["case add-bulk"]
@@ -31,6 +32,7 @@ schemas:
       - "labels:union[]"
       - "is_legacy:boolean"
       - "custom_fields:Record<string, unknown>"
+      - "version:union"
 
   UpdateCasePayloadSchema:
     actions: ["case update"]
@@ -47,6 +49,7 @@ schemas:
       - "labels:union[]"
       - "is_legacy:boolean"
       - "custom_fields:Record<string, unknown>"
+      - "version:union"
 
   UpdateCasesPayloadSchema:
     actions: ["case update-bulk"]
@@ -99,6 +102,7 @@ schemas:
       - "start_on:number"
       - "due_on:number"
       - "dynamic_filters:object"
+      - "version:string"
 
   UpdateRunPayloadSchema:
     actions: ["run update"]
@@ -114,6 +118,23 @@ schemas:
       - "start_on:number"
       - "due_on:number"
       - "dynamic_filters:object"
+      - "version:string"
+
+  RerunRunPayloadSchema:
+    actions: ["run rerun"]
+    req: []
+    opt:
+      - "name:string"
+      - "milestone_id:number"
+      - "status_ids:number[]"
+      - "copy_assignees:boolean"
+      - "copy_ai_priority:boolean"
+
+  AddCasesToRunPayloadSchema:
+    actions: ["run add-cases"]
+    req:
+      - "case_ids:number[]"
+    opt: []
 
   UpdateTestLabelsPayloadSchema:
     actions: ["test update-labels"]
@@ -163,6 +184,12 @@ schemas:
       - "defects:string"
       - "assignedto_id:number"
       - "custom_step_results:Record<string, unknown>[]"
+
+  UpdateResultsPayloadSchema:
+    actions: ["result update-bulk"]
+    req:
+      - "results:object[]"
+    opt: []
 
   AddPlanPayloadSchema:
     actions: ["plan add"]
@@ -244,6 +271,16 @@ schemas:
       - "case_ids:number[]"
       - "refs:string"
       - "dynamic_filters:object"
+
+  RerunPlanPayloadSchema:
+    actions: ["plan rerun"]
+    req: []
+    opt:
+      - "name:string"
+      - "milestone_id:number"
+      - "status_ids:number[]"
+      - "copy_assignees:boolean"
+      - "copy_ai_priority:boolean"
 
   AddSectionPayloadSchema:
     actions: ["section add"]

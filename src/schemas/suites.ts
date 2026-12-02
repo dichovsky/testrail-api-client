@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { zObject, type KnownResponse } from './common.js';
 
 // ── Suite Schemas ─────────────────────────────────────────────────────────────
 
@@ -14,6 +14,16 @@ export const SuiteSchema = zObject({
     completed_on: z.number().nullish(),
     url: z.string(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_suites`. The
+// field list matches the documentation and a 10.10.2 response.
+export const SuiteCompactSchema = zObject({
+    id: z.number(),
+    name: z.string(),
+    project_id: z.number(),
+});
+
+export type SuiteCompact = KnownResponse<typeof SuiteCompactSchema>;
 
 // ── Suite write payloads ──────────────────────────────────────────────────────
 

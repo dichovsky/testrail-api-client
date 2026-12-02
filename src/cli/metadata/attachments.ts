@@ -13,6 +13,8 @@ import {
     handleAttachmentAddToPlan,
     handleAttachmentAddToPlanEntry,
     handleAttachmentDelete,
+    handleAttachmentDeleteForRun,
+    handleAttachmentDeleteForPlan,
 } from '../handlers/attachment-write.js';
 import { defineActions } from './types.js';
 
@@ -30,6 +32,8 @@ import { defineActions } from './types.js';
  *   [9]  add-to-plan            — write (file input)
  *   [10] add-to-plan-entry      — write (file input)
  *   [11] delete                 — write (destructive)
+ *   [12] delete-for-run         — write (destructive; TestRail 10.9+)
+ *   [13] delete-for-plan        — write (destructive; TestRail 10.9+)
  */
 export const attachmentReadActions = defineActions([
     {
@@ -156,11 +160,36 @@ export const attachmentWriteActions = defineActions([
     {
         resource: 'attachment',
         action: 'delete',
-        summary: 'Delete an attachment by ID (requires --yes)',
+        summary: 'Delete an attachment by ID (requires --yes; --from-closed for closed or archived entities)',
         pathParams: [{ name: 'attachment_id', description: 'TestRail attachment ID' }],
         apiEndpoint: 'POST delete_attachment/{attachment_id}',
+        flags: [{ name: 'from-closed' }],
         isWrite: true,
         destructive: true,
         handler: handleAttachmentDelete,
+    },
+    {
+        resource: 'attachment',
+        action: 'delete-for-run',
+        summary:
+            'Delete all attachments of a run, its tests, and its results (requires --yes; --from-closed for closed runs; TestRail 10.9+)',
+        pathParams: [{ name: 'run_id', description: 'TestRail run ID' }],
+        apiEndpoint: 'POST delete_attachments_for_run/{run_id}',
+        flags: [{ name: 'from-closed' }],
+        isWrite: true,
+        destructive: true,
+        handler: handleAttachmentDeleteForRun,
+    },
+    {
+        resource: 'attachment',
+        action: 'delete-for-plan',
+        summary:
+            'Delete all attachments of a plan, its runs, tests, and results (requires --yes; --from-closed for closed plans; TestRail 10.9+)',
+        pathParams: [{ name: 'plan_id', description: 'TestRail plan ID' }],
+        apiEndpoint: 'POST delete_attachments_for_plan/{plan_id}',
+        flags: [{ name: 'from-closed' }],
+        isWrite: true,
+        destructive: true,
+        handler: handleAttachmentDeleteForPlan,
     },
 ]);

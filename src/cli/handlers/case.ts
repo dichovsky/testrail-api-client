@@ -1,15 +1,16 @@
 import type { HandlerContext } from '../handler-context.js';
+import type { GetCasesCountOptions } from '../../modules/cases.js';
 import { IdParseError, parseId, parseIdList } from '../ids.js';
-import { parseOptionalId, parseOptionalIdList, parseOptionalRefs } from '../filters.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { parseOptionalId, parseOptionalIdList, parseOptionalRefs, parseListProjection } from '../filters.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 
 export async function handleCaseGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'case id');
     ctx.out(await ctx.client.cases.getCase(id));
 }
 
-export async function handleCaseList(ctx: HandlerContext): Promise<void> {
-    const pid = parseId(ctx.args.projectId, '--project-id');
+/** Parse the `get_cases` filters that `case list` and `case count` share. */
+function parseCaseFilters(ctx: HandlerContext): GetCasesCountOptions {
     const suiteId = parseOptionalId(ctx.args.suiteId, '--suite-id');
     const sectionId = parseOptionalId(ctx.args.sectionId, '--section-id');
     const typeId = parseOptionalIdList(ctx.args.typeId, '--type-id');
@@ -23,10 +24,10 @@ export async function handleCaseList(ctx: HandlerContext): Promise<void> {
     const updatedBefore = parseOptionalId(ctx.args.updatedBefore, '--updated-before');
     const updatedBy = parseOptionalIdList(ctx.args.updatedBy, '--updated-by');
     const labelId = parseOptionalIdList(ctx.args.labelId, '--label-id');
+    const statusId = parseOptionalIdList(ctx.args.statusId, '--status-id');
+    const assignedtoId = parseOptionalIdList(ctx.args.assignedtoId, '--assignedto-id');
     const refs = parseOptionalRefs(ctx.args.refs);
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
-    const filters = {
+    return {
         ...(suiteId !== undefined && { suiteId }),
         ...(sectionId !== undefined && { sectionId }),
         ...(typeId !== undefined && { typeId }),
@@ -41,12 +42,18 @@ export async function handleCaseList(ctx: HandlerContext): Promise<void> {
         ...(updatedBefore !== undefined && { updatedBefore }),
         ...(updatedBy !== undefined && { updatedBy }),
         ...(labelId !== undefined && { labelId }),
+        ...(statusId !== undefined && { statusId }),
+        ...(assignedtoId !== undefined && { assignedtoId }),
         ...(refs !== undefined && { refs }),
     };
+}
+
+export async function handleCaseList(ctx: HandlerContext): Promise<void> {
+    const pid = parseId(ctx.args.projectId, '--project-id');
+    const filters = { ...parseCaseFilters(ctx), ...parseListProjection(ctx.args) };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.cases.getCases(pid, pageOptions),
@@ -59,6 +66,11 @@ export async function handleCaseList(ctx: HandlerContext): Promise<void> {
     });
 }
 
+export async function handleCaseCount(ctx: HandlerContext): Promise<void> {
+    const pid = parseId(ctx.args.projectId, '--project-id');
+    ctx.out(await ctx.client.cases.getCasesCount(pid, parseCaseFilters(ctx)));
+}
+
 export async function handleCaseTitles(ctx: HandlerContext): Promise<void> {
     const caseIds = parseIdList(ctx.args.pathParams[0], 'case_ids');
     if (caseIds === undefined) {
@@ -69,11 +81,8 @@ export async function handleCaseTitles(ctx: HandlerContext): Promise<void> {
 
 export async function handleCaseHistory(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'case id');
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
     const pageOptions = {
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.cases.getHistoryForCase(id, pageOptions),

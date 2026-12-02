@@ -1,29 +1,34 @@
 import type { HandlerContext } from '../handler-context.js';
+import type { GetBddsCountOptions } from '../../modules/bdd.js';
 import { parseId } from '../ids.js';
 import { outputDownload } from '../download.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 import { parseOptionalId, parseOptionalIdList, parseOptionalRefs } from '../filters.js';
 import { setupUpload, uploadPayload } from '../upload.js';
 
-/** List project BDD entries through the TestRail 10.5+ paginated endpoint. */
-export async function handleBddList(ctx: HandlerContext): Promise<void> {
-    const projectId = parseId(ctx.args.projectId, '--project-id');
+/** Parse the `get_bdds` filters that `bdd list` and `bdd count` share. */
+function parseBddFilters(ctx: HandlerContext): GetBddsCountOptions {
     const suiteId = parseOptionalId(ctx.args.suiteId, '--suite-id');
     const sectionId = parseOptionalId(ctx.args.sectionId, '--section-id');
     const labelId = parseOptionalIdList(ctx.args.labelId, '--label-id');
     const refs = parseOptionalRefs(ctx.args.refs);
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
-    const filters = {
+    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    return {
         ...(suiteId !== undefined && { suiteId }),
         ...(sectionId !== undefined && { sectionId }),
         ...(labelId !== undefined && { labelId }),
         ...(refs !== undefined && { refs }),
+        ...(updatedAfter !== undefined && { updatedAfter }),
     };
+}
+
+/** List project BDD entries through the TestRail 10.5+ paginated endpoint. */
+export async function handleBddList(ctx: HandlerContext): Promise<void> {
+    const projectId = parseId(ctx.args.projectId, '--project-id');
+    const filters = parseBddFilters(ctx);
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.bdd.getBdds(projectId, pageOptions),
@@ -34,6 +39,11 @@ export async function handleBddList(ctx: HandlerContext): Promise<void> {
                 ...getPaginatedRequestOptions(ctx.pagination),
             }),
     });
+}
+
+export async function handleBddCount(ctx: HandlerContext): Promise<void> {
+    const projectId = parseId(ctx.args.projectId, '--project-id');
+    ctx.out(await ctx.client.bdd.getBddsCount(projectId, parseBddFilters(ctx)));
 }
 
 /**

@@ -17,6 +17,7 @@ import {
     type GetUsersOptions,
     type Page,
     type PaginatedRequestOptions,
+    type CursorPaginationOptions,
     type PaginationSafetyOptions,
     type User,
 } from '../src/index.js';
@@ -40,14 +41,17 @@ describe('pagination public exports', () => {
             DEFAULT_MAX_PAGINATION_DURATION_MS: 300_000,
             DEFAULT_MAX_PAGINATION_BYTES: 100 * 1024 * 1024,
             MAX_PAGINATION_BYTES: 1024 * 1024 * 1024,
-            MAX_PAGINATION_LIMIT: 250,
+            MAX_PAGINATION_LIMIT: 500,
         });
     });
 
-    it('exports page and option types without broadening the page discriminator', () => {
+    it('exports page and option types with exactly the envelope, cursor, and legacy-array page kinds', () => {
         expectTypeOf<Page<{ id: number }>>().toMatchTypeOf<
-            { kind: 'envelope'; items: { id: number }[] } | { kind: 'legacy-array'; items: { id: number }[] }
+            | { kind: 'envelope'; items: { id: number }[] }
+            | { kind: 'cursor'; items: { id: number }[]; nextCursor: string | null }
+            | { kind: 'legacy-array'; items: { id: number }[] }
         >();
+        expectTypeOf<Page<{ id: number }>['kind']>().toEqualTypeOf<'envelope' | 'cursor' | 'legacy-array'>();
         expectTypeOf<PaginatedRequestOptions>().toMatchTypeOf<PaginationSafetyOptions>();
     });
 
@@ -61,8 +65,13 @@ describe('pagination public exports', () => {
     });
 
     it('exports global user options and preserves the project-only legacy overload', () => {
-        expectTypeOf<GetUsersOptions>().toEqualTypeOf<{ limit?: number; offset?: number }>();
-        expectTypeOf<GetAllUsersOptions>().toEqualTypeOf<PaginatedRequestOptions>();
+        expectTypeOf<GetUsersOptions>().toEqualTypeOf<{
+            limit?: number;
+            offset?: number;
+            useCursor?: boolean;
+            cursor?: string;
+        }>();
+        expectTypeOf<GetAllUsersOptions>().toEqualTypeOf<PaginatedRequestOptions & CursorPaginationOptions>();
         expectTypeOf<TestRailClient['users']['getUsers']>().toEqualTypeOf<{
             (projectId: undefined, options?: GetUsersOptions): Promise<User[]>;
             (projectId?: number): Promise<User[]>;

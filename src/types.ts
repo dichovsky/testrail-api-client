@@ -1,5 +1,6 @@
 import type { z, ZodError } from 'zod';
 import type { KnownResponse } from './schemas/common.js';
+import type { CursorPaginationOptions } from './pagination.js';
 import type {
     AttachmentSchema,
     CaseFieldConfigSchema,
@@ -403,10 +404,39 @@ export interface SoftDeleteOptions {
 }
 
 /**
+ * The TestRail 10.10 compact view, for list endpoints that document a compact
+ * row.
+ */
+export interface ListViewOptions {
+    /**
+     * `'compact'` returns only the documented compact fields of each row.
+     * `'full'`, the TestRail default, returns all fields. Requires TestRail
+     * 10.10 or later.
+     */
+    view?: 'compact' | 'full';
+}
+
+/** The TestRail 10.8 field selection, for list endpoints that document `fields`. */
+export interface FieldSelectionOptions {
+    /**
+     * The field names to return in each row, for example `['id', 'title']`.
+     * TestRail returns only these fields. An empty list returns all fields.
+     * Requires TestRail 10.8 or later.
+     */
+    fields?: readonly string[];
+}
+
+/** Options with a non-optional field list: the overloads of the list methods return partial rows. */
+export type FieldSelection = { readonly fields: readonly string[] };
+
+/** Options with `view: 'compact'`: the overloads of the list methods return compact rows. */
+export type CompactView = { readonly view: 'compact' };
+
+/**
  * Filter options for `getCases()`.
  * All date filters accept Unix timestamps (seconds since epoch).
  */
-export interface GetCasesOptions {
+export interface GetCasesOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions {
     /** Return only cases belonging to this suite */
     suiteId?: number;
     /** Return only cases in this section */
@@ -435,6 +465,10 @@ export interface GetCasesOptions {
     updatedBy?: number | readonly number[];
     /** Return only cases assigned one or more labels */
     labelId?: number | readonly number[];
+    /** Return only cases with one or more case status IDs. Requires TestRail 10.8 or later. */
+    statusId?: number | readonly number[];
+    /** Return only cases assigned to one or more users. Requires TestRail 10.8 or later. */
+    assignedtoId?: number | readonly number[];
     /**
      * Return only cases linked to external references. A string uses the
      * existing single-value `refs` parameter. An array uses the repeated
@@ -458,7 +492,7 @@ export interface GetCasesOptions {
 // UpdateMilestonePayload now live in `./schemas.ts` as Zod schemas (source of
 // truth for runtime validation + inferred TS types).
 
-export interface GetRunsOptions {
+export interface GetRunsOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions {
     /** Return only runs created after this Unix timestamp */
     createdAfter?: number;
     /** Return only runs created before this Unix timestamp */
@@ -482,6 +516,15 @@ export interface GetRunsOptions {
     refsFilter?: string;
     /** Return only runs for any of these suite IDs */
     suiteId?: number | readonly number[];
+    /** Return only runs assigned to any of these users. Requires TestRail 10.8 or later. */
+    assignedtoId?: number | readonly number[];
+    /**
+     * Return only runs updated after this Unix timestamp. A new or changed
+     * result also updates its run. Requires TestRail 10.9 or later.
+     */
+    updatedAfter?: number;
+    /** Return only runs last updated by any of these users. Requires TestRail 10.8 or later. */
+    updatedBy?: number | readonly number[];
     /** Maximum number of runs to return */
     limit?: number;
     /** Pagination offset */
@@ -538,7 +581,7 @@ export interface RateLimiterConfig {
  * Filter options for `getPlans()`.
  * All date filters accept Unix timestamps (seconds).
  */
-export interface GetPlansOptions {
+export interface GetPlansOptions extends ListViewOptions, CursorPaginationOptions {
     /** Only return plans created after this Unix timestamp */
     createdAfter?: number;
     /** Only return plans created before this Unix timestamp */
@@ -551,6 +594,11 @@ export interface GetPlansOptions {
     milestoneId?: number | readonly number[];
     /** Only return plans matching this reference ID */
     refs?: string;
+    /**
+     * Only return plans updated after this Unix timestamp. The TestRail 10.9
+     * release notes document this filter; the Plans reference does not.
+     */
+    updatedAfter?: number;
     /** Maximum number of plans to return */
     limit?: number;
     /** Offset for pagination */
@@ -570,7 +618,7 @@ export interface GetPlansOptions {
 /**
  * Filter options for `getTests()`.
  */
-export interface GetTestsOptions {
+export interface GetTestsOptions extends CursorPaginationOptions {
     /** Only return tests with these status IDs */
     statusId?: number | readonly number[];
     /** Only return tests carrying any of these label IDs */
@@ -586,11 +634,24 @@ export interface GetTestsOptions {
 }
 
 /** Filter options shared by `getResults()` and `getResultsForCase()`. */
-export interface GetResultsOptions {
+export interface GetResultsOptions extends FieldSelectionOptions, CursorPaginationOptions {
     /** Only return results with these status IDs */
     statusId?: number | readonly number[];
     /** Only return results whose `defects` field contains this string. */
     defectsFilter?: string;
+    /** Only return results assigned to these user IDs. Requires TestRail 10.8 or later. */
+    assignedtoId?: number | readonly number[];
+    /**
+     * Only return results created by these user IDs. `getResultsForRun()`
+     * always accepted this filter. `getResults()` and `getResultsForCase()`
+     * require TestRail 10.8 or later.
+     */
+    createdBy?: number | readonly number[];
+    /**
+     * Only return results updated after this Unix timestamp. The TestRail 10.8
+     * release notes document this filter; the Results reference does not.
+     */
+    updatedAfter?: number;
     /** Maximum number of results to return */
     limit?: number;
     /** Offset for pagination */
@@ -605,13 +666,11 @@ export interface GetResultsOptions {
  * Filter options for `getResultsForRun()`.
  * Date filters accept Unix timestamps (seconds).
  */
-export interface GetResultsForRunOptions extends GetResultsOptions {
+export interface GetResultsForRunOptions extends GetResultsOptions, ListViewOptions {
     /** Only return results created after this Unix timestamp */
     createdAfter?: number;
     /** Only return results created before this Unix timestamp */
     createdBefore?: number;
-    /** Only return results created by these user IDs */
-    createdBy?: number | readonly number[];
     /** @deprecated use `createdAfter` */
     created_after?: number;
     /** @deprecated use `createdBefore` */
@@ -623,11 +682,15 @@ export interface GetResultsForRunOptions extends GetResultsOptions {
 /**
  * Filter options for `getMilestones()`.
  */
-export interface GetMilestonesOptions {
+export interface GetMilestonesOptions extends ListViewOptions, CursorPaginationOptions {
     /** `true` to return only completed milestones, `false` for active */
     isCompleted?: boolean;
     /** `true` to return only started milestones, `false` for not started */
     isStarted?: boolean;
+    /** Only return milestones updated after this Unix timestamp. Requires TestRail 10.9 or later. */
+    updatedAfter?: number;
+    /** Only return milestones last updated by this user ID. Requires TestRail 10.9 or later. */
+    updatedBy?: number;
     /** Maximum number of milestones to return */
     limit?: number;
     /** Offset for pagination */

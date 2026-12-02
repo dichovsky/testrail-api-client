@@ -13,8 +13,8 @@ It has one runtime dependency: Zod. It uses ESM only and has two interfaces:
 - **Programmatic SDK**: `import { TestRailClient } from "@dichovsky/testrail-api-client"`
 - **CLI**: the `testrail` executable (or `npx testrail`)
 
-The CLI has 134 actions across 30 resources
-(59 read, 75 write, 21 destructive).
+The CLI has 143 actions across 30 resources
+(62 read, 81 write, 23 destructive).
 Each CLI action calls a method on one of the `TestRailClient` domain modules.
 
 ## When to use each interface
@@ -92,7 +92,7 @@ try {
   `get*Page()` caches pages in a separate strict
   namespace. `getAll*()` bypasses cache reads, cache writes, and in-flight sharing.
   In-flight request sharing requires matching header and body timeouts.
-- **Pagination**: 25 list endpoints have three methods.
+- **Pagination**: 26 list endpoints have three methods.
   `get*()` returns the item array from one response.
   `get*Page()` returns `Page<T>` with envelope metadata.
   `getAll*()` follows validated `_links.next` continuations within page, item, duration, and byte limits.
@@ -151,6 +151,8 @@ All destructive CLI commands require both `--yes` and `TESTRAIL_ALLOW_DESTRUCTIV
 - `milestone delete`
 - `shared-step delete`
 - `attachment delete`
+- `attachment delete-for-run`
+- `attachment delete-for-plan`
 - `variable delete`
 - `group delete`
 - `dataset delete`

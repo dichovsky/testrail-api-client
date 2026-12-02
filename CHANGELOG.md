@@ -12,6 +12,37 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+TestRail 10.8, 10.9, and 10.10 API support. TestRail 10.10.2 and 10.10.3 are hotfix releases without REST API changes.
+See the [TestRail 10.8-10.10 update](docs/TESTRAIL-10.7.0-COMPATIBILITY.md#testrail-108-1010-update-2026-12-02) for sources, decisions, and a read-only live check.
+
+### Added
+
+- **Nine endpoints, each in the SDK, the CLI, and the skill.**
+    - `results.updateResults(runId, payload)` / `result update-bulk <run_id>` (`update_results/{run_id}`, 10.8). The reference omits `run_id` and documents partial success. TestRail 10.10 requires `run_id` in the path, rejects the whole batch when one entry is invalid, and returns the updated results. A non-list success body causes an indeterminate-outcome `TestRailApiError`.
+    - `results.getTestStatesForRun()`, `getTestStatesForRunPage()`, and `getAllTestStatesForRun()` / `result test-states` (`get_test_states_for_run`, 10.9).
+    - `runs.rerunRun()` / `run rerun`, `plans.rerunPlan()` / `plan rerun`, and `runs.addCasesToRun()` / `run add-cases` (10.9).
+    - `cases.getCasesCount()` / `case count` and `bdd.getBddsCount()` / `bdd count` (10.9). They accept the list filters.
+    - `attachments.deleteAttachmentsForRun()` / `attachment delete-for-run` and `attachments.deleteAttachmentsForPlan()` / `attachment delete-for-plan` (10.9). Both are destructive in the CLI.
+- **`deleteAttachmentsFromClosed`** on the three attachment delete methods, and `--from-closed` on the three CLI delete actions (10.9).
+  TestRail 10.10 refuses a delete on a closed run without this option with HTTP 200 and an `error` body, and deletes nothing. The three methods now throw `TestRailApiError` for that body. Before, `deleteAttachment()` reported success.
+- **List filters (10.8/10.9).** Cases: `statusId`, `assignedtoId`. Runs: `assignedtoId`, `updatedAfter`, `updatedBy`. Milestones: `updatedAfter`, `updatedBy`. Results: `assignedtoId`, `createdBy`. Plans, BDDs, and results also accept `updatedAfter`, which only the release notes document. The CLI adds `--assignedto-id` and accepts the existing filter flags on these lists.
+  The reference also documents run `status_id`, `label_id`, and `priority_id`, and result `updated_by`. TestRail 10.10.2 rejects them with HTTP 400 "Filter ... is not supported", so the client does not offer them.
+- **Response fields (10.9).** `Case` has `version`, `is_ai_generated`, and `is_ai_automated`. `Run` has `version` and `updated_by`. Case and run write payloads accept `version`.
+- **Cursor pagination (10.10).** `useCursor` and `cursor` options on 19 list endpoints, a `Page` kind `cursor` with `nextCursor`, and cursor aggregates in `getAll*()`. The CLI adds `--use-cursor` and `--cursor` for `--page` and `--all`.
+- **Compact view and field selection.** `view: 'compact'` (10.10) on cases, runs, plans, milestones, sections, suites, and run results, with compact row schemas such as `CaseCompactSchema`. `fields` (10.8) on cases, runs, and the three result lists. Method overloads type the partial rows from the options. The CLI adds `--view` and `--fields`.
+
+### Changed
+
+- **`MAX_PAGINATION_LIMIT` is now 500** (TestRail 10.10). `limit`, `pageSize`, `--limit`, and `--page-size` accept values up to 500. `DEFAULT_PAGE_SIZE` stays 250.
+- `results.getResults()` and `results.getResultsForCase()` now send `createdBy`, which TestRail 10.8 documents on these routes.
+- **`attachments.deleteAttachment()` now throws `TestRailApiError` when TestRail refuses the delete** with HTTP 200 and an `error` body, for example on a closed run. Before, it reported success although TestRail deleted nothing. `attachment delete` now exits 1 in that case.
+
+### Compatibility
+
+- **`Page<T>` has a third kind, `cursor`.** Only requests with `useCursor` or `cursor` return it. Code with an exhaustive `switch` on `page.kind` must handle `'cursor'` to compile.
+- **Servers earlier than TestRail 10.10 reject a page size above 250** with HTTP 400. Code that uses `MAX_PAGINATION_LIMIT` as its page size now sends 500. Use `DEFAULT_PAGE_SIZE` for older servers.
+- List methods with `view` or `fields` options have overloads: an object literal with `fields` returns `Partial<T>` rows, and one with `view: 'compact'` returns compact rows. Existing calls compile unchanged and keep their return types.
+
 ## [10.1.0] — 2026-11-24 — Global user pagination
 
 This minor release adds bounded pagination for global user reads. It includes #320–#322.
