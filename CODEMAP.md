@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "a698ae83fb7a55f0cebeafcfaf9af941858f6a3e6d3f77d1ec5e48f267d46cbf",
+  "sourceHash": "28ce014790a1056735df0285f0c4689d549a37b3dcd4f2a43be44ead5acfc558",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"
@@ -9597,77 +9597,77 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "paginatedEnvelopeOf",
           "kind": "const",
-          "line": 27,
+          "line": 29,
           "exported": false,
           "signature": "const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T, withOffset = true) => { const collection = { [key]: z.array(item).nullable() }; return z .object({ ...collection, ...(withOff…"
         },
         {
           "name": "envelopeOf",
           "kind": "const",
-          "line": 57,
+          "line": 76,
           "exported": false,
           "signature": "const envelopeOf = <T extends z.ZodTypeAny>(key: string, item: T) => { const collection = { [key]: z.array(item).nullable() }; const paginated = paginatedEnvelopeOf(key, item); const wrapperOnly = z .…"
         },
         {
           "name": "listOf",
           "kind": "const",
-          "line": 119,
+          "line": 138,
           "exported": true,
           "signature": "export const listOf = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), envelopeOf(key, item)])"
         },
         {
           "name": "pageOf",
           "kind": "const",
-          "line": 129,
+          "line": 148,
           "exported": true,
           "signature": "export const pageOf = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), paginatedEnvelopeOf(key, item)])"
         },
         {
           "name": "cursorPageOf",
           "kind": "const",
-          "line": 139,
+          "line": 158,
           "exported": true,
           "signature": "export const cursorPageOf = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), paginatedEnvelopeOf(key, item), paginatedEnvelopeOf(key, item, false)])"
         },
         {
           "name": "unwrapList",
           "kind": "const",
-          "line": 152,
+          "line": 171,
           "exported": true,
           "signature": "export const unwrapList = <T>(key: string, raw: unknown): T[] => { if (Array.isArray(raw)) return raw as T[]; if (typeof raw !== 'object' || raw === null) { throw malformedListResponse(raw); } const v…"
         },
         {
           "name": "listOfNested",
           "kind": "const",
-          "line": 176,
+          "line": 195,
           "exported": true,
           "signature": "export const listOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), envelopeOf(key, item), z.tuple([envelopeOf(key, item)])])"
         },
         {
           "name": "pageOfNested",
           "kind": "const",
-          "line": 180,
+          "line": 199,
           "exported": true,
           "signature": "export const pageOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => { const envelope = paginatedEnvelopeOf(key, item); return z.union([z.array(item), envelope, z.tuple([envelope])]); }"
         },
         {
           "name": "cursorPageOfNested",
           "kind": "const",
-          "line": 186,
+          "line": 205,
           "exported": true,
           "signature": "export const cursorPageOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => { const envelope = paginatedEnvelopeOf(key, item); const cursorEnvelope = paginatedEnvelopeOf(key, item, false); ret…"
         },
         {
           "name": "pageSchemaFor",
           "kind": "const",
-          "line": 193,
+          "line": 212,
           "exported": true,
           "signature": "export const pageSchemaFor = <T extends z.ZodTypeAny>( key: string, item: T, response: 'envelope' | 'nested-envelope', mode: PaginationMode, ) => { if (response === 'nested-envelope') { return mode ==…"
         },
         {
           "name": "unwrapNestedList",
           "kind": "const",
-          "line": 211,
+          "line": 230,
           "exported": true,
           "signature": "export const unwrapNestedList = <T>(key: string, raw: unknown): T[] => { if (Array.isArray(raw)) { const envelopes = raw.filter( (value) => typeof value === 'object' && value !== null && !Array.isArra…"
         }

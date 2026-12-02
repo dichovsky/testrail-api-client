@@ -325,3 +325,78 @@ describe('compact view and field selection', () => {
         expectTypeOf<Awaited<ReturnType<typeof compactPage>>['items']>().toEqualTypeOf<RunCompact[]>();
     });
 });
+
+describe('cursor page cache admission', () => {
+    let client: TestRailClient;
+    const HISTORY_ENTRY = { id: 1, user_id: 2, type_id: 6, created_on: 1, changes: [] };
+
+    beforeEach(() => {
+        mockFetch.mockReset();
+        client = createClient();
+    });
+
+    afterEach(() => {
+        client.destroy();
+    });
+
+    it.each([
+        ['a next link without a cursor', cursorPage('cases', [MOCK_CASE], '/api/v2/get_cases/1&limit=250')],
+        [
+            'a next link with an offset',
+            cursorPage('cases', [MOCK_CASE], `/api/v2/get_cases/1&offset=250&cursor=${CURSOR_B}`),
+        ],
+        ['a negative offset', { ...cursorPage('cases', [MOCK_CASE], null), offset: -1 }],
+        ['a null offset', { ...cursorPage('cases', [MOCK_CASE], null), offset: null }],
+    ])('does not cache a cursor page with %s', async (_name, malformed) => {
+        mockFetch
+            .mockResolvedValueOnce(mockOk(malformed))
+            .mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], null)));
+        await expect(client.cases.getCasesPage(1, { useCursor: true })).rejects.toThrow(TestRailPaginationError);
+        await expect(client.cases.getCasesPage(1, { useCursor: true })).resolves.toMatchObject({
+            kind: 'cursor',
+            nextCursor: null,
+        });
+        expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not cache a nested cursor page with an invalid next link', async () => {
+        mockFetch
+            .mockResolvedValueOnce(
+                mockOk([cursorPage('history', [HISTORY_ENTRY], '/api/v2/get_history_for_case/1&limit=250')]),
+            )
+            .mockResolvedValueOnce(mockOk([cursorPage('history', [HISTORY_ENTRY], null)]));
+        await expect(client.cases.getHistoryForCasePage(1, { useCursor: true })).rejects.toThrow(
+            TestRailPaginationError,
+        );
+        await expect(client.cases.getHistoryForCasePage(1, { useCursor: true })).resolves.toMatchObject({
+            kind: 'cursor',
+        });
+        expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports a malformed cursor envelope on a single read but still returns its rows', async () => {
+        const mismatches: SchemaMismatch[] = [];
+        const advisory = createClient({ onSchemaMismatch: (mismatch) => void mismatches.push(mismatch) });
+        try {
+            const malformed = { ...cursorPage('cases', [MOCK_CASE], '/api/v2/get_cases/1&limit=250'), offset: -1 };
+            mockFetch.mockResolvedValueOnce(mockOk(malformed)).mockResolvedValueOnce(mockOk(malformed));
+            await expect(advisory.cases.getCases(1, { useCursor: true })).resolves.toEqual([MOCK_CASE]);
+            await expect(advisory.cases.getCases(1, { useCursor: true })).resolves.toEqual([MOCK_CASE]);
+            expect(mismatches).toHaveLength(2);
+            expect(mockFetch).toHaveBeenCalledTimes(2);
+        } finally {
+            advisory.destroy();
+        }
+    });
+
+    it('still caches a valid cursor page', async () => {
+        mockFetch.mockResolvedValueOnce(
+            mockOk(cursorPage('cases', [MOCK_CASE], `/api/v2/get_cases/1&limit=250&cursor=${CURSOR_B}`)),
+        );
+        const first = await client.cases.getCasesPage(1, { useCursor: true });
+        const second = await client.cases.getCasesPage(1, { useCursor: true });
+        expect(second).toEqual(first);
+        expect(first).toMatchObject({ kind: 'cursor', nextCursor: CURSOR_B });
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+});

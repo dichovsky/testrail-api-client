@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { HTTP_OK_STATUS, MAX_PAGINATION_LIMIT } from '../constants.js';
 import { TestRailApiError } from '../errors.js';
-import type { PaginationMode } from '../pagination.js';
+import { parseCursorContinuation, type PaginationMode } from '../pagination.js';
 
 const pageLinksSchema = z.object({ next: z.string().nullable(), prev: z.string().nullable() }).passthrough();
 const PAGINATION_METADATA_KEYS = ['offset', 'limit', 'size', '_links'] as const;
@@ -22,7 +22,9 @@ function hasPaginationMetadataSignature(value: unknown): boolean {
 
 /**
  * A paginated envelope. A TestRail 10.10 cursor envelope has the same
- * metadata, but no `offset`.
+ * metadata, but no `offset`. The cursor branch rejects an `offset` key and an
+ * invalid cursor link, as the page decoder does. Otherwise, such a response
+ * matches the schema and enters the page cache before the decoder rejects it.
  */
 const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T, withOffset = true) => {
     const collection = { [key]: z.array(item).nullable() };
@@ -50,6 +52,23 @@ const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T, withO
                     path: [key],
                     message: `Pagination envelope collection "${key}" must not exceed its limit`,
                 });
+            }
+            if (withOffset) return;
+            if (Object.prototype.hasOwnProperty.call(value, 'offset')) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['offset'],
+                    message: 'A cursor pagination envelope must not contain an offset',
+                });
+            }
+            const next = value._links.next;
+            if (next !== null) {
+                try {
+                    parseCursorContinuation(next);
+                } catch (error) {
+                    // In advisory mode, the page decoder parses the same link and throws this error.
+                    context.addIssue({ code: 'custom', path: ['_links', 'next'], message: (error as Error).message });
+                }
             }
         });
 };
