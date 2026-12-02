@@ -24,6 +24,8 @@ For a trusted TestRail server on a private network, set `allowPrivateHosts: true
 This setting disables private-host validation and DNS pinning, and the client ignores `dnsLookup`.
 HTTPS stays required unless you also set `allowInsecure: true`.
 Use HTTP only in isolated development environments. HTTP sends credentials in cleartext.
+The CLI has no flags for these options. An operator sets `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` or `TESTRAIL_ALLOW_INSECURE_HTTP=1` in the environment.
+See [Private servers and plain HTTP](CLI.md#private-servers-and-plain-http) in the CLI guide.
 
 Custom `fetch` implementations must use the Node dispatcher that the client supplies, or apply equivalent destination checks.
 They must also keep abort signals and manual redirect handling.

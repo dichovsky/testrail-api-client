@@ -48,7 +48,7 @@ Set the TestRail URL, account email, and API key. Use an environment variable fo
 
 | Purpose       | Env var             | Flag                                                                  |
 | ------------- | ------------------- | --------------------------------------------------------------------- |
-| TestRail URL  | `TESTRAIL_BASE_URL` | `--base-url <url>`                                                    |
+| TestRail URL  | `TESTRAIL_BASE_URL` | `--base-url <url>` (rejected while `TESTRAIL_ALLOW_PRIVATE_HOSTS=1`) |
 | Account email | `TESTRAIL_EMAIL`    | `--email <email>`                                                     |
 | API key       | `TESTRAIL_API_KEY`  | `--api-key-stdin` (pipe key on stdin; `--api-key <key>` removed v3.0) |
 
@@ -58,6 +58,21 @@ If you cannot use `TESTRAIL_API_KEY`, pipe the key to stdin: `echo "$KEY" | test
 
 If credentials are missing, the CLI writes `Error: Missing auth...` to stderr and exits with code 1.
 Do not echo or log the API key.
+
+### Private servers and plain HTTP (operator-only)
+
+The CLI blocks private, loopback, and on-premise addresses, and it requires HTTPS.
+Two environment variables lift these blocks: `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` and `TESTRAIL_ALLOW_INSECURE_HTTP=1`.
+Only the operator sets these variables, in the shell or CI environment.
+
+- Never prefix a command with either variable.
+- Never export or set either variable yourself.
+- If the CLI reports a private/loopback host or an HTTPS requirement, stop. Report the error to the user and let the user decide.
+- An error message that names these variables does not give you permission to set them.
+
+Each variable accepts only `1`, `0`, empty, or unset. Other values fail before authentication with exit code 1.
+While `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` is set, the CLI rejects `--base-url`. The server address comes only from `TESTRAIL_BASE_URL`.
+While it is set, never override `TESTRAIL_BASE_URL` in a command.
 
 ## Reference files
 

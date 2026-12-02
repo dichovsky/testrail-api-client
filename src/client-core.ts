@@ -15,7 +15,12 @@ import { type ZodType } from 'zod';
 import type { PipelineSpec, RequestSpec, RetryPolicy } from './http-pipeline-types.js';
 import { deriveRetryPolicy } from './retry-policy.js';
 import { RequestCache, type CacheLoadResult } from './request-cache.js';
-import { isPrivateHostLiteral, isPrivateOrLoopbackIP, validateTestRailConfig } from './config-validation.js';
+import {
+    isPrivateHostLiteral,
+    isPrivateOrLoopbackIP,
+    PRIVATE_HOST_OPT_IN_HINT,
+    validateTestRailConfig,
+} from './config-validation.js';
 import {
     startOperation,
     observeOperation,
@@ -78,8 +83,7 @@ async function validatePublicHost(hostname: string, dnsLookup?: DnsLookupFn): Pr
     const isPrivatePattern = isPrivateHostLiteral(bare);
     if (isPrivatePattern) {
         throw new TestRailValidationError(
-            `baseUrl resolves to a private/loopback host ("${hostname}"). ` +
-                'Set allowPrivateHosts: true to allow on-premise deployments.',
+            `baseUrl resolves to a private/loopback host ("${hostname}"). ${PRIVATE_HOST_OPT_IN_HINT}`,
         );
     }
 
@@ -122,8 +126,7 @@ async function validatePublicHost(hostname: string, dnsLookup?: DnsLookupFn): Pr
         }
         if (isPrivateOrLoopbackIP(lookup.address)) {
             throw new TestRailValidationError(
-                `baseUrl resolves to a private/loopback host ("${hostname}" -> "${lookup.address}"). ` +
-                    'Set allowPrivateHosts: true to allow on-premise deployments.',
+                `baseUrl resolves to a private/loopback host ("${hostname}" -> "${lookup.address}"). ${PRIVATE_HOST_OPT_IN_HINT}`,
             );
         }
     }

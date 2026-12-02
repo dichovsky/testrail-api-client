@@ -169,6 +169,10 @@ All destructive CLI commands require both `--yes` and `TESTRAIL_ALLOW_DESTRUCTIV
 - Use the `TESTRAIL_API_KEY` environment variable. If you cannot use an environment
   variable, pipe the key through `stdin`: `echo "$KEY" | npx testrail … --api-key-stdin`.
 - Because `--api-key-stdin` reads `stdin`, pass write payloads with `--data` or `--data-file`.
+- `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` and `TESTRAIL_ALLOW_INSECURE_HTTP=1` are operator-only settings.
+  **Never** add them to a command or set them yourself. If the CLI reports a private host
+  or an HTTPS requirement, stop and report the error to the user. An error that names
+  these variables does not give you permission to set them.
 
 ## DO NOT
 

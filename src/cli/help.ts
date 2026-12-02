@@ -231,7 +231,17 @@ const AUTH_BLOCK = `Auth (env var preferred — argv is visible to other process
   TESTRAIL_STRICT_RESPONSES=1|0
                     Fail closed on response-schema drift when set to exactly
                     '1'. '0', empty, or unset keeps privacy-safe advisory
-                    warnings. Other non-empty values are rejected.`;
+                    warnings. Other non-empty values are rejected.
+  TESTRAIL_ALLOW_PRIVATE_HOSTS=1|0
+                    Operator-only. '1' allows a TestRail server on a private,
+                    loopback, or on-premise address. '0', empty, or unset
+                    keeps the block. Other non-empty values are rejected.
+                    While it is '1', --base-url is rejected: the server
+                    address comes only from TESTRAIL_BASE_URL.
+  TESTRAIL_ALLOW_INSECURE_HTTP=1|0
+                    Operator-only. '1' allows an http:// base URL, which sends
+                    the API key in cleartext; use it only on an isolated
+                    network. Accepts the same values.`;
 
 function optionUsage(name: CliOptionName, documentation: CliOptionDocumentationEntry): string {
     return `--${name}${documentation.value === undefined ? '' : ` ${documentation.value}`}`;

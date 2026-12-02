@@ -9,6 +9,18 @@ import { TestRailValidationError } from './errors.js';
 import { TestRailConfigSchema } from './schemas/common.js';
 import type { TestRailConfig } from './types.js';
 
+/**
+ * The remedy sentence in a private-host error. The CLI replaces this exact
+ * text with the name of its environment variable, so keep one definition.
+ */
+export const PRIVATE_HOST_OPT_IN_HINT = 'Set allowPrivateHosts: true to allow on-premise deployments.';
+
+/**
+ * The remedy sentence in a cleartext-HTTP error. The CLI replaces this exact
+ * text with the name of its environment variable, so keep one definition.
+ */
+export const INSECURE_HTTP_OPT_IN_HINT = 'Set allowInsecure: true only in isolated development environments.';
+
 // Construction historically ignored unknown config keys. Validate through a
 // stripped view so passthrough support on the exported schema does not cause
 // Zod to enumerate/read unrelated plugin accessors. The nested object needs
@@ -90,8 +102,7 @@ function validateBaseUrl(baseUrl: string, config: Readonly<Record<string, unknow
         }
         if (url.protocol === 'http:' && config['allowInsecure'] !== true) {
             throw new TestRailValidationError(
-                'baseUrl must use HTTPS. HTTP sends credentials in cleartext. ' +
-                    'Set allowInsecure: true only in isolated development environments.',
+                `baseUrl must use HTTPS. HTTP sends credentials in cleartext. ${INSECURE_HTTP_OPT_IN_HINT}`,
             );
         }
         if (url.username !== '' || url.password !== '') {
@@ -115,8 +126,7 @@ function validateBaseUrl(baseUrl: string, config: Readonly<Record<string, unknow
         if (config['allowPrivateHosts'] !== true) {
             if (isPrivateHostLiteral(url.hostname)) {
                 throw new TestRailValidationError(
-                    `baseUrl resolves to a private/loopback host ("${url.hostname}"). ` +
-                        'Set allowPrivateHosts: true to allow on-premise deployments.',
+                    `baseUrl resolves to a private/loopback host ("${url.hostname}"). ${PRIVATE_HOST_OPT_IN_HINT}`,
                 );
             }
         }

@@ -13,6 +13,7 @@ import { runUninstallSkill } from './uninstall-skill.js';
 import { KNOWN_FLAGS, parseCliArgv, validateSuppliedFlagTypes, type SuppliedFlagOccurrence } from './flags.js';
 import { sanitizeForTerminal } from './sanitize.js';
 import { parseId } from './ids.js';
+import { resolveNetworkOptIns, rewriteNetworkHints } from './network-opt-ins.js';
 import type { BodyInput } from './handler-context.js';
 import type { CliStdin } from './stdin.js';
 import {
@@ -291,6 +292,14 @@ export async function runCli(runtime: CliRuntime): Promise<number> {
         return fail(strictResponses.error);
     }
 
+    // Operator-only network opt-ins (private hosts, cleartext HTTP). Like the
+    // response mode above, an invalid value, or --base-url while private hosts
+    // are allowed, fails before auth resolution or any network work.
+    const networkOptIns = resolveNetworkOptIns(runtime.env, values['base-url'] !== undefined);
+    if (!networkOptIns.ok) {
+        return fail(networkOptIns.error);
+    }
+
     // Defense-in-depth env-var gate for destructive actions. Runs before
     // auth resolution and before the handler is invoked so an unset env var
     // surfaces as a deterministic argv-shape failure (exit code 2) rather
@@ -440,7 +449,7 @@ export async function runCli(runtime: CliRuntime): Promise<number> {
                     reported = true;
                     schemaMismatchReporter.flush();
                     // err() already sanitizes; passing the raw message is safe.
-                    err(error instanceof Error ? error.message : String(error));
+                    err(rewriteNetworkHints(error instanceof Error ? error.message : String(error)));
                 },
             },
             async (scope) => {
@@ -448,6 +457,7 @@ export async function runCli(runtime: CliRuntime): Promise<number> {
                     client = runtime.createClient({
                         ...auth.config,
                         ...timeoutConfig,
+                        ...networkOptIns.config,
                         onSchemaMismatch: schemaMismatchReporter.onSchemaMismatch,
                         // A polling action re-reads one endpoint for the life of
                         // the process. The GET cache's default TTL is longer than
@@ -492,7 +502,7 @@ export async function runCli(runtime: CliRuntime): Promise<number> {
     } catch (e: unknown) {
         // Normally already reported by `reportFailure`; the scope rethrows the
         // original error only so this arm can choose the exit code.
-        if (!reported) err(e instanceof Error ? e.message : String(e));
+        if (!reported) err(rewriteNetworkHints(e instanceof Error ? e.message : String(e)));
         return EXIT_FAILURE;
     }
 }

@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "2c0bde3d4e0ca3134797716605d04b017571c8c203f47e2069c821226c361ed0",
+  "sourceHash": "a5cd61bc717bda6f74d51ee8ee9195b92a7a4d0c5ef86d0c75fcc8b2cc2cfaeb",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"
@@ -5061,112 +5061,112 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "optionUsage",
           "kind": "function",
-          "line": 236,
+          "line": 246,
           "exported": false,
           "signature": "function optionUsage(name: CliOptionName, documentation: CliOptionDocumentationEntry): string"
         },
         {
           "name": "renderOptionsBlock",
           "kind": "function",
-          "line": 241,
+          "line": 251,
           "exported": true,
           "signature": "export function renderOptionsBlock(): string"
         },
         {
           "name": "actionNames",
           "kind": "function",
-          "line": 252,
+          "line": 262,
           "exported": false,
           "signature": "function actionNames(predicate: (spec: ActionSpec) => boolean): string"
         },
         {
           "name": "DESTRUCTIVE_ACTIONS",
           "kind": "const",
-          "line": 258,
+          "line": 268,
           "exported": false,
           "signature": "const DESTRUCTIVE_ACTIONS = actionNames((spec) => spec.destructive === true)"
         },
         {
           "name": "SOFT_OPTIONAL_ACTIONS",
           "kind": "const",
-          "line": 259,
+          "line": 269,
           "exported": false,
           "signature": "const SOFT_OPTIONAL_ACTIONS = actionNames((spec) => spec.destructive === true && spec.softMode === 'optional')"
         },
         {
           "name": "SOFT_REJECTED_ACTIONS",
           "kind": "const",
-          "line": 260,
+          "line": 270,
           "exported": false,
           "signature": "const SOFT_REJECTED_ACTIONS = actionNames( (spec) => spec.destructive === true && (spec.softMode ?? 'reject') === 'reject', )"
         },
         {
           "name": "NO_BODY_WRITES",
           "kind": "const",
-          "line": 263,
+          "line": 273,
           "exported": false,
           "signature": "const NO_BODY_WRITES = actionNames((spec) => spec.isWrite && spec.bodySchema === undefined && spec.fileInput !== true)"
         },
         {
           "name": "SEMANTICS_BLOCK",
           "kind": "const",
-          "line": 265,
+          "line": 275,
           "exported": false,
           "signature": "const SEMANTICS_BLOCK = `For body-bearing write actions, exactly one body source is required\n(--data | --data-file | stdin). Stdin is auto-detected when input is piped\n(stdin is not a terminal) and ne…"
         },
         {
           "name": "HEADER",
           "kind": "const",
-          "line": 293,
+          "line": 303,
           "exported": false,
           "signature": "const HEADER = 'testrail <resource> <action> [args] [options]'"
         },
         {
           "name": "RESOURCE_LINE_WIDTH",
           "kind": "const",
-          "line": 295,
+          "line": 305,
           "exported": false,
           "signature": "const RESOURCE_LINE_WIDTH = 74"
         },
         {
           "name": "resourceNames",
           "kind": "function",
-          "line": 298,
+          "line": 308,
           "exported": false,
           "signature": "function resourceNames(): readonly string[]"
         },
         {
           "name": "isKnownResource",
           "kind": "function",
-          "line": 303,
+          "line": 313,
           "exported": true,
           "signature": "export function isKnownResource(resource: string): boolean"
         },
         {
           "name": "wrapIndented",
           "kind": "function",
-          "line": 321,
+          "line": 331,
           "exported": true,
           "signature": "export function wrapIndented(words: readonly string[]): string"
         },
         {
           "name": "renderResourcesBlock",
           "kind": "function",
-          "line": 342,
+          "line": 352,
           "exported": false,
           "signature": "function renderResourcesBlock(): string"
         },
         {
           "name": "buildResourceHelpText",
           "kind": "function",
-          "line": 361,
+          "line": 371,
           "exported": true,
           "signature": "export function buildResourceHelpText(resource: string): string"
         },
         {
           "name": "buildHelpText",
           "kind": "function",
-          "line": 376,
+          "line": 386,
           "exported": true,
           "signature": "export function buildHelpText(): string"
         }
@@ -5252,6 +5252,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         "./help.js",
         "./ids.js",
         "./install-skill.js",
+        "./network-opt-ins.js",
         "./output.js",
         "./response-validation.js",
         "./sanitize.js",
@@ -5264,63 +5265,63 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "require",
           "kind": "const",
-          "line": 26,
+          "line": 27,
           "exported": false,
           "signature": "const require = createRequire(import.meta.url)"
         },
         {
           "name": "VERSION",
           "kind": "const",
-          "line": 27,
+          "line": 28,
           "exported": false,
           "signature": "const VERSION: string = (require('../../package.json') as { version: string }).version"
         },
         {
           "name": "HELP",
           "kind": "const",
-          "line": 35,
+          "line": 36,
           "exported": false,
           "signature": "const HELP = buildHelpText()"
         },
         {
           "name": "EXIT_SUCCESS",
           "kind": "const",
-          "line": 38,
+          "line": 39,
           "exported": false,
           "signature": "const EXIT_SUCCESS = 0"
         },
         {
           "name": "EXIT_FAILURE",
           "kind": "const",
-          "line": 39,
+          "line": 40,
           "exported": false,
           "signature": "const EXIT_FAILURE = 1"
         },
         {
           "name": "EXIT_ARGV_INVALID",
           "kind": "const",
-          "line": 40,
+          "line": 41,
           "exported": false,
           "signature": "const EXIT_ARGV_INVALID = 2"
         },
         {
           "name": "strayPositionalsError",
           "kind": "function",
-          "line": 47,
+          "line": 48,
           "exported": false,
           "signature": "function strayPositionalsError(command: string, extra: readonly string[]): string"
         },
         {
           "name": "CliRuntime",
           "kind": "interface",
-          "line": 69,
+          "line": 70,
           "exported": true,
           "signature": "export interface CliRuntime { readonly argv: readonly string[]; readonly env: Readonly<Record<string, string | undefined>>; readonly stdout: (chunk: string | Uint8Array) => void; readonly stderr: (chu…"
         },
         {
           "name": "runCli",
           "kind": "function",
-          "line": 103,
+          "line": 104,
           "exported": true,
           "signature": "export async function runCli(runtime: CliRuntime): Promise<number>"
         }
@@ -6204,6 +6205,72 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "line": 5,
           "exported": true,
           "signature": "export const versionActions = defineActions([ { resource: 'version', action: 'get', summary: 'Get the installed TestRail version', pathParams: [], apiEndpoint: 'GET get_version', isWrite: false, handl…"
+        }
+      ]
+    },
+    {
+      "path": "src/cli/network-opt-ins.ts",
+      "imports": [
+        "../config-validation.js",
+        "../types.js"
+      ],
+      "reExports": [],
+      "symbols": [
+        {
+          "name": "ALLOW_PRIVATE_HOSTS_ENV_VAR",
+          "kind": "const",
+          "line": 5,
+          "exported": true,
+          "signature": "export const ALLOW_PRIVATE_HOSTS_ENV_VAR = 'TESTRAIL_ALLOW_PRIVATE_HOSTS'"
+        },
+        {
+          "name": "ALLOW_INSECURE_HTTP_ENV_VAR",
+          "kind": "const",
+          "line": 8,
+          "exported": true,
+          "signature": "export const ALLOW_INSECURE_HTTP_ENV_VAR = 'TESTRAIL_ALLOW_INSECURE_HTTP'"
+        },
+        {
+          "name": "NetworkOptIns",
+          "kind": "type",
+          "line": 10,
+          "exported": true,
+          "signature": "export type NetworkOptIns = Pick<TestRailConfig, 'allowPrivateHosts' | 'allowInsecure'>"
+        },
+        {
+          "name": "NetworkOptInsResolution",
+          "kind": "type",
+          "line": 12,
+          "exported": true,
+          "signature": "export type NetworkOptInsResolution = { readonly ok: true; readonly config: NetworkOptIns } | { readonly ok: false; readonly error: string }"
+        },
+        {
+          "name": "parseSwitch",
+          "kind": "function",
+          "line": 16,
+          "exported": false,
+          "signature": "function parseSwitch(value: string | undefined): boolean | undefined"
+        },
+        {
+          "name": "AGENT_PROHIBITION",
+          "kind": "const",
+          "line": 22,
+          "exported": false,
+          "signature": "const AGENT_PROHIBITION = 'Automated agents must not set it; report this error to the user.'"
+        },
+        {
+          "name": "resolveNetworkOptIns",
+          "kind": "function",
+          "line": 37,
+          "exported": true,
+          "signature": "export function resolveNetworkOptIns( env: Readonly<Record<string, string | undefined>>, baseUrlFlagSupplied: boolean, ): NetworkOptInsResolution"
+        },
+        {
+          "name": "rewriteNetworkHints",
+          "kind": "function",
+          "line": 66,
+          "exported": true,
+          "signature": "export function rewriteNetworkHints(message: string): string"
         }
       ]
     },
@@ -7104,269 +7171,269 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "USER_AGENT",
           "kind": "const",
-          "line": 39,
+          "line": 44,
           "exported": false,
           "signature": "const USER_AGENT = `${pkg.name.replace(/^@[^/]+\\"
         },
         {
           "name": "DnsLookupFn",
           "kind": "type",
-          "line": 74,
+          "line": 79,
           "exported": false,
           "signature": "type DnsLookupFn = (hostname: string) => Promise<{ address: string; family: number }[]>"
         },
         {
           "name": "validatePublicHost",
           "kind": "function",
-          "line": 76,
+          "line": 81,
           "exported": false,
           "signature": "async function validatePublicHost(hostname: string, dnsLookup?: DnsLookupFn): Promise<readonly PinnedAddress[]>"
         },
         {
           "name": "activeClients",
           "kind": "const",
-          "line": 133,
+          "line": 136,
           "exported": false,
           "signature": "const activeClients = new Set<TestRailClientCore>()"
         },
         {
           "name": "processHandlersRegistered",
           "kind": "let",
-          "line": 134,
+          "line": 137,
           "exported": false,
           "signature": "let processHandlersRegistered = false"
         },
         {
           "name": "cleanupAllClients",
           "kind": "function",
-          "line": 137,
+          "line": 140,
           "exported": false,
           "signature": "function cleanupAllClients(): void"
         },
         {
           "name": "registerProcessHandlers",
           "kind": "function",
-          "line": 147,
+          "line": 150,
           "exported": false,
           "signature": "function registerProcessHandlers(): void"
         },
         {
           "name": "ResolvedTimeouts",
           "kind": "interface",
-          "line": 175,
+          "line": 178,
           "exported": false,
           "signature": "interface ResolvedTimeouts { readonly timeout: number; readonly bodyTimeout: number; readonly budget: RequestBudget; }"
         },
         {
           "name": "readWithinBudget",
           "kind": "function",
-          "line": 191,
+          "line": 194,
           "exported": false,
           "signature": "async function readWithinBudget<T>( read: (response: Response, limits: BodyLimits) => Promise<T>, response: Response, maxBytes: number, { bodyTimeout, budget }: Pick<ResolvedTimeouts, 'bodyTimeout' | …"
         },
         {
           "name": "defineOverride",
           "kind": "function",
-          "line": 214,
+          "line": 217,
           "exported": false,
           "signature": "function defineOverride<T, K extends keyof T>(obj: T, key: K, fn: T[K]): void"
         },
         {
           "name": "TestRailClientCore",
           "kind": "class",
-          "line": 223,
+          "line": 226,
           "exported": true,
           "signature": "export class TestRailClientCore",
           "members": [
             {
               "name": "baseUrl",
               "kind": "property",
-              "line": 224
+              "line": 227
             },
             {
               "name": "auth",
               "kind": "property",
-              "line": 230
+              "line": 233
             },
             {
               "name": "timeout",
               "kind": "property",
-              "line": 231
+              "line": 234
             },
             {
               "name": "maxRetries",
               "kind": "property",
-              "line": 232
+              "line": 235
             },
             {
               "name": "requestCache",
               "kind": "property",
-              "line": 233
+              "line": 236
             },
             {
               "name": "rateLimiter",
               "kind": "property",
-              "line": 234
+              "line": 237
             },
             {
               "name": "isDestroyed",
               "kind": "property",
-              "line": 235
+              "line": 238
             },
             {
               "name": "hostname",
               "kind": "property",
-              "line": 236
+              "line": 239
             },
             {
               "name": "allowPrivateHosts",
               "kind": "property",
-              "line": 237
+              "line": 240
             },
             {
               "name": "maxJsonResponseBytes",
               "kind": "property",
-              "line": 238
+              "line": 241
             },
             {
               "name": "maxBinaryResponseBytes",
               "kind": "property",
-              "line": 239
+              "line": 242
             },
             {
               "name": "bodyTimeout",
               "kind": "property",
-              "line": 244
+              "line": 247
             },
             {
               "name": "bodyTimeoutExplicit",
               "kind": "property",
-              "line": 250
+              "line": 253
             },
             {
               "name": "root",
               "kind": "property",
-              "line": 258
+              "line": 261
             },
             {
               "name": "fetchOverride",
               "kind": "property",
-              "line": 259
+              "line": 262
             },
             {
               "name": "dnsLookup",
               "kind": "property",
-              "line": 260
+              "line": 263
             },
             {
               "name": "onSchemaMismatch",
               "kind": "property",
-              "line": 261
+              "line": 264
             },
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 263
+              "line": 266
             },
             {
               "name": "getRetryDelay",
               "kind": "method",
-              "line": 342
+              "line": 345
             },
             {
               "name": "parseRetryAfterMs",
               "kind": "method",
-              "line": 367
+              "line": 370
             },
             {
               "name": "assertNotRedirect",
               "kind": "method",
-              "line": 409
+              "line": 412
             },
             {
               "name": "checkRateLimit",
               "kind": "method",
-              "line": 452
+              "line": 455
             },
             {
               "name": "spawnTimeoutView",
               "kind": "method",
-              "line": 511
+              "line": 514
             },
             {
               "name": "clearCache",
               "kind": "method",
-              "line": 530
+              "line": 533
             },
             {
               "name": "trackOperation",
               "kind": "method",
-              "line": 551
+              "line": 554
             },
             {
               "name": "destroy",
               "kind": "method",
-              "line": 571
+              "line": 574
             },
             {
               "name": "request",
               "kind": "method",
-              "line": 622
+              "line": 625
             },
             {
               "name": "requestAccepted",
               "kind": "method",
-              "line": 629
+              "line": 632
             },
             {
               "name": "cacheInvalidationHook",
               "kind": "method",
-              "line": 737
+              "line": 740
             },
             {
               "name": "executeText",
               "kind": "method",
-              "line": 753
+              "line": 756
             },
             {
               "name": "executeBinary",
               "kind": "method",
-              "line": 786
+              "line": 789
             },
             {
               "name": "buildPipelineBody",
               "kind": "method",
-              "line": 818
+              "line": 821
             },
             {
               "name": "executePipeline",
               "kind": "method",
-              "line": 833
+              "line": 836
             },
             {
               "name": "raceAttemptDeadline",
               "kind": "method",
-              "line": 1110
+              "line": 1113
             },
             {
               "name": "cancelUnusedBody",
               "kind": "method",
-              "line": 1129
+              "line": 1132
             },
             {
               "name": "awaitDnsValidation",
               "kind": "method",
-              "line": 1154
+              "line": 1157
             },
             {
               "name": "parse",
               "kind": "method",
-              "line": 1199
+              "line": 1202
             },
             {
               "name": "parseAdvisory",
               "kind": "method",
-              "line": 1211
+              "line": 1214
             }
           ]
         }
@@ -7563,79 +7630,93 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "reExports": [],
       "symbols": [
         {
-          "name": "ConstructionConfigSchema",
+          "name": "PRIVATE_HOST_OPT_IN_HINT",
           "kind": "const",
           "line": 16,
+          "exported": true,
+          "signature": "export const PRIVATE_HOST_OPT_IN_HINT = 'Set allowPrivateHosts: true to allow on-premise deployments.'"
+        },
+        {
+          "name": "INSECURE_HTTP_OPT_IN_HINT",
+          "kind": "const",
+          "line": 22,
+          "exported": true,
+          "signature": "export const INSECURE_HTTP_OPT_IN_HINT = 'Set allowInsecure: true only in isolated development environments.'"
+        },
+        {
+          "name": "ConstructionConfigSchema",
+          "kind": "const",
+          "line": 28,
           "exported": false,
           "signature": "const ConstructionConfigSchema = TestRailConfigSchema.strip().extend({ rateLimiter: TestRailConfigSchema.shape.rateLimiter.unwrap().strip().optional(), })"
         },
         {
           "name": "buildPrivateAddressBlockList",
           "kind": "function",
-          "line": 28,
+          "line": 40,
           "exported": false,
           "signature": "function buildPrivateAddressBlockList(): BlockList"
         },
         {
           "name": "PRIVATE_ADDRESSES",
           "kind": "const",
-          "line": 51,
+          "line": 63,
           "exported": false,
           "signature": "const PRIVATE_ADDRESSES = buildPrivateAddressBlockList()"
         },
         {
           "name": "LOCALHOST_PATTERN",
           "kind": "const",
-          "line": 52,
+          "line": 64,
           "exported": false,
           "signature": "const LOCALHOST_PATTERN = /^localhost\\.?$/i"
         },
         {
           "name": "isPrivateOrLoopbackIP",
           "kind": "function",
-          "line": 60,
+          "line": 72,
           "exported": true,
           "signature": "export function isPrivateOrLoopbackIP(ip: string): boolean"
         },
         {
           "name": "isPrivateHostLiteral",
           "kind": "function",
-          "line": 68,
+          "line": 80,
           "exported": true,
           "signature": "export function isPrivateHostLiteral(hostname: string): boolean"
         },
         {
           "name": "requiredString",
           "kind": "function",
-          "line": 73,
+          "line": 85,
           "exported": false,
           "signature": "function requiredString(config: Readonly<Record<string, unknown>>, key: 'baseUrl' | 'email' | 'apiKey'): string"
         },
         {
           "name": "isRecord",
           "kind": "function",
-          "line": 81,
+          "line": 93,
           "exported": false,
           "signature": "function isRecord(value: unknown): value is Readonly<Record<string, unknown>>"
         },
         {
           "name": "validateBaseUrl",
           "kind": "function",
-          "line": 85,
+          "line": 97,
           "exported": false,
           "signature": "function validateBaseUrl(baseUrl: string, config: Readonly<Record<string, unknown>>): void"
         },
         {
           "name": "issueMessage",
           "kind": "function",
-          "line": 137,
+          "line": 147,
           "exported": false,
           "signature": "function issueMessage(path: readonly PropertyKey[]): string"
         },
         {
           "name": "validateTestRailConfig",
           "kind": "function",
-          "line": 191,
+          "line": 201,
           "exported": true,
           "signature": "export function validateTestRailConfig(config: unknown): asserts config is TestRailConfig"
         }
