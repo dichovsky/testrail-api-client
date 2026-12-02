@@ -12,6 +12,11 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **CLI access to private and plain-HTTP servers.** Two operator-only environment variables lift the CLI network blocks. `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` sets the SDK `allowPrivateHosts` option and allows private, loopback, and on-premise addresses. `TESTRAIL_ALLOW_INSECURE_HTTP=1` sets `allowInsecure` and allows an `http://` base URL. Each variable accepts only `1`, `0`, or empty/unset; other values fail before authentication. There are no flags for these settings. While `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` is set, the CLI rejects `--base-url`, so the server address comes only from `TESTRAIL_BASE_URL`. The bundled skill tells agents never to set the variables.
+- **CLI error hints name the variables.** Private-host and HTTPS errors in the CLI name `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` or `TESTRAIL_ALLOW_INSECURE_HTTP=1` instead of SDK options that a CLI user cannot set.
+
 ## [10.1.0] — 2026-11-24 — Global user pagination
 
 This minor release adds bounded pagination for global user reads. It includes #320–#322.
