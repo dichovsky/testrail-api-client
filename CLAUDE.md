@@ -78,7 +78,7 @@ npx vitest run tests/client-endpoints.test.ts    # Run a single test file
 | `codemap.config.json`                                                | Configuration for the codemap generator (`sourceDirs`, `entrypoints`, `exclude`, `maxSignatureLength`)                                                                             |
 | `scripts/generate-codemap.ts`                                        | Generates `CODEMAP.md` from the TypeScript AST (`--check` validates the committed file)                                                                                            |
 | `docs/API-MAPPING.md`                                                | Generated coverage table that maps TestRail endpoints, client methods, CLI commands, and skill recipes                                                                             |
-| `docs/testrail-endpoints.json`                                       | Inventory of 133 TestRail endpoints across 28 resources                                                                                                                            |
+| `docs/testrail-endpoints.json`                                       | Inventory of 142 TestRail endpoints across 28 resources                                                                                                                            |
 | `scripts/generate-mapping.ts`                                        | Generates `docs/API-MAPPING.md` and runs validation gates A, B, C, C2, and D                                                                                                       |
 | `scripts/mapping-renderer.ts`                                        | Helper functions for the mapping generator: Zod schemas, path normalization, tag parsers, and Markdown renderers                                                                   |
 | `scripts/ts-source.ts`                                               | TypeScript 7 parsing adapter for the code generators; the only module that may import `typescript/unstable/*`                                                                      |
@@ -110,7 +110,7 @@ Read **[docs/API-MAPPING.md](docs/API-MAPPING.md)** to see the mapping between T
 - **Gate C2**: Each `recipe-for:` tag in `skill/reference/recipes.md` matches an `ACTIONS` entry. Each entry has at least one recipe unless the entry sets `skillRecipeExempt: true`.
 - **Gate D**: Each SDK method with a `@testrail` tag links to at least one `ActionSpec.apiEndpoint`.
 
-**Layer-coverage rule (SDK -> CLI -> skill).** Each SDK method with a `@testrail` tag must have at least one CLI command. Each CLI command must have at least one skill recipe. When you add a new endpoint method, you must also add its CLI command and skill recipe in the same change. Do not use `skillRecipeExempt`. Current coverage includes 133 methods, 133 endpoints, 134 CLI commands, and 100% recipe coverage (`run get` and `run watch` share `get_run`).
+**Layer-coverage rule (SDK -> CLI -> skill).** Each SDK method with a `@testrail` tag must have at least one CLI command. Each CLI command must have at least one skill recipe. When you add a new endpoint method, you must also add its CLI command and skill recipe in the same change. Do not use `skillRecipeExempt`. Current coverage includes 142 methods, 142 endpoints, 143 CLI commands, and 100% recipe coverage (`run get` and `run watch` share `get_run`).
 
 ## Architecture Invariants
 
@@ -147,7 +147,7 @@ Hostnames with private-looking prefixes still require DNS classification. The cl
 - With invalidation generations, old in-flight requests cannot publish stale cache entries.
 - Cache hits and shared waiters return before DNS checks. Each network attempt, including retries, repeats DNS validation.
 
-**Pagination contract:** Each of the 25 paginated endpoints in `docs/testrail-endpoints.json` has three methods:
+**Pagination contract:** Each of the 26 paginated endpoints in `docs/testrail-endpoints.json` has three methods:
 
 1. `get*()` returns the items from one response.
 2. `get*Page()` returns `Page<T>` with envelope metadata.
@@ -155,12 +155,12 @@ Hostnames with private-looking prefixes still require DNS classification. The cl
 
 `src/cli/metadata/paginated-endpoints.ts` maps each paginated `apiEndpoint` to its pagination configuration. `_PaginatedEndpointsAreSurfaced` (compile-time check) and `tests/generate-mapping.test.ts` (runtime check) validate that each paginated endpoint has a CLI command. Do not remove `_ActionEndpointsAreLiterals` in `src/cli/metadata.ts`. Without this type assertion, `ActionEndpoint` widens to `string`, and the pagination assertion has no effect.
 
-Each domain pagination descriptor has a `prepare()` adapter. The adapter validates IDs and filters synchronously and returns `{ operation, pathParameters, query }`.
+Each domain pagination descriptor has a `prepare()` adapter. The adapter validates IDs and filters synchronously and returns `{ operation, pathParameters, query, projection? }`.
 `createPaginatedListExecutor()` rejects unknown operations, copies and freezes prepared inputs, builds paths, and prepares schemas one time.
 It controls list/page/all output, deadlines, cache policy, continuation, decoding, and collection limits.
 
 Adapters read only declared filters. Aggregate helpers read only `pageSize`, `startOffset`, and safety limits.
-Response-driven endpoints accept only safety limits. `tests/pagination-descriptor-inventory.test.ts` tests all 25 registrations against the endpoint inventory.
+Response-driven endpoints accept only safety limits. `tests/pagination-descriptor-inventory.test.ts` tests all 26 registrations against the endpoint inventory.
 
 Shared-step history, datasets, variables, roles, groups, and case statuses use `requestControls: false`.
 Test attachments, plan-entry attachments, project users, and ordinary metadata, configuration, and report lists do not have the three pagination methods.
@@ -172,7 +172,7 @@ Global `getUsers(undefined, options)` accepts pagination controls; `getUsersPage
 
 The client extracts only the validated `offset` and optional `limit` from `_links.next`. `createPaginatedListExecutor()` rebuilds the endpoint path from validated parameters. It does not follow the raw URL from the server. Bare arrays stop pagination after one page.
 
-The default aggregate limits are 250 items per page, offset 0, 100 pages, 25,000 items, 300,000 ms, and 100 MiB. The maximum limits are 250 items per page, 300,000 ms, and 1 GiB. Invalid pagination data or an exceeded limit causes `TestRailPaginationError`. Its `reason` is `max_pages`, `max_items`, `max_duration`, `max_bytes`, `invalid_page`, `invalid_continuation`, or `non_progress`.
+The default aggregate limits are 250 items per page, offset 0, 100 pages, 25,000 items, 300,000 ms, and 100 MiB. The maximum limits are 500 items per page (TestRail 10.10; earlier servers reject more than 250), 300,000 ms, and 1 GiB. Invalid pagination data or an exceeded limit causes `TestRailPaginationError`. Its `reason` is `max_pages`, `max_items`, `max_duration`, `max_bytes`, `invalid_page`, `invalid_continuation`, or `non_progress`.
 
 **CLI pagination:** The CLI validates pagination flags before authentication:
 
@@ -184,6 +184,18 @@ The default aggregate limits are 250 items per page, offset 0, 100 pages, 25,000
 - `--page-size`, `--start-offset`, `--max-pages`, `--max-items`, `--max-duration-ms`, and `--max-bytes` require `--all`.
 - Response-driven endpoints accept safety limits (`--max-*`) but reject `--page-size` and `--start-offset`.
 - `user list --project-id` rejects all pagination flags.
+- `--use-cursor` and `--cursor` require `--page` or `--all`, reject `--offset` and `--start-offset`, and apply only to cursor-capable endpoints.
+
+**Cursor pagination (TestRail 10.10):** The inventory marks cursor-capable endpoints with `"cursor": true`. Only request-controlled endpoints can have it.
+The descriptor flag `cursor: true`, the CLI table, and the inventory must agree.
+`useCursor: true` sends `use_cursor=1`, and `cursor` sends a validated cursor. The client never combines either one with an offset.
+A cursor page has no offset and decodes as `Page` kind `cursor` with a validated `nextCursor`. The client extracts only the cursor from `_links.next`.
+A cursor aggregate fails with `invalid_page` when TestRail answers with offset pages, and with `non_progress` when a cursor repeats.
+Each cursor request resends the page size, because TestRail resets an omitted `limit` to 250.
+
+**Projections:** `view: 'compact'` (TestRail 10.10) and `fields` (TestRail 10.8) return partial rows.
+`prepareProjection()` validates them. The executor then validates rows against the descriptor's `compactItemSchema` or the partial entity schema (each field optional, but typed), not the full entity schema.
+Overloads type the rows: options with `fields` (`FieldSelection`) return `Partial<T>`, and options with `view: 'compact'` (`CompactView`) return the compact row. `Get*Options` types do not include `view` or `fields`. Options without a projection (`FullRows`) return full rows, and options that can select one (`& ListViewOptions` or `& FieldSelectionOptions`) return the conservative row type. Keep the 10.1.0 plain signature last, because `Parameters<>` and `ReturnType<>` read the last overload.
 
 **CLI invocation contract:** `FLAG_CATALOG` defines CLI flag types. Each `ActionSpec.flags` entry defines which flags apply to an action and which flags are required. `resolveActionInvocation()` rejects unsupported or missing required flags before the CLI reads stdin, resolves auth, or creates a client. `validateSuppliedFlagTypes()` validates raw `argv` tokens so a string flag cannot consume the next flag as its value (for example, `--filename --dry-run` fails). To pass a literal value that starts with `--`, use the inline form `--flag=--value`. Only actions that support `soft=1` set `softMode` on their `ActionSpec`.
 

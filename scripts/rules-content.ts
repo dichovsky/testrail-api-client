@@ -127,7 +127,7 @@ export function renderRulesBody(actions: readonly ActionLike[]): string {
         '  `get*Page()` caches pages in a separate strict',
         '  namespace. `getAll*()` bypasses cache reads, cache writes, and in-flight sharing.',
         '  In-flight request sharing requires matching header and body timeouts.',
-        '- **Pagination**: 25 list endpoints have three methods.',
+        '- **Pagination**: 26 list endpoints have three methods.',
         '  `get*()` returns the item array from one response.',
         '  `get*Page()` returns `Page<T>` with envelope metadata.',
         '  `getAll*()` follows validated `_links.next` continuations within page, item, duration, and byte limits.',

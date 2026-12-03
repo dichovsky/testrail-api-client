@@ -103,7 +103,7 @@ describe('CLI pagination modes', () => {
         [{ limit: ' 5' }, '--limit must be a positive safe integer (got:  5)'],
         [{ limit: '' }, '--limit must be a positive safe integer (got: (empty))'],
         [{ limit: '0' }, '--limit must be a positive safe integer (got: 0)'],
-        [{ limit: '251' }, '--limit must not exceed 250 (got: 251)'],
+        [{ limit: '501' }, '--limit must not exceed 500 (got: 501)'],
         [{ limit: '99999999999999999999' }, '--limit must be a safe integer (got: 99999999999999999999)'],
         [{ limit: true }, '--limit requires a value.'],
         [{ offset: 'ten' }, '--offset must be a non-negative safe integer (got: ten)'],
@@ -221,6 +221,30 @@ describe('CLI pagination modes', () => {
             mode: 'all',
             maxPages: Number.MAX_SAFE_INTEGER,
         });
+    });
+
+    it('rejects the cursor flags on a paginated endpoint without cursor support', () => {
+        const labels: ActionSpec = { ...specFor('GET get_labels/{project_id}'), resource: 'label', action: 'list' };
+        expect(validateCliPagination(labels, { page: true, useCursor: true })).toEqual({
+            ok: false,
+            error: '--use-cursor is not supported by label list.',
+        });
+        expect(validateCliPagination(labels, { useCursor: true })).toEqual({
+            ok: false,
+            error: '--use-cursor is not supported by label list.',
+        });
+        expect(validateCliPagination(labels, { page: true, cursor: 'AAAB9Gcq' })).toEqual({
+            ok: false,
+            error: '--cursor is not supported by label list.',
+        });
+        expect(validateCliPagination(undefined, { page: true, useCursor: true })).toEqual({
+            ok: false,
+            error: '--page is not supported by this action.',
+        });
+    });
+
+    it('rejects a --cursor flag without a string value', () => {
+        expect(() => parseCliPagination({ page: true, cursor: true })).toThrow('--cursor requires a value.');
     });
 
     it('dispatches from the normalized pagination mode', async () => {

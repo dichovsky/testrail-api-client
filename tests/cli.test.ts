@@ -4606,7 +4606,7 @@ describe('CLI', () => {
                 '--limit must be a positive safe integer (got: (empty))',
             ],
             [['case', 'list', '--project-id', '1', '--limit', '0'], '--limit must be a positive safe integer (got: 0)'],
-            [['case', 'list', '--project-id', '1', '--limit', '251'], '--limit must not exceed 250 (got: 251)'],
+            [['case', 'list', '--project-id', '1', '--limit', '501'], '--limit must not exceed 500 (got: 501)'],
             [
                 ['case', 'list', '--project-id', '1', '--limit', '99999999999999999999'],
                 '--limit must be a safe integer (got: 99999999999999999999)',

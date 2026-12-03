@@ -52,15 +52,53 @@ export const DEFAULT_RATE_LIMIT_WINDOW_MS = 60000; // 1 minute
 /**
  * Maximum page size accepted by TestRail's paginated/bulk API endpoints.
  *
- * TestRail caps `limit` at 250 server-side and returns HTTP 400 for `limit` of
- * 0 or > 250 (live-audit findings B.30/B.31). `validatePaginationParams`
- * rejects an out-of-range `limit` on the client side. Thus, callers get a clear
- * `TestRailValidationError`, not a server round-trip and an opaque 400.
+ * TestRail 10.10 accepts a `limit` from 1 to 500. Earlier servers cap `limit`
+ * at 250 and return HTTP 400 for a larger value (live-audit findings
+ * B.30/B.31). `validatePaginationParams` rejects a `limit` outside 1-500 on the
+ * client side. The server rejects a value that it does not support.
  */
-export const MAX_PAGINATION_LIMIT = 250;
+export const MAX_PAGINATION_LIMIT = 500;
+
+/**
+ * Default page size for bounded multi-page aggregation. It stays at 250, so
+ * that aggregates also work on servers earlier than TestRail 10.10.
+ */
+export const DEFAULT_PAGE_SIZE = 250;
+
+/**
+ * Maximum length of a TestRail 10.10 pagination cursor. TestRail treats the
+ * cursor as opaque; observed cursors have 60 characters. The bound stops an
+ * unbounded server value from entering a request URL.
+ */
+export const MAX_PAGINATION_CURSOR_LENGTH = 2048;
+
+/**
+ * Maximum length of a `_links.next` continuation link. Common web servers
+ * reject a request line above about 8 KiB, so a longer link cannot come from a
+ * request that TestRail accepted. The bound limits the parser's allocations.
+ */
+export const MAX_CONTINUATION_LINK_LENGTH = 8192;
+
+/** A TestRail 10.10 pagination cursor: visible ASCII characters only. */
+export const PAGINATION_CURSOR_PATTERN = /^[\x21-\x7e]+$/;
+
+/**
+ * Inclusive range of the TestRail 10.9 `updated_after` filter on `get_runs` and
+ * `get_milestones`, in Unix seconds, as the TestRail API reference documents it.
+ */
+export const MIN_UPDATED_AFTER_SECONDS = 500_000_000;
+export const MAX_UPDATED_AFTER_SECONDS = 2_000_000_000;
+
+/** The built-in Untested status. TestRail rejects it as the new status of an existing result. */
+export const UNTESTED_STATUS_ID = 3;
+
+/**
+ * Field names for the TestRail 10.8 `fields` projection: a letter, then
+ * letters, digits, or underscores. The SDK and the CLI apply the same rule.
+ */
+export const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
 
 /** Defaults and hard bounds for bounded multi-page aggregation. */
-export const DEFAULT_PAGE_SIZE = MAX_PAGINATION_LIMIT;
 export const DEFAULT_MAX_PAGES = 100;
 export const DEFAULT_MAX_ITEMS = 25_000;
 export const DEFAULT_MAX_PAGINATION_DURATION_MS = MAX_TIMEOUT_MS;

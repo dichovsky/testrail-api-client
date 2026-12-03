@@ -8,10 +8,12 @@ export {
     handleZodError,
 } from './errors.js';
 export type {
+    CursorPaginationOptions,
     Page,
     PageLinks,
     PaginatedRequestOptions,
     PaginationErrorReason,
+    PaginationMode,
     PaginationSafetyOptions,
 } from './pagination.js';
 export {
@@ -22,10 +24,12 @@ export {
     DEFAULT_MAX_PAGINATION_BYTES,
     MAX_PAGINATION_LIMIT,
     MAX_PAGINATION_BYTES,
+    MAX_PAGINATION_CURSOR_LENGTH,
 } from './constants.js';
 export {
     TestRailConfigSchema,
     PaginationRequestSchema,
+    CursorPaginationRequestSchema,
     PaginationSchema,
     UserSchema,
     RoleSchema,
@@ -36,16 +40,23 @@ export {
     LabelSchema,
     LabelWriteResponseSchema,
     CaseSchema,
+    CaseCompactSchema,
     CaseTitleSchema,
     BddSchema,
     SectionSchema,
+    SectionCompactSchema,
+    SuiteCompactSchema,
     RunSchema,
+    RunCompactSchema,
     PlanEntrySchema,
     PlanSchema,
+    PlanCompactSchema,
     TestSchema,
     TestWithDataResponseSchema,
     ResultSchema,
+    ResultCompactSchema,
     MilestoneSchema,
+    MilestoneCompactSchema,
     StatusSchema,
     PrioritySchema,
     CaseStatusSchema,
@@ -114,6 +125,13 @@ export {
     UpdateTestLabelsPayloadSchema,
     UpdateTestsLabelsPayloadSchema,
     UpdateTestsResponseSchema,
+    UpdateResultsEntryPayloadSchema,
+    UpdateResultsPayloadSchema,
+    RerunRunPayloadSchema,
+    RerunPlanPayloadSchema,
+    AddCasesToRunPayloadSchema,
+    ListCountSchema,
+    DeleteAttachmentsResponseSchema,
     AddVariablePayloadSchema,
     UpdateVariablePayloadSchema,
     AddGroupPayloadSchema,
@@ -132,6 +150,13 @@ export {
 export type {
     Bdd,
     CaseTitle,
+    CaseCompact,
+    SectionCompact,
+    SuiteCompact,
+    RunCompact,
+    PlanCompact,
+    ResultCompact,
+    MilestoneCompact,
     AddCasePayload,
     AddCasesBulkPayload,
     UpdateCasePayload,
@@ -176,6 +201,13 @@ export type {
     UpdateTestLabelsPayload,
     UpdateTestsLabelsPayload,
     UpdateTestsResponse,
+    UpdateResultsEntryPayload,
+    UpdateResultsPayload,
+    RerunRunPayload,
+    RerunPlanPayload,
+    AddCasesToRunPayload,
+    ListCount,
+    DeleteAttachmentsResponse,
     Variable,
     AddVariablePayload,
     UpdateVariablePayload,
@@ -201,11 +233,26 @@ export type {
     DynamicFiltersPayload,
     TestRailVersion,
 } from './schemas.js';
-export type { GetAllCasesOptions, GetAllHistoryForCaseOptions, GetHistoryForCaseOptions } from './modules/cases.js';
-export type { GetAllBddsOptions, GetBddsOptions } from './modules/bdd.js';
+export type {
+    GetAllCasesOptions,
+    GetAllHistoryForCaseOptions,
+    GetCasesCountOptions,
+    GetHistoryForCaseOptions,
+} from './modules/cases.js';
+export type { GetAllBddsOptions, GetBddsCountOptions, GetBddsOptions } from './modules/bdd.js';
 export type { GetAllTestsOptions, GetTestOptions } from './modules/tests.js';
-export type { GetAllResultsForRunOptions, GetAllResultsOptions } from './modules/results.js';
-export type { GetAllAttachmentsOptions, GetAttachmentsOptions } from './modules/attachments.js';
+export type {
+    GetAllResultsForRunOptions,
+    GetAllResultsOptions,
+    GetAllTestStatesForRunOptions,
+    GetTestStatesForRunOptions,
+} from './modules/results.js';
+export type {
+    DeleteAttachmentsOptions,
+    GetAllAttachmentsOptions,
+    GetAttachmentsOptions,
+    GetCursorAttachmentsOptions,
+} from './modules/attachments.js';
 export type { GetAllRunsOptions } from './modules/runs.js';
 export type { GetAllPlansOptions } from './modules/plans.js';
 export type { GetAllProjectsOptions, GetProjectsOptions, GetProjectsPageOptions } from './modules/projects.js';
@@ -274,6 +321,11 @@ export type {
     GetResultsOptions,
     GetMilestonesOptions,
     GetRunsOptions,
+    ListViewOptions,
+    FieldSelectionOptions,
+    FieldSelection,
+    CompactView,
+    FullRows,
     ResultField,
     ResultFieldConfig,
     CaseField,

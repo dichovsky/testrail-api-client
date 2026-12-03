@@ -126,6 +126,7 @@ All six flags require `--all`. Do not combine `--all` with `--page`, `--limit`, 
 
 The defaults allow 100 pages, 25,000 items, five minutes, and 100 MiB.
 The default page size is 250 items, and the default start offset is zero.
+TestRail 10.10 accepts `--limit` and `--page-size` values up to 500. Earlier servers reject a value above 250.
 See [pagination limits and supported endpoints](SDK.md#pagination) for maximum values and endpoint exceptions.
 Legacy bare-array responses stop after one page. Aggregate reads bypass the cache. They cannot guarantee a server-wide snapshot.
 
@@ -147,6 +148,36 @@ These flags are `--page`, `--all`, `--limit`, `--offset`, `--page-size`, `--star
 Shared-step history, datasets, variables, roles, groups, and case statuses use response-driven pagination.
 These endpoints reject `--page-size` and `--start-offset`. Page mode also rejects `--limit` and `--offset`.
 Read the `--help` output of the resource to make sure that it supports `--page` or `--all`.
+
+### Cursor pagination
+
+TestRail 10.10 supports cursor pagination on most list actions. Use `--use-cursor` with `--page` or `--all`:
+
+```bash
+# The first page. The output has kind "cursor" and a nextCursor value.
+npx testrail run list --project-id 1 --page --use-cursor --limit 500
+
+# The next page
+npx testrail run list --project-id 1 --page --cursor "$NEXT_CURSOR" --limit 500
+
+# All pages
+npx testrail case list --project-id 1 --suite-id 3 --all --use-cursor --page-size 500
+```
+
+- The CLI rejects `--use-cursor` and `--cursor` without `--page` or `--all`.
+- The CLI rejects them together with `--offset` or `--start-offset`.
+- The CLI rejects them on actions whose endpoint has no cursor pagination, for example `label list`.
+- A cursor stays valid for 24 hours.
+
+### Compact rows and selected fields
+
+- `--view compact` (TestRail 10.10) returns only the compact fields of each row. Use it on case, run, plan, milestone, section, suite, and `result list` actions.
+- `--fields id,title` (TestRail 10.8) returns only the named fields. Use it on case and run lists and on the three result lists.
+
+```bash
+npx testrail case list --project-id 1 --suite-id 3 --view compact --all
+npx testrail run list --project-id 1 --fields id,name,updated_on
+```
 
 ## Response validation
 

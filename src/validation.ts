@@ -1,4 +1,9 @@
-import { MAX_PAGINATION_LIMIT, MAX_TIMEOUT_MS } from './constants.js';
+import {
+    MAX_PAGINATION_LIMIT,
+    MAX_TIMEOUT_MS,
+    MAX_UPDATED_AFTER_SECONDS,
+    MIN_UPDATED_AFTER_SECONDS,
+} from './constants.js';
 import { TestRailValidationError } from './errors.js';
 
 /**
@@ -53,18 +58,28 @@ export function validateIdList(ids: unknown, name: string): void {
 
 /**
  * Validates an optional Unix-timestamp list filter (seconds): a non-negative
- * safe integer. `undefined` and `null` mean the filter was not supplied.
- * @throws {TestRailValidationError} When a supplied value is not a non-negative integer
+ * safe integer, inside `range` when the endpoint documents one. `undefined`
+ * and `null` mean the filter was not supplied.
+ * @throws {TestRailValidationError} When a supplied value is not a non-negative integer, or is outside `range`
  */
-export function validateTimestamp(value: number | null | undefined, name: string): void {
-    if (
-        value !== undefined &&
-        value !== null &&
-        (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
-    ) {
+export function validateTimestamp(
+    value: number | null | undefined,
+    name: string,
+    range?: { readonly min: number; readonly max: number },
+): void {
+    if (value === undefined || value === null) return;
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
         throw new TestRailValidationError(`${name} must be a non-negative integer Unix timestamp`);
     }
+    if (range !== undefined && (value < range.min || value > range.max)) {
+        throw new TestRailValidationError(
+            `${name} must be a Unix timestamp in seconds from ${range.min} to ${range.max}`,
+        );
+    }
 }
+
+/** The documented `updated_after` range of `get_runs` and `get_milestones`. */
+export const UPDATED_AFTER_RANGE = { min: MIN_UPDATED_AFTER_SECONDS, max: MAX_UPDATED_AFTER_SECONDS } as const;
 
 /**
  * Validates that an entry ID is a well-formed UUID string.
@@ -104,10 +119,9 @@ export function validateAttachmentId(id: number | string): void {
  * Validates optional pagination parameters.
  *
  * `limit` must be a positive integer no greater than {@link MAX_PAGINATION_LIMIT}
- * (TestRail's server-side bulk cap; values outside `[1, 250]` are rejected with a
- * 400 server-side — live-audit findings B.30/B.31). `offset` must be a
- * non-negative integer.
- * @throws {TestRailValidationError} When limit is not a positive integer ≤ 250, or offset is not a non-negative integer
+ * (500 on TestRail 10.10 and later; earlier servers reject values above 250
+ * with HTTP 400). `offset` must be a non-negative integer.
+ * @throws {TestRailValidationError} When limit is not a positive integer ≤ 500, or offset is not a non-negative integer
  */
 export function validatePaginationParams(limit?: number, offset?: number): void {
     if (limit !== undefined) {

@@ -5,7 +5,12 @@
         "method": "GET",
         "path": "get_attachments_for_case/{case_id}",
         "summary": "Returns a list of attachments for a test case.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "attachments" }
+        "pagination": {
+            "response": "envelope",
+            "requestControls": true,
+            "collectionKey": "attachments",
+            "cursor": true
+        }
     },
     {
         "resource": "Attachments",
@@ -13,7 +18,12 @@
         "method": "GET",
         "path": "get_attachments_for_plan/{plan_id}",
         "summary": "Returns a list of attachments for a test plan.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "attachments" }
+        "pagination": {
+            "response": "envelope",
+            "requestControls": true,
+            "collectionKey": "attachments",
+            "cursor": true
+        }
     },
     {
         "resource": "Attachments",
@@ -28,7 +38,12 @@
         "method": "GET",
         "path": "get_attachments_for_run/{run_id}",
         "summary": "Returns a list of attachments for a test run.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "attachments" }
+        "pagination": {
+            "response": "envelope",
+            "requestControls": true,
+            "collectionKey": "attachments",
+            "cursor": true
+        }
     },
     {
         "resource": "Attachments",
@@ -86,6 +101,20 @@
         "path": "delete_attachment/{attachment_id}",
         "summary": "Deletes the specified attachment."
     },
+    {
+        "resource": "Attachments",
+        "operation": "delete_attachments_for_run",
+        "method": "POST",
+        "path": "delete_attachments_for_run/{run_id}",
+        "summary": "Deletes all attachments of a test run, including attachments on its tests and results. Requires TestRail 10.9 or later."
+    },
+    {
+        "resource": "Attachments",
+        "operation": "delete_attachments_for_plan",
+        "method": "POST",
+        "path": "delete_attachments_for_plan/{plan_id}",
+        "summary": "Deletes all attachments of a test plan, including attachments on its runs, tests, and results. Requires TestRail 10.9 or later."
+    },
 
     {
         "resource": "BDD",
@@ -100,7 +129,14 @@
         "method": "GET",
         "path": "get_bdds/{project_id}",
         "summary": "Returns project BDD entries with optional suite, section, label, and reference filters.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "bdd" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "bdd", "cursor": true }
+    },
+    {
+        "resource": "BDD",
+        "operation": "get_bdds_count",
+        "method": "GET",
+        "path": "get_bdds_count/{project_id}",
+        "summary": "Returns the number of BDD test cases that match the get_bdds filters. Requires TestRail 10.9 or later."
     },
     {
         "resource": "BDD",
@@ -130,7 +166,14 @@
         "method": "GET",
         "path": "get_cases/{project_id}",
         "summary": "Returns a list of test cases for a project or suite, with optional filters.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "cases" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "cases", "cursor": true }
+    },
+    {
+        "resource": "Cases",
+        "operation": "get_cases_count",
+        "method": "GET",
+        "path": "get_cases_count/{project_id}",
+        "summary": "Returns the number of test cases that match the get_cases filters. Requires TestRail 10.9 or later."
     },
     {
         "resource": "Cases",
@@ -145,7 +188,12 @@
         "method": "GET",
         "path": "get_history_for_case/{case_id}",
         "summary": "Returns the edit history for a case (TestRail 6.5.4+).",
-        "pagination": { "response": "nested-envelope", "requestControls": true, "collectionKey": "history" }
+        "pagination": {
+            "response": "nested-envelope",
+            "requestControls": true,
+            "collectionKey": "history",
+            "cursor": true
+        }
     },
     {
         "resource": "Cases",
@@ -416,7 +464,7 @@
         "method": "GET",
         "path": "get_milestones/{project_id}",
         "summary": "Returns project milestones, optionally filtered by completion and started state.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "milestones" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "milestones", "cursor": true }
     },
     {
         "resource": "Milestones",
@@ -453,7 +501,7 @@
         "method": "GET",
         "path": "get_plans/{project_id}",
         "summary": "Returns the test plans for a project.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "plans" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "plans", "cursor": true }
     },
     {
         "resource": "Plans",
@@ -482,6 +530,13 @@
         "method": "POST",
         "path": "update_plan/{plan_id}",
         "summary": "Updates an existing test plan (partial updates supported)."
+    },
+    {
+        "resource": "Plans",
+        "operation": "rerun_plan",
+        "method": "POST",
+        "path": "rerun_plan/{plan_id}",
+        "summary": "Creates a new test plan by re-running the test cases of an existing plan. Requires TestRail 10.9 or later."
     },
     {
         "resource": "Plans",
@@ -547,7 +602,7 @@
         "method": "GET",
         "path": "get_projects",
         "summary": "Returns the available projects, optionally filtered by completion state.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "projects" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "projects", "cursor": true }
     },
     {
         "resource": "Projects",
@@ -614,7 +669,7 @@
         "method": "GET",
         "path": "get_results/{test_id}",
         "summary": "Returns results for a test, optionally filtered by status or defects text.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results", "cursor": true }
     },
     {
         "resource": "Results",
@@ -622,7 +677,7 @@
         "method": "GET",
         "path": "get_results_for_case/{run_id}/{case_id}",
         "summary": "Returns results for a case in a run, optionally filtered by status or defects text.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results", "cursor": true }
     },
     {
         "resource": "Results",
@@ -630,7 +685,15 @@
         "method": "GET",
         "path": "get_results_for_run/{run_id}",
         "summary": "Returns run results with optional creator, creation-time, status, and defects filters.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results", "cursor": true }
+    },
+    {
+        "resource": "Results",
+        "operation": "get_test_states_for_run",
+        "method": "GET",
+        "path": "get_test_states_for_run/{run_id}",
+        "summary": "Returns the most recent result of each test in a test run. Requires TestRail 10.9 or later.",
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "results", "cursor": true }
     },
     {
         "resource": "Results",
@@ -638,6 +701,13 @@
         "method": "POST",
         "path": "edit_result/{result_id}",
         "summary": "Partially updates an existing test result."
+    },
+    {
+        "resource": "Results",
+        "operation": "update_results",
+        "method": "POST",
+        "path": "update_results/{run_id}",
+        "summary": "Updates multiple existing test results of one run in one request. The reference omits run_id; TestRail 10.10 requires it in the path. Requires TestRail 10.8 or later."
     },
     {
         "resource": "Results",
@@ -690,7 +760,7 @@
         "method": "GET",
         "path": "get_runs/{project_id}",
         "summary": "Returns the standalone test runs for a project.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "runs" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "runs", "cursor": true }
     },
     {
         "resource": "Runs",
@@ -705,6 +775,20 @@
         "method": "POST",
         "path": "update_run/{run_id}",
         "summary": "Updates an existing test run."
+    },
+    {
+        "resource": "Runs",
+        "operation": "rerun_run",
+        "method": "POST",
+        "path": "rerun_run/{run_id}",
+        "summary": "Creates a new test run by re-running an existing run. Requires TestRail 10.9 or later."
+    },
+    {
+        "resource": "Runs",
+        "operation": "add_cases_to_run",
+        "method": "POST",
+        "path": "add_cases_to_run/{run_id}",
+        "summary": "Appends test cases to the case selection of an existing run. Requires TestRail 10.9 or later."
     },
     {
         "resource": "Runs",
@@ -734,7 +818,7 @@
         "method": "GET",
         "path": "get_sections/{project_id}",
         "summary": "Returns the sections for a project or suite.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "sections" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "sections", "cursor": true }
     },
     {
         "resource": "Sections",
@@ -778,7 +862,12 @@
         "method": "GET",
         "path": "get_shared_steps/{project_id}",
         "summary": "Returns project shared steps with optional creator, created/updated time, and reference filters.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "shared_steps" }
+        "pagination": {
+            "response": "envelope",
+            "requestControls": true,
+            "collectionKey": "shared_steps",
+            "cursor": true
+        }
     },
     {
         "resource": "Shared Steps",
@@ -839,7 +928,7 @@
         "method": "GET",
         "path": "get_suites/{project_id}",
         "summary": "Returns the suites for a project.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "suites" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "suites", "cursor": true }
     },
     {
         "resource": "Suites",
@@ -884,7 +973,7 @@
         "method": "GET",
         "path": "get_tests/{run_id}",
         "summary": "Returns the tests in a run, optionally filtered by status.",
-        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "tests" }
+        "pagination": { "response": "envelope", "requestControls": true, "collectionKey": "tests", "cursor": true }
     },
     {
         "resource": "Tests",
@@ -924,7 +1013,8 @@
         "pagination": {
             "response": "envelope",
             "requestControls": true,
-            "collectionKey": "users"
+            "collectionKey": "users",
+            "cursor": true
         }
     },
     {

@@ -6,7 +6,7 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 **Sources of truth.** [`docs/testrail-endpoints.json`](testrail-endpoints.json) defines the endpoint inventory. `@testrail` JSDoc tags in `src/modules/*.ts` bind client methods to endpoints. The `apiEndpoint` field on each `ACTIONS` entry in `src/cli/metadata.ts` binds CLI commands to endpoints.
 
-**Version target.** This inventory tracks TestRail 10.7.0. Read [`docs/TESTRAIL-10.7.0-COMPATIBILITY.md`](TESTRAIL-10.7.0-COMPATIBILITY.md) for source documentation, version additions, resolved schema mismatches, and upstream documentation notes.
+**Version target.** This inventory tracks TestRail 10.10. Its base is TestRail 10.7.0, and the TestRail 10.8, 10.9, and 10.10 additions name their minimum version in the method documentation. Read [`docs/TESTRAIL-10.7.0-COMPATIBILITY.md`](TESTRAIL-10.7.0-COMPATIBILITY.md) for source documentation, version additions, resolved schema mismatches, and upstream documentation notes.
 
 **Drift gates.** The generator runs these checks:
 
@@ -25,25 +25,25 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Resource | TestRail endpoints | Client-bound endpoints | CLI-bound endpoints | CLI actions | Skill recipe actions |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Attachments](#attachments) | 12 | 12 | 12 | 12 | 12 |
-| [BDD](#bdd) | 4 | 4 | 4 | 4 | 4 |
+| [Attachments](#attachments) | 14 | 14 | 14 | 14 | 14 |
+| [BDD](#bdd) | 5 | 5 | 5 | 5 | 5 |
 | [Case Fields](#case-fields) | 2 | 2 | 2 | 2 | 2 |
 | [Case Types](#case-types) | 1 | 1 | 1 | 1 | 1 |
-| [Cases](#cases) | 12 | 12 | 12 | 12 | 12 |
+| [Cases](#cases) | 13 | 13 | 13 | 13 | 13 |
 | [Configurations](#configurations) | 7 | 7 | 7 | 7 | 7 |
 | [Datasets](#datasets) | 5 | 5 | 5 | 5 | 5 |
 | [Dynamic Filter Fields](#dynamic-filter-fields) | 1 | 1 | 1 | 1 | 1 |
 | [Groups](#groups) | 5 | 5 | 5 | 5 | 5 |
 | [Labels](#labels) | 6 | 6 | 6 | 6 | 6 |
 | [Milestones](#milestones) | 5 | 5 | 5 | 5 | 5 |
-| [Plans](#plans) | 12 | 12 | 12 | 12 | 12 |
+| [Plans](#plans) | 13 | 13 | 13 | 13 | 13 |
 | [Priorities](#priorities) | 1 | 1 | 1 | 1 | 1 |
 | [Projects](#projects) | 5 | 5 | 5 | 5 | 5 |
 | [Reports](#reports) | 4 | 4 | 4 | 4 | 4 |
 | [Result Fields](#result-fields) | 1 | 1 | 1 | 1 | 1 |
-| [Results](#results) | 8 | 8 | 8 | 8 | 8 |
+| [Results](#results) | 10 | 10 | 10 | 10 | 10 |
 | [Roles](#roles) | 1 | 1 | 1 | 1 | 1 |
-| [Runs](#runs) | 6 | 6 | 6 | 7 | 7 |
+| [Runs](#runs) | 8 | 8 | 8 | 9 | 9 |
 | [Sections](#sections) | 6 | 6 | 6 | 6 | 6 |
 | [Shared Steps](#shared-steps) | 6 | 6 | 6 | 6 | 6 |
 | [Statuses](#statuses) | 2 | 2 | 2 | 2 | 2 |
@@ -53,7 +53,7 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 | [Users](#users) | 6 | 6 | 6 | 6 | 6 |
 | [Variables](#variables) | 4 | 4 | 4 | 4 | 4 |
 | [Versions](#versions) | 1 | 1 | 1 | 1 | 1 |
-| **Total** | **133** | **133** | **133** | **134** | **134** |
+| **Total** | **142** | **142** | **142** | **143** | **143** |
 
 ## Attachments
 
@@ -61,18 +61,20 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_attachment/{attachment_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachment`](../src/modules/attachments.ts#L143) | `attachment get` | [recipe #17](../skill/reference/recipes.md#17-download-the-latest-attachment-on-a-case-to-inspect-locally) |
-| [`GET get_attachments_for_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForCase`](../src/modules/attachments.ts#L69) | `attachment list-for-case` | [recipe #17](../skill/reference/recipes.md#17-download-the-latest-attachment-on-a-case-to-inspect-locally) |
-| [`GET get_attachments_for_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForPlan`](../src/modules/attachments.ts#L104) | `attachment list-for-plan` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`GET get_attachments_for_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForPlanEntry`](../src/modules/attachments.ts#L129) | `attachment list-for-plan-entry` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`GET get_attachments_for_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForRun`](../src/modules/attachments.ts#L84) | `attachment list-for-run` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`GET get_attachments_for_test/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForTest`](../src/modules/attachments.ts#L99) | `attachment list-for-test` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`POST add_attachment_to_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToCase`](../src/modules/attachments.ts#L153) | `attachment add-to-case` | [recipe #16](../skill/reference/recipes.md#16-attach-a-reproduction-file-to-a-test-case) |
-| [`POST add_attachment_to_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToPlan`](../src/modules/attachments.ts#L189) | `attachment add-to-plan` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`POST add_attachment_to_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToPlanEntry`](../src/modules/attachments.ts#L206) | `attachment add-to-plan-entry` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`POST add_attachment_to_result/{result_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToResult`](../src/modules/attachments.ts#L165) | `attachment add-to-result` | [recipe #15](../skill/reference/recipes.md#15-attach-a-playwright-screenshot-to-a-test-result) |
-| [`POST add_attachment_to_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToRun`](../src/modules/attachments.ts#L177) | `attachment add-to-run` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
-| [`POST delete_attachment/{attachment_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteAttachment`](../src/modules/attachments.ts#L224) | `attachment delete` | [recipe #18](../skill/reference/recipes.md#18-audit-then-delete-attachments-on-a-deprecated-case) |
+| [`GET get_attachment/{attachment_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachment`](../src/modules/attachments.ts#L206) | `attachment get` | [recipe #17](../skill/reference/recipes.md#17-download-the-latest-attachment-on-a-case-to-inspect-locally) |
+| [`GET get_attachments_for_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForCase`](../src/modules/attachments.ts#L127) | `attachment list-for-case` | [recipe #17](../skill/reference/recipes.md#17-download-the-latest-attachment-on-a-case-to-inspect-locally) |
+| [`GET get_attachments_for_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForPlan`](../src/modules/attachments.ts#L167) | `attachment list-for-plan` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`GET get_attachments_for_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForPlanEntry`](../src/modules/attachments.ts#L192) | `attachment list-for-plan-entry` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`GET get_attachments_for_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForRun`](../src/modules/attachments.ts#L142) | `attachment list-for-run` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`GET get_attachments_for_test/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getAttachmentsForTest`](../src/modules/attachments.ts#L157) | `attachment list-for-test` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`POST add_attachment_to_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToCase`](../src/modules/attachments.ts#L216) | `attachment add-to-case` | [recipe #16](../skill/reference/recipes.md#16-attach-a-reproduction-file-to-a-test-case) |
+| [`POST add_attachment_to_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToPlan`](../src/modules/attachments.ts#L252) | `attachment add-to-plan` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`POST add_attachment_to_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToPlanEntry`](../src/modules/attachments.ts#L269) | `attachment add-to-plan-entry` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`POST add_attachment_to_result/{result_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToResult`](../src/modules/attachments.ts#L228) | `attachment add-to-result` | [recipe #15](../skill/reference/recipes.md#15-attach-a-playwright-screenshot-to-a-test-result) |
+| [`POST add_attachment_to_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addAttachmentToRun`](../src/modules/attachments.ts#L240) | `attachment add-to-run` | [recipe #35](../skill/reference/recipes.md#35-attachment-lifecycle-entry-types-plan-plan-entry-run-test) |
+| [`POST delete_attachment/{attachment_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteAttachment`](../src/modules/attachments.ts#L287) | `attachment delete` | [recipe #18](../skill/reference/recipes.md#18-audit-then-delete-attachments-on-a-deprecated-case) |
+| [`POST delete_attachments_for_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteAttachmentsForPlan`](../src/modules/attachments.ts#L323) | `attachment delete-for-plan` | [recipe #63](../skill/reference/recipes.md#63-delete-all-attachments-of-a-run-or-plan) |
+| [`POST delete_attachments_for_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteAttachmentsForRun`](../src/modules/attachments.ts#L303) | `attachment delete-for-run` | [recipe #63](../skill/reference/recipes.md#63-delete-all-attachments-of-a-run-or-plan) |
 
 ## BDD
 
@@ -80,10 +82,11 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_bdd/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getBdd`](../src/modules/bdd.ts#L85) | `bdd get` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
-| [`GET get_bdds/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getBdds`](../src/modules/bdd.ts#L98) | `bdd list` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
-| [`POST add_bdd/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addBdd`](../src/modules/bdd.ts#L116) | `bdd add` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
-| [`POST update_bdd/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateBdd`](../src/modules/bdd.ts#L132) | `bdd update` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
+| [`GET get_bdd/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getBdd`](../src/modules/bdd.ts#L98) | `bdd get` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
+| [`GET get_bdds/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getBdds`](../src/modules/bdd.ts#L111) | `bdd list` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
+| [`GET get_bdds_count/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getBddsCount`](../src/modules/bdd.ts#L130) | `bdd count` | [recipe #62](../skill/reference/recipes.md#62-count-cases-and-bdd-cases-before-you-read-them) |
+| [`POST add_bdd/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addBdd`](../src/modules/bdd.ts#L143) | `bdd add` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
+| [`POST update_bdd/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateBdd`](../src/modules/bdd.ts#L159) | `bdd update` | [recipe #51](../skill/reference/recipes.md#51-bdd-scenarios-list--get--add--update) |
 
 ## Case Fields
 
@@ -108,18 +111,19 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCase`](../src/modules/cases.ts#L117) | `case get` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
-| [`GET get_case_titles`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCaseTitles`](../src/modules/cases.ts#L127) | `case titles` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
-| [`GET get_cases/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCases`](../src/modules/cases.ts#L141) | `case list` | [recipe #5](../skill/reference/recipes.md#5-list-cases-in-a-specific-suite) |
-| [`GET get_history_for_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getHistoryForCase`](../src/modules/cases.ts#L382) | `case history` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
-| [`POST add_case/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addCase`](../src/modules/cases.ts#L156) | `case add` | [recipe #9](../skill/reference/recipes.md#9-create-a-test-case) |
-| [`POST add_cases/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addCases`](../src/modules/cases.ts#L177) | `case add-bulk` | [recipe #30](../skill/reference/recipes.md#30-bulk-author-cases-under-a-section-in-one-api-call) |
-| [`POST copy_cases_to_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`copyCasesToSection`](../src/modules/cases.ts#L354) | `case copy-to-section` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
-| [`POST delete_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteCase`](../src/modules/cases.ts#L230) | `case delete` | [recipe #47](../skill/reference/recipes.md#47-delete-a-single-test-case-with-safety-gates) |
-| [`POST delete_cases/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteCases`](../src/modules/cases.ts#L304) | `case delete-bulk` | [recipe #26](../skill/reference/recipes.md#26-bulk-case-delete-with---soft-server-side-preview) |
-| [`POST move_cases_to_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`moveCasesToSection`](../src/modules/cases.ts#L371) | `case move-to-section` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
-| [`POST update_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateCase`](../src/modules/cases.ts#L211) | `case update` | [recipe #10](../skill/reference/recipes.md#10-update-a-test-case-partial-fields) |
-| [`POST update_cases/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateCases`](../src/modules/cases.ts#L269) | `case update-bulk` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
+| [`GET get_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCase`](../src/modules/cases.ts#L156) | `case get` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
+| [`GET get_case_titles`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCaseTitles`](../src/modules/cases.ts#L166) | `case titles` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
+| [`GET get_cases/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCases`](../src/modules/cases.ts#L180) | `case list` | [recipe #5](../skill/reference/recipes.md#5-list-cases-in-a-specific-suite) |
+| [`GET get_cases_count/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCasesCount`](../src/modules/cases.ts#L236) | `case count` | [recipe #62](../skill/reference/recipes.md#62-count-cases-and-bdd-cases-before-you-read-them) |
+| [`GET get_history_for_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getHistoryForCase`](../src/modules/cases.ts#L472) | `case history` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
+| [`POST add_case/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addCase`](../src/modules/cases.ts#L246) | `case add` | [recipe #9](../skill/reference/recipes.md#9-create-a-test-case) |
+| [`POST add_cases/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addCases`](../src/modules/cases.ts#L267) | `case add-bulk` | [recipe #30](../skill/reference/recipes.md#30-bulk-author-cases-under-a-section-in-one-api-call) |
+| [`POST copy_cases_to_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`copyCasesToSection`](../src/modules/cases.ts#L444) | `case copy-to-section` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
+| [`POST delete_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteCase`](../src/modules/cases.ts#L320) | `case delete` | [recipe #47](../skill/reference/recipes.md#47-delete-a-single-test-case-with-safety-gates) |
+| [`POST delete_cases/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteCases`](../src/modules/cases.ts#L394) | `case delete-bulk` | [recipe #26](../skill/reference/recipes.md#26-bulk-case-delete-with---soft-server-side-preview) |
+| [`POST move_cases_to_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`moveCasesToSection`](../src/modules/cases.ts#L461) | `case move-to-section` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
+| [`POST update_case/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateCase`](../src/modules/cases.ts#L301) | `case update` | [recipe #10](../skill/reference/recipes.md#10-update-a-test-case-partial-fields) |
+| [`POST update_cases/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateCases`](../src/modules/cases.ts#L359) | `case update-bulk` | [recipe #44](../skill/reference/recipes.md#44-case-lifecycle-read-edit-history-copy-move-and-bulk-update) |
 
 ## Configurations
 
@@ -161,11 +165,11 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_group/{group_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getGroup`](../src/modules/users.ts#L154) | `group get` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
-| [`GET get_groups`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getGroups`](../src/modules/users.ts#L164) | `group list` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
-| [`POST add_group`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addGroup`](../src/modules/users.ts#L179) | `group add` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
-| [`POST delete_group/{group_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteGroup`](../src/modules/users.ts#L203) | `group delete` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
-| [`POST update_group/{group_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateGroup`](../src/modules/users.ts#L189) | `group update` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
+| [`GET get_group/{group_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getGroup`](../src/modules/users.ts#L155) | `group get` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
+| [`GET get_groups`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getGroups`](../src/modules/users.ts#L165) | `group list` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
+| [`POST add_group`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addGroup`](../src/modules/users.ts#L180) | `group add` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
+| [`POST delete_group/{group_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteGroup`](../src/modules/users.ts#L204) | `group delete` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
+| [`POST update_group/{group_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateGroup`](../src/modules/users.ts#L190) | `group update` | [recipe #42](../skill/reference/recipes.md#42-group-crud-lifecycle-testrail-75) |
 
 ## Labels
 
@@ -186,11 +190,11 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_milestone/{milestone_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getMilestone`](../src/modules/milestones.ts#L43) | `milestone get` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
-| [`GET get_milestones/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getMilestones`](../src/modules/milestones.ts#L53) | `milestone list` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
-| [`POST add_milestone/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addMilestone`](../src/modules/milestones.ts#L68) | `milestone add` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
-| [`POST delete_milestone/{milestone_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteMilestone`](../src/modules/milestones.ts#L90) | `milestone delete` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
-| [`POST update_milestone/{milestone_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateMilestone`](../src/modules/milestones.ts#L79) | `milestone update` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
+| [`GET get_milestone/{milestone_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getMilestone`](../src/modules/milestones.ts#L54) | `milestone get` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
+| [`GET get_milestones/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getMilestones`](../src/modules/milestones.ts#L64) | `milestone list` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
+| [`POST add_milestone/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addMilestone`](../src/modules/milestones.ts#L118) | `milestone add` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
+| [`POST delete_milestone/{milestone_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteMilestone`](../src/modules/milestones.ts#L140) | `milestone delete` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
+| [`POST update_milestone/{milestone_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateMilestone`](../src/modules/milestones.ts#L129) | `milestone update` | [recipe #40](../skill/reference/recipes.md#40-milestone-lifecycle--read-list-create-update-close-and-delete) |
 
 ## Plans
 
@@ -198,18 +202,19 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getPlan`](../src/modules/plans.ts#L61) | `plan get` | [recipe #19](../skill/reference/recipes.md#19-fetch-a-single-test-plan) |
-| [`GET get_plans/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getPlans`](../src/modules/plans.ts#L67) | `plan list` | [recipe #20](../skill/reference/recipes.md#20-list-active-plans-for-a-project) |
-| [`POST add_plan/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addPlan`](../src/modules/plans.ts#L82) | `plan add` | [recipe #21](../skill/reference/recipes.md#21-create-an-empty-test-plan) |
-| [`POST add_plan_entry/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addPlanEntry`](../src/modules/plans.ts#L120) | `plan add-entry` | [recipe #23](../skill/reference/recipes.md#23-add-an-entry-to-an-existing-plan) |
-| [`POST add_run_to_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addRunToPlanEntry`](../src/modules/plans.ts#L153) | `plan add-run-to-entry` | [recipe #38](../skill/reference/recipes.md#38-plan-entry-extensions--addupdate-runs-within-existing-entries) |
-| [`POST close_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`closePlan`](../src/modules/plans.ts#L104) | `plan close` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
-| [`POST delete_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deletePlan`](../src/modules/plans.ts#L114) | `plan delete` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
-| [`POST delete_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deletePlanEntry`](../src/modules/plans.ts#L143) | `plan delete-entry` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
-| [`POST delete_run_from_plan_entry/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteRunFromPlanEntry`](../src/modules/plans.ts#L176) | `plan delete-run-from-entry` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
-| [`POST update_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updatePlan`](../src/modules/plans.ts#L93) | `plan update` | [recipe #22](../skill/reference/recipes.md#22-create-a-plan-with-nested-entries-matrix-testing-in-one-call) |
-| [`POST update_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updatePlanEntry`](../src/modules/plans.ts#L131) | `plan update-entry` | [recipe #38](../skill/reference/recipes.md#38-plan-entry-extensions--addupdate-runs-within-existing-entries) |
-| [`POST update_run_in_plan_entry/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateRunInPlanEntry`](../src/modules/plans.ts#L165) | `plan update-run-in-entry` | [recipe #38](../skill/reference/recipes.md#38-plan-entry-extensions--addupdate-runs-within-existing-entries) |
+| [`GET get_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getPlan`](../src/modules/plans.ts#L72) | `plan get` | [recipe #19](../skill/reference/recipes.md#19-fetch-a-single-test-plan) |
+| [`GET get_plans/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getPlans`](../src/modules/plans.ts#L78) | `plan list` | [recipe #20](../skill/reference/recipes.md#20-list-active-plans-for-a-project) |
+| [`POST add_plan/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addPlan`](../src/modules/plans.ts#L120) | `plan add` | [recipe #21](../skill/reference/recipes.md#21-create-an-empty-test-plan) |
+| [`POST add_plan_entry/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addPlanEntry`](../src/modules/plans.ts#L179) | `plan add-entry` | [recipe #23](../skill/reference/recipes.md#23-add-an-entry-to-an-existing-plan) |
+| [`POST add_run_to_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addRunToPlanEntry`](../src/modules/plans.ts#L212) | `plan add-run-to-entry` | [recipe #38](../skill/reference/recipes.md#38-plan-entry-extensions--addupdate-runs-within-existing-entries) |
+| [`POST close_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`closePlan`](../src/modules/plans.ts#L163) | `plan close` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
+| [`POST delete_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deletePlan`](../src/modules/plans.ts#L173) | `plan delete` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
+| [`POST delete_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deletePlanEntry`](../src/modules/plans.ts#L202) | `plan delete-entry` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
+| [`POST delete_run_from_plan_entry/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteRunFromPlanEntry`](../src/modules/plans.ts#L235) | `plan delete-run-from-entry` | [recipe #25](../skill/reference/recipes.md#25-plan-entries-lifecycle-add--add-run--update--delete-cascade) |
+| [`POST rerun_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`rerunPlan`](../src/modules/plans.ts#L147) | `plan rerun` | [recipe #60](../skill/reference/recipes.md#60-rerun-runs-and-plans-and-add-cases-to-a-run) |
+| [`POST update_plan/{plan_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updatePlan`](../src/modules/plans.ts#L131) | `plan update` | [recipe #22](../skill/reference/recipes.md#22-create-a-plan-with-nested-entries-matrix-testing-in-one-call) |
+| [`POST update_plan_entry/{plan_id}/{entry_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updatePlanEntry`](../src/modules/plans.ts#L190) | `plan update-entry` | [recipe #38](../skill/reference/recipes.md#38-plan-entry-extensions--addupdate-runs-within-existing-entries) |
+| [`POST update_run_in_plan_entry/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateRunInPlanEntry`](../src/modules/plans.ts#L224) | `plan update-run-in-entry` | [recipe #38](../skill/reference/recipes.md#38-plan-entry-extensions--addupdate-runs-within-existing-entries) |
 
 ## Priorities
 
@@ -225,11 +230,11 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_project/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getProject`](../src/modules/projects.ts#L49) | `project get` | [recipe #2](../skill/reference/recipes.md#2-fetch-a-project) |
-| [`GET get_projects`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getProjects`](../src/modules/projects.ts#L64) | `project list` | [recipe #3](../skill/reference/recipes.md#3-list-projects-with-pagination) |
-| [`POST add_project`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addProject`](../src/modules/projects.ts#L88) | `project add` | [recipe #56](../skill/reference/recipes.md#56-project-lifecycle-add-update-delete) |
-| [`POST delete_project/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteProject`](../src/modules/projects.ts#L109) | `project delete` | [recipe #56](../skill/reference/recipes.md#56-project-lifecycle-add-update-delete) |
-| [`POST update_project/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateProject`](../src/modules/projects.ts#L98) | `project update` | [recipe #56](../skill/reference/recipes.md#56-project-lifecycle-add-update-delete) |
+| [`GET get_project/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getProject`](../src/modules/projects.ts#L50) | `project get` | [recipe #2](../skill/reference/recipes.md#2-fetch-a-project) |
+| [`GET get_projects`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getProjects`](../src/modules/projects.ts#L65) | `project list` | [recipe #3](../skill/reference/recipes.md#3-list-projects-with-pagination) |
+| [`POST add_project`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addProject`](../src/modules/projects.ts#L89) | `project add` | [recipe #56](../skill/reference/recipes.md#56-project-lifecycle-add-update-delete) |
+| [`POST delete_project/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteProject`](../src/modules/projects.ts#L114) | `project delete` | [recipe #56](../skill/reference/recipes.md#56-project-lifecycle-add-update-delete) |
+| [`POST update_project/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateProject`](../src/modules/projects.ts#L99) | `project update` | [recipe #56](../skill/reference/recipes.md#56-project-lifecycle-add-update-delete) |
 
 ## Reports
 
@@ -256,14 +261,16 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_results/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getResults`](../src/modules/results.ts#L90) | `result list-for-test` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
-| [`GET get_results_for_case/{run_id}/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getResultsForCase`](../src/modules/results.ts#L105) | `result list-for-case` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
-| [`GET get_results_for_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getResultsForRun`](../src/modules/results.ts#L120) | `result list` | [recipe #8](../skill/reference/recipes.md#8-collect-a-large-result-list-safely) |
-| [`POST add_result/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResult`](../src/modules/results.ts#L135) | `result add-by-test` | [recipe #34](../skill/reference/recipes.md#34-add-a-single-test-result-by-test-id) |
-| [`POST add_result_for_case/{run_id}/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResultForCase`](../src/modules/results.ts#L146) | `result add` | [recipe #14](../skill/reference/recipes.md#14-validate-a-payload-before-sending---dry-run) |
-| [`POST add_results/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResults`](../src/modules/results.ts#L169) | `result add-bulk-by-test` | [recipe #53](../skill/reference/recipes.md#53-record-multiple-results-for-tests-in-one-api-call) |
-| [`POST add_results_for_cases/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResultsForCases`](../src/modules/results.ts#L158) | `result add-bulk` | [recipe #12](../skill/reference/recipes.md#12-publish-bulk-results-from-a-ci-run) |
-| [`POST edit_result/{result_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`editResult`](../src/modules/results.ts#L183) | `result edit` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
+| [`GET get_results/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getResults`](../src/modules/results.ts#L150) | `result list-for-test` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
+| [`GET get_results_for_case/{run_id}/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getResultsForCase`](../src/modules/results.ts#L195) | `result list-for-case` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
+| [`GET get_results_for_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getResultsForRun`](../src/modules/results.ts#L269) | `result list` | [recipe #8](../skill/reference/recipes.md#8-collect-a-large-result-list-safely) |
+| [`GET get_test_states_for_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getTestStatesForRun`](../src/modules/results.ts#L339) | `result test-states` | [recipe #61](../skill/reference/recipes.md#61-update-many-results-and-read-the-latest-test-states) |
+| [`POST add_result/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResult`](../src/modules/results.ts#L354) | `result add-by-test` | [recipe #34](../skill/reference/recipes.md#34-add-a-single-test-result-by-test-id) |
+| [`POST add_result_for_case/{run_id}/{case_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResultForCase`](../src/modules/results.ts#L365) | `result add` | [recipe #14](../skill/reference/recipes.md#14-validate-a-payload-before-sending---dry-run) |
+| [`POST add_results/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResults`](../src/modules/results.ts#L388) | `result add-bulk-by-test` | [recipe #53](../skill/reference/recipes.md#53-record-multiple-results-for-tests-in-one-api-call) |
+| [`POST add_results_for_cases/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResultsForCases`](../src/modules/results.ts#L377) | `result add-bulk` | [recipe #12](../skill/reference/recipes.md#12-publish-bulk-results-from-a-ci-run) |
+| [`POST edit_result/{result_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`editResult`](../src/modules/results.ts#L402) | `result edit` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
+| [`POST update_results/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateResults`](../src/modules/results.ts#L444) | `result update-bulk` | [recipe #61](../skill/reference/recipes.md#61-update-many-results-and-read-the-latest-test-states) |
 
 ## Roles
 
@@ -279,12 +286,14 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getRun`](../src/modules/runs.ts#L61) | `run get`<br>`run watch` | [recipe #7](../skill/reference/recipes.md#7-count-passfail-for-a-run)<br>[recipe #31](../skill/reference/recipes.md#31-watch-a-run-until-completion-ci-integration) |
-| [`GET get_runs/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getRuns`](../src/modules/runs.ts#L67) | `run list` | [recipe #39](../skill/reference/recipes.md#39-run-lifecycle--list-active-runs-update-metadata-close-and-delete) |
-| [`POST add_run/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addRun`](../src/modules/runs.ts#L82) | `run add` | [recipe #11](../skill/reference/recipes.md#11-create-a-ci-test-run) |
-| [`POST close_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`closeRun`](../src/modules/runs.ts#L104) | `run close` | [recipe #13](../skill/reference/recipes.md#13-close-a-run-when-ci-finishes) |
-| [`POST delete_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteRun`](../src/modules/runs.ts#L122) | `run delete` | [recipe #39](../skill/reference/recipes.md#39-run-lifecycle--list-active-runs-update-metadata-close-and-delete) |
-| [`POST update_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateRun`](../src/modules/runs.ts#L93) | `run update` | [recipe #39](../skill/reference/recipes.md#39-run-lifecycle--list-active-runs-update-metadata-close-and-delete) |
+| [`GET get_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getRun`](../src/modules/runs.ts#L88) | `run get`<br>`run watch` | [recipe #7](../skill/reference/recipes.md#7-count-passfail-for-a-run)<br>[recipe #31](../skill/reference/recipes.md#31-watch-a-run-until-completion-ci-integration) |
+| [`GET get_runs/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getRuns`](../src/modules/runs.ts#L94) | `run list` | [recipe #39](../skill/reference/recipes.md#39-run-lifecycle--list-active-runs-update-metadata-close-and-delete) |
+| [`POST add_cases_to_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addCasesToRun`](../src/modules/runs.ts#L198) | `run add-cases` | [recipe #60](../skill/reference/recipes.md#60-rerun-runs-and-plans-and-add-cases-to-a-run) |
+| [`POST add_run/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addRun`](../src/modules/runs.ts#L145) | `run add` | [recipe #11](../skill/reference/recipes.md#11-create-a-ci-test-run) |
+| [`POST close_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`closeRun`](../src/modules/runs.ts#L210) | `run close` | [recipe #13](../skill/reference/recipes.md#13-close-a-run-when-ci-finishes) |
+| [`POST delete_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteRun`](../src/modules/runs.ts#L228) | `run delete` | [recipe #39](../skill/reference/recipes.md#39-run-lifecycle--list-active-runs-update-metadata-close-and-delete) |
+| [`POST rerun_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`rerunRun`](../src/modules/runs.ts#L174) | `run rerun` | [recipe #60](../skill/reference/recipes.md#60-rerun-runs-and-plans-and-add-cases-to-a-run) |
+| [`POST update_run/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateRun`](../src/modules/runs.ts#L156) | `run update` | [recipe #39](../skill/reference/recipes.md#39-run-lifecycle--list-active-runs-update-metadata-close-and-delete) |
 
 ## Sections
 
@@ -292,12 +301,12 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSection`](../src/modules/sections.ts#L45) | `section get` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
-| [`GET get_sections/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSections`](../src/modules/sections.ts#L55) | `section list` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
-| [`POST add_section/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addSection`](../src/modules/sections.ts#L70) | `section add` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
-| [`POST delete_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteSection`](../src/modules/sections.ts#L100) | `section delete` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
-| [`POST move_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`moveSection`](../src/modules/sections.ts#L133) | `section move` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
-| [`POST update_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateSection`](../src/modules/sections.ts#L81) | `section update` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
+| [`GET get_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSection`](../src/modules/sections.ts#L49) | `section get` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
+| [`GET get_sections/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSections`](../src/modules/sections.ts#L59) | `section list` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
+| [`POST add_section/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addSection`](../src/modules/sections.ts#L107) | `section add` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
+| [`POST delete_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteSection`](../src/modules/sections.ts#L137) | `section delete` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
+| [`POST move_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`moveSection`](../src/modules/sections.ts#L170) | `section move` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
+| [`POST update_section/{section_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateSection`](../src/modules/sections.ts#L118) | `section update` | [recipe #48](../skill/reference/recipes.md#48-section-crud-lifecycle-get--list--add--move--update--delete) |
 
 ## Shared Steps
 
@@ -305,12 +314,12 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_shared_step/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSharedStep`](../src/modules/sharedSteps.ts#L93) | `shared-step get` | [recipe #50](../skill/reference/recipes.md#50-shared-steps-get--list) |
-| [`GET get_shared_step_history/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSharedStepHistory`](../src/modules/sharedSteps.ts#L152) | `shared-step history` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
-| [`GET get_shared_steps/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSharedSteps`](../src/modules/sharedSteps.ts#L103) | `shared-step list` | [recipe #50](../skill/reference/recipes.md#50-shared-steps-get--list) |
-| [`POST add_shared_step/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addSharedStep`](../src/modules/sharedSteps.ts#L118) | `shared-step add` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
-| [`POST delete_shared_step/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteSharedStep`](../src/modules/sharedSteps.ts#L140) | `shared-step delete` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
-| [`POST update_shared_step/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateSharedStep`](../src/modules/sharedSteps.ts#L129) | `shared-step update` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
+| [`GET get_shared_step/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSharedStep`](../src/modules/sharedSteps.ts#L94) | `shared-step get` | [recipe #50](../skill/reference/recipes.md#50-shared-steps-get--list) |
+| [`GET get_shared_step_history/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSharedStepHistory`](../src/modules/sharedSteps.ts#L153) | `shared-step history` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
+| [`GET get_shared_steps/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSharedSteps`](../src/modules/sharedSteps.ts#L104) | `shared-step list` | [recipe #50](../skill/reference/recipes.md#50-shared-steps-get--list) |
+| [`POST add_shared_step/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addSharedStep`](../src/modules/sharedSteps.ts#L119) | `shared-step add` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
+| [`POST delete_shared_step/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteSharedStep`](../src/modules/sharedSteps.ts#L141) | `shared-step delete` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
+| [`POST update_shared_step/{shared_step_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateSharedStep`](../src/modules/sharedSteps.ts#L130) | `shared-step update` | [recipe #28](../skill/reference/recipes.md#28-shared-step-propagation--history-audit) |
 
 ## Statuses
 
@@ -327,11 +336,11 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_suite/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSuite`](../src/modules/suites.ts#L43) | `suite get` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
-| [`GET get_suites/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSuites`](../src/modules/suites.ts#L58) | `suite list` | [recipe #4](../skill/reference/recipes.md#4-list-suites-under-a-project) |
-| [`POST add_suite/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addSuite`](../src/modules/suites.ts#L78) | `suite add` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
-| [`POST delete_suite/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteSuite`](../src/modules/suites.ts#L115) | `suite delete` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
-| [`POST update_suite/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateSuite`](../src/modules/suites.ts#L94) | `suite update` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
+| [`GET get_suite/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSuite`](../src/modules/suites.ts#L46) | `suite get` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
+| [`GET get_suites/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getSuites`](../src/modules/suites.ts#L61) | `suite list` | [recipe #4](../skill/reference/recipes.md#4-list-suites-under-a-project) |
+| [`POST add_suite/{project_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addSuite`](../src/modules/suites.ts#L111) | `suite add` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
+| [`POST delete_suite/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`deleteSuite`](../src/modules/suites.ts#L148) | `suite delete` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
+| [`POST update_suite/{suite_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateSuite`](../src/modules/suites.ts#L127) | `suite update` | [recipe #49](../skill/reference/recipes.md#49-suite-crud-lifecycle-get--add--update--delete) |
 
 ## Templates
 
@@ -347,10 +356,10 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_test/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getTest`](../src/modules/tests.ts#L78) | `test get` | [recipe #57](../skill/reference/recipes.md#57-tests-fetch-by-id-and-list-per-run) |
-| [`GET get_tests/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getTests`](../src/modules/tests.ts#L99) | `test list` | [recipe #57](../skill/reference/recipes.md#57-tests-fetch-by-id-and-list-per-run) |
-| [`POST update_test/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateTest`](../src/modules/tests.ts#L117) | `test update-labels` | [recipe #58](../skill/reference/recipes.md#58-assign-labels-to-tests-single-and-bulk) |
-| [`POST update_tests`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateTests`](../src/modules/tests.ts#L131) | `test update-labels-bulk` | [recipe #58](../skill/reference/recipes.md#58-assign-labels-to-tests-single-and-bulk) |
+| [`GET get_test/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getTest`](../src/modules/tests.ts#L79) | `test get` | [recipe #57](../skill/reference/recipes.md#57-tests-fetch-by-id-and-list-per-run) |
+| [`GET get_tests/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getTests`](../src/modules/tests.ts#L100) | `test list` | [recipe #57](../skill/reference/recipes.md#57-tests-fetch-by-id-and-list-per-run) |
+| [`POST update_test/{test_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateTest`](../src/modules/tests.ts#L118) | `test update-labels` | [recipe #58](../skill/reference/recipes.md#58-assign-labels-to-tests-single-and-bulk) |
+| [`POST update_tests`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateTests`](../src/modules/tests.ts#L132) | `test update-labels-bulk` | [recipe #58](../skill/reference/recipes.md#58-assign-labels-to-tests-single-and-bulk) |
 
 ## Users
 
@@ -358,12 +367,12 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 
 | Endpoint | Client method | CLI action(s) | Skill recipe(s) |
 | --- | --- | --- | --- |
-| [`GET get_current_user`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCurrentUser`](../src/modules/users.ts#L124) | `user get-current` | [recipe #41](../skill/reference/recipes.md#41-user-lookups-current-session-by-id-by-email) |
-| [`GET get_user/{user_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getUser`](../src/modules/users.ts#L60) | `user get` | [recipe #41](../skill/reference/recipes.md#41-user-lookups-current-session-by-id-by-email) |
-| [`GET get_user_by_email`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getUserByEmail`](../src/modules/users.ts#L70) | `user get-by-email` | [recipe #41](../skill/reference/recipes.md#41-user-lookups-current-session-by-id-by-email) |
-| [`GET get_users`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getUsers`](../src/modules/users.ts#L85) | `user list` | [recipe #1](../skill/reference/recipes.md#1-test-authentication-and-connectivity) |
-| [`POST add_user`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addUser`](../src/modules/users.ts#L133) | `user add` | [recipe #32](../skill/reference/recipes.md#32-create-a-user-testrail-73) |
-| [`POST update_user/{user_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateUser`](../src/modules/users.ts#L143) | `user update` | [recipe #33](../skill/reference/recipes.md#33-update-a-user-testrail-73) |
+| [`GET get_current_user`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getCurrentUser`](../src/modules/users.ts#L125) | `user get-current` | [recipe #41](../skill/reference/recipes.md#41-user-lookups-current-session-by-id-by-email) |
+| [`GET get_user/{user_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getUser`](../src/modules/users.ts#L61) | `user get` | [recipe #41](../skill/reference/recipes.md#41-user-lookups-current-session-by-id-by-email) |
+| [`GET get_user_by_email`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getUserByEmail`](../src/modules/users.ts#L71) | `user get-by-email` | [recipe #41](../skill/reference/recipes.md#41-user-lookups-current-session-by-id-by-email) |
+| [`GET get_users`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`getUsers`](../src/modules/users.ts#L86) | `user list` | [recipe #1](../skill/reference/recipes.md#1-test-authentication-and-connectivity) |
+| [`POST add_user`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addUser`](../src/modules/users.ts#L134) | `user add` | [recipe #32](../skill/reference/recipes.md#32-create-a-user-testrail-73) |
+| [`POST update_user/{user_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateUser`](../src/modules/users.ts#L144) | `user update` | [recipe #33](../skill/reference/recipes.md#33-update-a-user-testrail-73) |
 
 ## Variables
 

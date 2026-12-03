@@ -1,4 +1,4 @@
-import { handleBddAdd, handleBddGet, handleBddList, handleBddUpdate } from '../handlers/bdd.js';
+import { handleBddAdd, handleBddCount, handleBddGet, handleBddList, handleBddUpdate } from '../handlers/bdd.js';
 import { defineActions } from './types.js';
 
 /**
@@ -7,6 +7,7 @@ import { defineActions } from './types.js';
  *   [1] list — read (paginated JSON)
  *   [2] add — write (file input; creates under a section)
  *   [3] update — write (file input; replaces a case's BDD)
+ *   [4] count — read (TestRail 10.9+)
  *
  * `bdd get` returns Gherkin .feature text (not JSON); written to --out as
  * UTF-8. `bdd add` and `bdd update` reuse the multipart upload path of
@@ -37,6 +38,7 @@ export const bddActions = defineActions([
             { name: 'section-id' },
             { name: 'label-id' },
             { name: 'refs' },
+            { name: 'updated-after' },
         ],
         isWrite: false,
         handler: handleBddList,
@@ -62,5 +64,22 @@ export const bddActions = defineActions([
         flags: [{ name: 'file', required: true }],
         isWrite: true,
         handler: handleBddUpdate,
+    },
+    {
+        resource: 'bdd',
+        action: 'count',
+        summary: 'Count the BDD cases that match the bdd list filters, without reading them (TestRail 10.9+)',
+        pathParams: [],
+        apiEndpoint: 'GET get_bdds_count/{project_id}',
+        flags: [
+            { name: 'project-id', required: true },
+            { name: 'suite-id' },
+            { name: 'section-id' },
+            { name: 'label-id' },
+            { name: 'refs' },
+            { name: 'updated-after' },
+        ],
+        isWrite: false,
+        handler: handleBddCount,
     },
 ]);

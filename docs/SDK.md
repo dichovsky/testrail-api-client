@@ -225,7 +225,7 @@ If the server state is unknown, examine it before you start another report or re
 
 ## Pagination
 
-The SDK has three methods for each of the 25 paginated endpoints:
+The SDK has three methods for each of the 26 paginated endpoints:
 
 | Need                            | SDK method   | Returns                 | Requests              |
 | ------------------------------- | ------------ | ----------------------- | --------------------- |
@@ -249,7 +249,7 @@ A string keeps the legacy scalar query. An array sends repeated `refs[]` paramet
 
 | Aggregate option | Default                 | Hard ceiling            |
 | ---------------- | ----------------------- | ----------------------- |
-| `pageSize`       | `250`                   | `250`                   |
+| `pageSize`       | `250`                   | `500`                   |
 | `startOffset`    | `0`                     | Safe integer            |
 | `maxPages`       | `100`                   | Safe integer            |
 | `maxItems`       | `25_000`                | Safe integer            |
@@ -257,13 +257,14 @@ A string keeps the legacy scalar query. An array sends repeated `refs[]` paramet
 | `maxBytes`       | `104_857_600` (100 MiB) | `1_073_741_824` (1 GiB) |
 
 Aggregate controls require positive safe integers. `startOffset` also accepts zero.
+TestRail 10.10 accepts a `limit` or `pageSize` of up to 500. Earlier servers reject a value above 250 with HTTP 400.
 `getAll*()` never returns partial results. The byte limit measures UTF-8 serialized items.
 Malformed pages, unsafe continuations, or exceeded limits throw `TestRailPaginationError` with `reason`, `pagesFetched`, and `itemsFetched`.
 Reasons are `max_pages`, `max_items`, `max_duration`, `max_bytes`, `invalid_page`, `invalid_continuation`, and `non_progress`.
 Aggregate reads bypass cached pages, so that the client does not mix older cached responses with new requests.
 Pages from new requests do not guarantee a server-wide snapshot. Server data can change while the client collects pages.
 
-Supported resources include cases, case history, project BDDs, projects, suites, sections, plans, runs, tests, milestones, and three result lists.
+Supported resources include cases, case history, project BDDs, projects, suites, sections, plans, runs, tests, milestones, three result lists, and the test states of a run.
 They also include labels, shared steps and their history, case/run/plan attachments, datasets, variables, roles, groups, global users, and case statuses.
 
 Shared-step history, datasets, variables, roles, groups, and case statuses use pagination controls that the server supplies.
@@ -291,7 +292,7 @@ The method accepts bare arrays and user wrappers, including project responses wh
 
 The CLI rejects all pagination flags with `user list --project-id` before authentication.
 The checked project endpoint ignored requested limits and offsets. See the [live-check results](TESTRAIL-10.7.0-COMPATIBILITY.md#user-list-pagination-live-check-2026-11-23).
-The client still limits requested pages to 250 items and does not support cursor pagination.
+Global users support cursor pagination. Project users do not.
 
 The TestRail 10.10.1 release notes list `get_users` as a paginated endpoint.
 On such a server, `getUsers()` without options returns only the first page, which has a maximum of 250 users by default.
@@ -301,6 +302,59 @@ An older server can ignore `limit` and `offset` and return all users in one resp
 A method that accepts `limit` or `offset` does not always have a `get*Page()` or `getAll*()` method.
 See the [API mapping](API-MAPPING.md) for endpoint coverage and the [CLI guide](CLI.md#pagination) for equivalent flags.
 The [bounded pagination example](../examples/bounded-pagination.ts) reads one page and a bounded aggregate, then handles `TestRailPaginationError` by its `reason`.
+
+### Cursor pagination
+
+TestRail 10.10 adds cursor pagination as an alternative to offsets.
+Cursor pagination is available on these lists:
+
+- Cases, case history, project BDDs, and case-, run-, and plan-scoped attachments.
+- Projects, suites, sections, plans, runs, tests, milestones, and shared steps.
+- The three result lists, the test states of a run, and global users.
+
+```typescript
+// First page: useCursor sends use_cursor=1. A cursor page has no offset.
+const first = await client.cases.getCasesPage(1, { suiteId: 3, useCursor: true, limit: 500 });
+if (first.kind === 'cursor' && first.nextCursor !== null) {
+    const second = await client.cases.getCasesPage(1, { suiteId: 3, cursor: first.nextCursor, limit: 500 });
+}
+
+// All pages: the aggregate follows each cursor. Pass `cursor` to resume.
+const all = await client.cases.getAllCases(1, { suiteId: 3, useCursor: true, pageSize: 500 });
+```
+
+- A cursor page is `kind: 'cursor'`. Its `nextCursor` is `null` on the last page.
+- The client extracts only a validated cursor from `_links.next`. It sends its own page size on each request, because TestRail resets an omitted `limit` to 250.
+- Do not combine `useCursor` or `cursor` with `offset` or `startOffset`. The client rejects the combination before it sends a request.
+- TestRail keeps a cursor valid for 24 hours. An expired or unknown cursor causes HTTP 400.
+- In cursor mode, plans, runs, results, and test states come newest first. Other lists come oldest first.
+- A server earlier than 10.10 ignores `useCursor` and returns offset pages. A cursor aggregate then fails with `TestRailPaginationError` and the reason `invalid_page`.
+- A repeated cursor stops an aggregate with the reason `non_progress`.
+
+Labels, datasets, variables, roles, groups, shared-step history, and case statuses do not have cursor options.
+
+### Compact view and field selection
+
+Some list reads can return partial rows:
+
+- `view: 'compact'` (TestRail 10.10) returns the documented compact fields of each row. It is available on cases, runs, plans, milestones, sections, suites, and `getResultsForRun()`.
+- `fields` (TestRail 10.8) returns only the named fields. It is available on cases, runs, and the three result lists.
+
+```typescript
+const compact = await client.cases.getAllCases(1, { suiteId: 3, view: 'compact' }); // CaseCompact[]
+const ids = await client.runs.getRuns(1, { fields: ['id', 'name', 'updated_on'] }); // Partial<Run>[]
+```
+
+The return type follows the declared options: `CaseCompact[]` for `view: 'compact'`, and `Partial<Case>[]` for `fields`.
+The `Get*Options` types do not include `view` or `fields`, so a variable of type `GetCasesOptions` gives `Case[]`.
+A variable that can select a projection, such as `GetCasesOptions & FieldSelectionOptions` or `GetCasesOptions & ListViewOptions`, gives the conservative `Partial<Case>[]`.
+The client validates compact rows against the compact schemas, for example `CaseCompactSchema`.
+It validates field-selected rows against the partial entity schema: a row can omit fields, but each returned field keeps its type.
+
+### Counts
+
+`cases.getCasesCount()` and `bdd.getBddsCount()` (TestRail 10.9) accept the list filters and return `{ count, pages, requests }`.
+`pages` and `requests` use the default page size of 250.
 
 ## Response validation
 
@@ -317,6 +371,7 @@ Structural checks still apply after a non-throwing hook:
 | Malformed outer structure from a paginated endpoint's `get*()` | `TestRailApiError`                                       |
 | Malformed page or aggregate continuation                       | `TestRailPaginationError`                                |
 | Malformed `cases.addCases()` or `cases.updateCases()` response | `TestRailApiError` with an indeterminate-outcome message |
+| `results.updateResults()` success response that is not a list  | `TestRailApiError` with an indeterminate-outcome message |
 
 The hook runs before these checks. A throwing hook stops further decoding.
 A hook error does not prove that a write failed. The server can already have changed its state.

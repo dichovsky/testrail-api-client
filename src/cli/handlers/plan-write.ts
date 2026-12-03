@@ -5,6 +5,7 @@ import {
     AddRunToPlanEntryPayloadSchema,
     UpdatePlanEntryPayloadSchema,
     UpdateRunInPlanEntryPayloadSchema,
+    RerunPlanPayloadSchema,
 } from '../../schemas.js';
 import { createWriteHandler, createDestructiveHandler } from '../write-handler-factory.js';
 
@@ -50,6 +51,15 @@ export const handlePlanUpdateRunInEntry = createWriteHandler({
     pathParams: ['run_id'],
     bodySchema: UpdateRunInPlanEntryPayloadSchema,
     call: (client, [runId], body) => client.plans.updateRunInPlanEntry(runId, body),
+});
+
+/** Create a new plan from an existing plan (TestRail 10.9+). An absent body copies all tests. */
+export const handlePlanRerun = createWriteHandler({
+    action: 'plan rerun',
+    pathParams: ['plan_id'],
+    bodySchema: RerunPlanPayloadSchema,
+    allowEmptyBody: true,
+    call: (client, [planId], body) => client.plans.rerunPlan(planId, body),
 });
 
 /**

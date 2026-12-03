@@ -26,6 +26,8 @@ Read actions:
       List edit history for a test case (paginated; TestRail 6.5.4+)
   case                titles <case_ids>
       Resolve a comma-separated case ID list to lightweight id/title objects (TestRail 10.5+)
+  case                count --project-id <id>
+      Count the cases that match the case list filters, without reading them (TestRail 10.9+)
   run                 get <run_id>
       Fetch a single run by ID
   run                 list --project-id <id>
@@ -42,6 +44,8 @@ Read actions:
       List results for a single test (paginated; --status-id / --defects-filter supported)
   result              list-for-case <run_id> <case_id>
       List results for a case within a run (paginated; --status-id / --defects-filter supported)
+  result              test-states --run-id <id>
+      List the latest result of each test in a run (paginated; TestRail 10.9+)
   milestone           get <milestone_id>
       Fetch a single milestone by ID
   milestone           list --project-id <id>
@@ -138,6 +142,10 @@ Write actions (body via --data | --data-file | stdin):
       Close a test run permanently — irreversible (no body; requires --yes)
   run                 delete <run_id> [--soft] --yes
       Delete a test run and all associated results (requires --yes; --soft for server-side preview without deletion)
+  run                 rerun <run_id> --data '{"status_ids":[5,2],"copy_assignees":true}' (body optional)
+      Create a new run from an existing run; an absent body copies all cases, name, and milestone (TestRail 10.9+)
+  run                 add-cases <run_id> --data '{"case_ids":[201,202]}'
+      Append cases to the case selection of an existing run (TestRail 10.9+)
   test                update-labels <test_id> --data '{"labels":[1,"regression"]}'
       Set the labels on a single test (label-only; IDs or titles)
   test                update-labels-bulk --data '{"test_ids":[1,2,3],"labels":[1,"regression"]}'  (no path param)
@@ -152,6 +160,8 @@ Write actions (body via --data | --data-file | stdin):
       Add a single test result by test ID
   result              edit <result_id> --data '{"comment":"Updated comment"}'
       Partially update an existing result (TestRail 10.4+)
+  result              update-bulk <run_id> --data '{"results":[{"result_id":101,"status_id":1}]}'
+      Partially update many results of one run in one call (TestRail 10.8+); after a failure, check the results before you retry
   plan                add <project_id> --data '{"name":"...","entries":[{"suite_id":1}]}'
       Create a new test plan in a project (optionally with nested entries)
   plan                update <plan_id> --data '{"name":"..."}'
@@ -172,6 +182,8 @@ Write actions (body via --data | --data-file | stdin):
       Delete a single plan entry and its runs (requires --yes; --soft NOT supported by TestRail). entry_id is a UUID-style string.
   plan                delete-run-from-entry <run_id> --yes (no body; --soft NOT supported)
       Delete a single run from its plan entry, leaving sibling runs intact (requires --yes; --soft NOT supported by TestRail)
+  plan                rerun <plan_id> --data '{"status_ids":[5,2],"copy_assignees":true}' (body optional)
+      Create a new plan from an existing plan; an absent body copies all tests and the name (TestRail 10.9+)
   section             add <project_id> --data '{"name":"...","suite_id":1}'
       Create a new section in a project (suite_id required for multi-suite-mode projects)
   section             update <section_id> --data '{"name":"..."}'
@@ -277,7 +289,11 @@ Attachment actions (binary file I/O):
   attachment          add-to-plan-entry <plan_id> <entry_id> --file <path|-> [--filename <name>]
       Upload an attachment to a plan entry
   attachment          delete <attachment_id> --yes
-      Delete an attachment by ID (requires --yes)
+      Delete an attachment by ID (requires --yes; --from-closed for closed or archived entities)
+  attachment          delete-for-run <run_id> --yes
+      Delete all attachments of a run, its tests, and its results (requires --yes; --from-closed for closed runs; TestRail 10.9+)
+  attachment          delete-for-plan <plan_id> --yes
+      Delete all attachments of a plan, its runs, tests, and results (requires --yes; --from-closed for closed plans; TestRail 10.9+)
 
 BDD actions (Gherkin .feature text I/O):
   bdd                 get <case_id> --out <path|-> [--force]
@@ -288,6 +304,8 @@ BDD actions (Gherkin .feature text I/O):
       Upload a .feature file to create a BDD case under a section
   bdd                 update <case_id> --file <path|-> [--filename <name>]
       Replace an existing case's BDD content with a .feature file
+  bdd                 count --project-id <id>
+      Count the BDD cases that match the bdd list filters, without reading them (TestRail 10.9+)
 
 Binary stdio (Unix-convention '-' sentinel):
   --file -    Read binary upload payload from stdin (must be piped; not a TTY).
@@ -355,38 +373,43 @@ Options:
   --quiet                           [All commands] Suppress normal output, error messages, and advisory warnings; rely on the exit code.
   --help                            [Top level] Print CLI help and exit. After a resource name, as in testrail case --help, print only that resource's actions.
   --version                         [Top level] Print the package CLI version and exit.
-  --project-id <id>                 [case, suite, run, plan, milestone, shared-step, user, and bdd lists; case delete-bulk] Select the TestRail project for actions whose endpoint does not carry project_id positionally.
-  --suite-id <ids>                  [case, section, bdd, and run list actions] Filter by suite. run list accepts comma-separated IDs; other consumers require one ID.
-  --section-id <id>                 [case list; bdd list] Filter results to one section.
-  --run-id <id>                     [result list] Select the run whose results should be listed.
-  --type-id <ids>                   [case list] Filter by comma-separated case type IDs.
-  --priority-id <ids>               [case list] Filter by comma-separated priority IDs.
-  --template-id <ids>               [case list] Filter by comma-separated template IDs.
-  --milestone-id <ids>              [case, run, and plan list actions] Filter by comma-separated milestone IDs.
-  --created-after <timestamp>       [case, run, plan, and shared-step lists; result list] Return entities created after this Unix timestamp.
-  --created-before <timestamp>      [case, run, plan, and shared-step lists; result list] Return entities created before this Unix timestamp.
-  --created-by <ids>                [case, run, plan, and shared-step lists; result list] Filter by comma-separated creator user IDs.
-  --updated-after <timestamp>       [case list; shared-step list] Return entities updated after this Unix timestamp.
-  --updated-before <timestamp>      [case list; shared-step list] Return entities updated before this Unix timestamp.
-  --updated-by <ids>                [case list] Filter by comma-separated updater user IDs.
-  --label-id <ids>                  [case, bdd, and test list actions] Filter by comma-separated label IDs.
-  --refs <refs>                     [case, bdd, run, plan, and shared-step list actions] Filter by references. case and bdd lists accept comma-separated TestRail 10.7 refs; run, plan, and shared-step lists accept one reference.
-  --filter <text>                   [case list] Filter by case-title substring.
+  --project-id <id>                 [case, suite, run, plan, milestone, shared-step, user, and bdd lists; case and bdd count; case delete-bulk] Select the TestRail project for actions whose endpoint does not carry project_id positionally.
+  --suite-id <ids>                  [case, section, bdd, and run list actions; case and bdd count] Filter by suite. run list accepts comma-separated IDs; other consumers require one ID.
+  --section-id <id>                 [case and bdd lists; case and bdd count] Filter results to one section.
+  --run-id <id>                     [result list; result test-states] Select the run whose results should be listed.
+  --type-id <ids>                   [case list; case count] Filter by comma-separated case type IDs.
+  --priority-id <ids>               [case list; case count] Filter by comma-separated priority IDs.
+  --template-id <ids>               [case list; case count] Filter by comma-separated template IDs.
+  --milestone-id <ids>              [case, run, and plan list actions; case count] Filter by comma-separated milestone IDs.
+  --created-after <timestamp>       [case, run, plan, and shared-step lists; case count; result list] Return entities created after this Unix timestamp.
+  --created-before <timestamp>      [case, run, plan, and shared-step lists; case count; result list] Return entities created before this Unix timestamp.
+  --created-by <ids>                [case, run, plan, and shared-step lists; case count; result list/list-for-test/list-for-case] Filter by comma-separated creator user IDs. result list-for-test and list-for-case require TestRail 10.8+.
+  --updated-after <timestamp>       [case, run, plan, milestone, bdd, and shared-step lists; case and bdd count; result list/list-for-test/list-for-case] Return entities updated after this Unix timestamp. run and milestone lists require TestRail 10.9+; plan, bdd, and result lists follow the 10.8/10.9 release notes.
+  --updated-before <timestamp>      [case and shared-step lists; case count] Return entities updated before this Unix timestamp.
+  --updated-by <ids>                [case, run, and milestone lists; case count] Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run list requires TestRail 10.8+; milestone list requires TestRail 10.9+.
+  --label-id <ids>                  [case, bdd, and test list actions; case and bdd count] Filter by comma-separated label IDs.
+  --assignedto-id <ids>             [case and run lists; case count; result list/list-for-test/list-for-case] Filter by comma-separated assignee user IDs. Requires TestRail 10.8+.
+  --refs <refs>                     [case, bdd, run, plan, and shared-step list actions; case and bdd count] Filter by references. case and bdd lists accept comma-separated TestRail 10.7 refs; run, plan, and shared-step lists accept one reference.
+  --filter <text>                   [case list; case count] Filter by case-title substring.
   --include-plan-runs               [run list] Include runs owned by test plans.
   --is-completed <true|false|1|0>   [project, run, plan, and milestone list actions] Filter by completion state.
   --is-started <true|false|1|0>     [milestone list] Filter milestones by started state.
   --with-data <0|1>                 [test get] Request the enriched test projection with 1, or the ordinary response with 0.
+  --view <compact|full>             [case, run, plan, milestone, section, suite, and result list actions] compact returns only the documented compact fields of each row; full (the default) returns all fields. Requires TestRail 10.10+.
+  --fields <names>                  [case and run lists; result list/list-for-test/list-for-case] Return only these comma-separated fields in each row, for example id,title,updated_on. Requires TestRail 10.8+.
   --limit <n>                       [Supported list actions in default or --page mode] Maximum items requested from one response; incompatible with --all.
   --offset <n>                      [Supported list actions in default or --page mode] Zero-based response offset; incompatible with --all.
   --page                            [Registered paginated list actions] Return one strict page envelope with items and pagination metadata; incompatible with --all.
   --all                             [Registered paginated list actions] Follow validated continuations and return one bounded item array; incompatible with --page/--limit/--offset.
-  --page-size <n>                   [--all on request-controlled paginated actions] Per-request page size; default and maximum 250.
+  --page-size <n>                   [--all on request-controlled paginated actions] Per-request page size; default 250, maximum 500 (TestRail 10.10+).
   --start-offset <n>                [--all on request-controlled paginated actions] Initial aggregate offset; default 0.
+  --use-cursor                      [--page or --all on cursor-capable paginated actions] Use cursor pagination instead of offsets. --page returns nextCursor; --all follows cursors. Incompatible with --offset and --start-offset. Requires TestRail 10.10+.
+  --cursor <cursor>                 [--page or --all on cursor-capable paginated actions] Continue cursor pagination from the nextCursor of an earlier --page result. TestRail keeps a cursor valid for 24 hours.
   --max-pages <n>                   [--all] Maximum pages fetched; default 100.
   --max-items <n>                   [--all] Maximum accumulated items; default 25000.
   --max-duration-ms <ms>            [--all] Aggregate wall-clock deadline; default and maximum 300000.
   --max-bytes <bytes>               [--all] Maximum serialized aggregate size; default 104857600, hard maximum 1073741824.
-  --status-id <ids>                 [test list; result list/list-for-test/list-for-case] Filter by comma-separated TestRail status IDs.
+  --status-id <ids>                 [case and test lists; case count; result list/list-for-test/list-for-case] Filter by comma-separated status IDs. case list requires TestRail 10.8+ and uses case status IDs.
   --defects-filter <text>           [result list/list-for-test/list-for-case] Filter results whose defects field contains the supplied substring.
   --data <json>                     [Body-bearing write actions] Provide an inline JSON body. Exactly one of --data, --data-file, or piped JSON stdin is required.
   --data-file <path>                [Body-bearing write actions] Read the JSON body from a file; useful for large payloads and secrets.
@@ -398,6 +421,7 @@ Options:
   --yes                             [Destructive actions] Per-invocation confirmation; real destructive calls also require TESTRAIL_ALLOW_DESTRUCTIVE=1.
   --soft                            [case delete/delete-bulk; run, section, and suite delete] Request TestRail server-side deletion preview. It still calls the API and requires both destructive gates.
   --keep-in-cases <true|false|1|0>  [shared-step delete] Choose whether deleted shared-step content remains in referencing cases; TestRail defaults to true.
+  --from-closed                     [attachment delete, delete-for-run, and delete-for-plan] Also delete attachments of closed or archived runs and plans. Requires TestRail 10.9+ and the Delete Attachments in Closed/Archived Runs permission.
   --interval <seconds>              [run watch] Polling interval; default 30, minimum 5, maximum 600.
   --once                            [run watch] Poll once and exit instead of waiting for completion.
   --global                          [install-skill; uninstall-skill] Use the user-level skill directory instead of the current project.
@@ -410,15 +434,16 @@ Piped stdin is read until the producer closes it (on Linux and macOS,
 for at most 30 seconds).
 If stdin may stay open (some CI runners, docker run -i), pass --data or
 --data-file, or redirect </dev/null.
-'dataset update' alone may omit the body: no source, or empty piped stdin,
-sends an empty update.
+'dataset update', 'run rerun', and 'plan rerun' may omit the body: no
+source, or empty piped stdin, sends an empty object (an empty update, or a
+rerun with the TestRail defaults).
 The following write actions take NO body
-(explicit --data / --data-file is rejected): case delete, run close, run delete, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, section delete, project delete, suite delete, milestone delete, shared-step delete, attachment delete, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete — they accept only positional id(s) (one for most
+(explicit --data / --data-file is rejected): case delete, run close, run delete, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, section delete, project delete, suite delete, milestone delete, shared-step delete, attachment delete, attachment delete-for-run, attachment delete-for-plan, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete — they accept only positional id(s) (one for most
 actions; plan delete-entry and attachment add-to-plan-entry take two:
 <plan_id> <entry_id>) and the optional --soft flag on the soft-capable
 deletes. Attachment upload actions take a binary file via --file <path>
 and do not accept --data/--data-file/stdin.
-Destructive actions (case delete, case delete-bulk, run close, run delete, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, section delete, project delete, suite delete, milestone delete, shared-step delete, attachment delete, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete, label delete-bulk)
+Destructive actions (case delete, case delete-bulk, run close, run delete, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, section delete, project delete, suite delete, milestone delete, shared-step delete, attachment delete, attachment delete-for-run, attachment delete-for-plan, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete, label delete-bulk)
 require BOTH --yes AND the TESTRAIL_ALLOW_DESTRUCTIVE=1 env var. Either gate
 alone is insufficient — this two-gate model is intentional (env var is
 process-wide audit-friendly; --yes is per-invocation explicit). Pass
@@ -429,5 +454,5 @@ for either. For soft-capable deletes (case delete, case delete-bulk, run delete,
 pass --soft for a server-side preview that returns affected-entity counts
 without deleting; this still hits the API and remains gated by --yes
 AND TESTRAIL_ALLOW_DESTRUCTIVE=1. All other destructive actions reject
---soft (run close, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, project delete, milestone delete, shared-step delete, attachment delete, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete, label delete-bulk)."
+--soft (run close, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, project delete, milestone delete, shared-step delete, attachment delete, attachment delete-for-run, attachment delete-for-plan, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete, label delete-bulk)."
 `;

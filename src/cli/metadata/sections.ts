@@ -33,7 +33,7 @@ export const sectionReadActions = defineActions([
         summary: 'List sections in a project (optionally filtered by suite; paginated)',
         pathParams: [{ name: 'project_id', description: 'TestRail project ID' }],
         apiEndpoint: 'GET get_sections/{project_id}',
-        flags: [{ name: 'suite-id' }],
+        flags: [{ name: 'suite-id' }, { name: 'view' }],
         isWrite: false,
         handler: handleSectionList,
     },

@@ -1,22 +1,17 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseId, parseEntryId, parseAttachmentId } from '../ids.js';
 import { outputDownload } from '../download.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { getPageRequestOptions, getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
 
 /**
- * Build the `{ limit?, offset? }` options object for the per-resource
- * attachment-list endpoints. Mirrors the `case list` / `run list` /
- * `result list` pagination convention. Both flags are optional; either one
- * can be set independently. Every mode validates its numeric controls
- * strictly before handler dispatch.
+ * Build the `{ limit?, offset?, useCursor?, cursor? }` options object for the
+ * per-resource attachment-list endpoints. Mirrors the `case list` / `run list`
+ * / `result list` pagination convention. Every flag is optional. Every mode
+ * validates its controls strictly before handler dispatch, and the cursor
+ * flags reach only the cursor-capable case, run, and plan lists.
  */
-function paginationFromCtx(ctx: HandlerContext): { limit?: number; offset?: number } {
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
-    return {
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
-    };
+function paginationFromCtx(ctx: HandlerContext): ReturnType<typeof getPageRequestOptions> {
+    return getPageRequestOptions(ctx.pagination);
 }
 
 export async function handleAttachmentListForCase(ctx: HandlerContext): Promise<void> {

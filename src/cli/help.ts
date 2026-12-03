@@ -279,8 +279,9 @@ Piped stdin is read until the producer closes it (on Linux and macOS,
 for at most 30 seconds).
 If stdin may stay open (some CI runners, docker run -i), pass --data or
 --data-file, or redirect </dev/null.
-'dataset update' alone may omit the body: no source, or empty piped stdin,
-sends an empty update.
+'dataset update', 'run rerun', and 'plan rerun' may omit the body: no
+source, or empty piped stdin, sends an empty object (an empty update, or a
+rerun with the TestRail defaults).
 The following write actions take NO body
 (explicit --data / --data-file is rejected): ${NO_BODY_WRITES} — they accept only positional id(s) (one for most
 actions; plan delete-entry and attachment add-to-plan-entry take two:

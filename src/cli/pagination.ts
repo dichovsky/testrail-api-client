@@ -1,5 +1,10 @@
 import { MAX_PAGINATION_BYTES, MAX_PAGINATION_LIMIT, MAX_TIMEOUT_MS } from '../constants.js';
-import type { PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
+import {
+    validatePaginationCursor,
+    type CursorPaginationOptions,
+    type PaginatedRequestOptions,
+    type PaginationSafetyOptions,
+} from '../pagination.js';
 import type { RawCliPaginationArgs } from './flags.js';
 import type { HandlerContext } from './handler-context.js';
 import { paginationFor } from './metadata/paginated-endpoints.js';
@@ -23,6 +28,10 @@ export interface CliPaginationParsed {
     readonly maxItems?: number;
     readonly maxDurationMs?: number;
     readonly maxBytes?: number;
+    /** Cursor mode (TestRail 10.10+): `--use-cursor`. Only with `--page` or `--all`. */
+    readonly useCursor?: true;
+    /** Cursor mode (TestRail 10.10+): `--cursor <cursor>`. Only with `--page` or `--all`. */
+    readonly cursor?: string;
 }
 
 export type CliPaginationValidationResult =
@@ -31,7 +40,7 @@ export type CliPaginationValidationResult =
 type ParsedPaginationAggregateProperty =
     'pageSize' | 'startOffset' | 'maxPages' | 'maxItems' | 'maxDurationMs' | 'maxBytes';
 
-type ParsedPaginationArgs = Omit<CliPaginationParsed, 'mode'>;
+type ParsedPaginationArgs = Omit<CliPaginationParsed, 'mode' | 'useCursor' | 'cursor'>;
 
 interface NumericFlag {
     readonly property: ParsedPaginationAggregateProperty;
@@ -116,12 +125,26 @@ export function parseCliPagination(args: RawCliPaginationArgs): CliPaginationPar
         const value = parseOptional(args, definition);
         return value === undefined ? parsed : { ...parsed, [definition.property]: value };
     }, {});
+    const cursor = parseCursorFlag(args.cursor);
     return {
         ...aggregate,
         ...(limit !== undefined && { limit }),
         ...(offset !== undefined && { offset }),
+        ...(args.useCursor === true && { useCursor: true as const }),
+        ...(cursor !== undefined && { cursor }),
         mode,
     };
+}
+
+function parseCursorFlag(raw: unknown): string | undefined {
+    if (raw === undefined) return undefined;
+    if (typeof raw !== 'string') throw new Error('--cursor requires a value.');
+    try {
+        validatePaginationCursor(raw, '--cursor');
+    } catch {
+        throw new Error('--cursor must be the nextCursor value of an earlier --page result.');
+    }
+    return raw;
 }
 
 /**
@@ -137,6 +160,7 @@ export function validateCliPagination(
     for (const [property, flag] of [
         ['page', '--page'],
         ['all', '--all'],
+        ['useCursor', '--use-cursor'],
     ] as const) {
         const value = args[property];
         if (value !== undefined && typeof value !== 'boolean') {
@@ -184,6 +208,26 @@ export function validateCliPagination(
         };
     }
 
+    // The invocation contract checks pagination flags before its capability
+    // loop, so the cursor flags can reach this point on any paginated action.
+    const cursorRequested = args.useCursor === true || args.cursor !== undefined;
+    if (cursorRequested && contract?.cursor !== true) {
+        const command = actionSpec === undefined ? 'this action' : `${actionSpec.resource} ${actionSpec.action}`;
+        return {
+            ok: false,
+            error: `${args.useCursor === true ? '--use-cursor' : '--cursor'} is not supported by ${command}.`,
+        };
+    }
+    if (cursorRequested && mode === 'items') {
+        return { ok: false, error: '--use-cursor and --cursor are only valid together with --page or --all.' };
+    }
+    if (cursorRequested && (args.offset !== undefined || args.startOffset !== undefined)) {
+        return {
+            ok: false,
+            error: '--use-cursor and --cursor cannot be combined with --offset or --start-offset.',
+        };
+    }
+
     const itemsModeLimitDeclared = actionSpec?.flags?.some(({ name }) => name === 'limit') === true;
     const itemsModeOffsetDeclared = actionSpec?.flags?.some(({ name }) => name === 'offset') === true;
 
@@ -204,7 +248,7 @@ export function validateCliPagination(
     try {
         return { ok: true, parsed: parseCliPagination(args) };
     } catch (error) {
-        // Every throw in this block originates in parseCanonicalInteger().
+        // Every throw in this block originates in parseCanonicalInteger() or parseCursorFlag().
         return { ok: false, error: (error as Error).message };
     }
 }
@@ -236,11 +280,33 @@ export function getPaginationSafetyOptions(pagination: CliPaginationParsed): Pag
     };
 }
 
+/** Cursor controls (TestRail 10.10+). The CLI admits them only on cursor-capable endpoints. */
+function getCursorOptions(pagination: CliPaginationParsed): CursorPaginationOptions {
+    return {
+        ...(pagination.useCursor === true && { useCursor: true }),
+        ...(pagination.cursor !== undefined && { cursor: pagination.cursor }),
+    };
+}
+
 /** Parse all-page controls for endpoints that document request limit/offset. */
-export function getPaginatedRequestOptions(pagination: CliPaginationParsed): PaginatedRequestOptions {
+export function getPaginatedRequestOptions(
+    pagination: CliPaginationParsed,
+): PaginatedRequestOptions & CursorPaginationOptions {
     return {
         ...(pagination.pageSize !== undefined && { pageSize: pagination.pageSize }),
         ...(pagination.startOffset !== undefined && { startOffset: pagination.startOffset }),
         ...getPaginationSafetyOptions(pagination),
+        ...getCursorOptions(pagination),
+    };
+}
+
+/** Parse the controls of one default-mode or `--page` request: limit, offset, and cursor. */
+export function getPageRequestOptions(
+    pagination: CliPaginationParsed,
+): { limit?: number; offset?: number } & CursorPaginationOptions {
+    return {
+        ...(pagination.limit !== undefined && { limit: pagination.limit }),
+        ...(pagination.offset !== undefined && { offset: pagination.offset }),
+        ...getCursorOptions(pagination),
     };
 }

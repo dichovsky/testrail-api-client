@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { UNTESTED_STATUS_ID } from '../constants.js';
+import { zObject, type KnownResponse } from './common.js';
 
 // ── Result Schema ─────────────────────────────────────────────────────────────
 
@@ -54,6 +55,19 @@ export const ResultSchema = zObject({
     case_title: z.string().nullish(),
     case_refs: z.string().nullish(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_results_for_run`. The
+// field list matches the documentation and a 10.10.2 response.
+export const ResultCompactSchema = zObject({
+    id: z.number(),
+    test_id: z.number(),
+    // Not in the documented field list, but present on a 10.10.2 response.
+    case_id: z.number().nullish(),
+    status_id: z.number().nullish(),
+    created_on: z.number().nullish(),
+});
+
+export type ResultCompact = KnownResponse<typeof ResultCompactSchema>;
 
 // ── Result write payloads ─────────────────────────────────────────────────────
 
@@ -110,17 +124,24 @@ export type AddResultPayload = z.infer<typeof AddResultPayloadSchema>;
  * `zObject`. The schema declares the built-in separated-step field explicitly,
  * so that its replacement-array contract is visible to TypeScript consumers.
  */
-export const EditResultPayloadSchema = zObject({
-    status_id: z.number().optional(),
+// The rules of a partial result edit, shared by `edit_result` and each
+// `update_results` entry: positive integer IDs and a replacement step array.
+const resultEditFields = {
+    status_id: z.number().int().positive().optional(),
     comment: z.string().optional(),
     version: z.string().optional(),
     elapsed: z.string().optional(),
     defects: z.string().optional(),
-    assignedto_id: z.number().optional(),
+    assignedto_id: z.number().int().positive().optional(),
     custom_step_results: z.array(z.record(z.string(), z.unknown())).optional(),
-}).refine((payload) => Object.values(payload).some((value) => value !== undefined), {
-    message: 'At least one result field is required',
-});
+};
+
+export const EditResultPayloadSchema = zObject(resultEditFields).refine(
+    (payload) => Object.values(payload).some((value) => value !== undefined),
+    {
+        message: 'At least one result field is required',
+    },
+);
 
 export type EditResultPayload = z.infer<typeof EditResultPayloadSchema>;
 
@@ -168,3 +189,32 @@ export const AddResultsPayloadSchema = zObject({
 });
 
 export type AddResultsPayload = z.infer<typeof AddResultsPayloadSchema>;
+
+// ── Bulk result update (TestRail 10.8+) ──────────────────────────────────────
+
+// One `update_results` entry. Each entry follows the `edit_result` partial-update
+// semantics: TestRail changes only the supplied fields. `zObject` keeps
+// `custom_*` result fields, which count as fields to change. TestRail 10.10.2
+// rejects the whole batch for an Untested status (live check, 2026-12-03).
+export const UpdateResultsEntryPayloadSchema = zObject({
+    result_id: z.number().int().positive(),
+    ...resultEditFields,
+})
+    .refine((entry) => Object.entries(entry).some(([key, value]) => key !== 'result_id' && value !== undefined), {
+        message: 'Each result update needs a field to change besides result_id',
+    })
+    .refine((entry) => entry.status_id !== UNTESTED_STATUS_ID, {
+        message: `status_id ${UNTESTED_STATUS_ID} (Untested) cannot be set on an existing result`,
+        path: ['status_id'],
+    });
+
+export type UpdateResultsEntryPayload = z.infer<typeof UpdateResultsEntryPayloadSchema>;
+
+// The reference parameter table names the array `result`. TestRail 10.10
+// rejects that key and requires `results`. The response is the list of
+// updated results, as for `add_results`.
+export const UpdateResultsPayloadSchema = zObject({
+    results: z.array(UpdateResultsEntryPayloadSchema).min(1),
+});
+
+export type UpdateResultsPayload = z.infer<typeof UpdateResultsPayloadSchema>;

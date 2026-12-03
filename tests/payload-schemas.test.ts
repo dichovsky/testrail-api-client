@@ -149,6 +149,12 @@ describe('UpdateCasePayloadSchema', () => {
 });
 
 describe('UpdateCasesPayloadSchema', () => {
+    it('accepts a numeric or string version and rejects another type (TestRail 10.9)', () => {
+        expect(UpdateCasesPayloadSchema.safeParse({ case_ids: [1], version: 3 }).success).toBe(true);
+        expect(UpdateCasesPayloadSchema.safeParse({ case_ids: [1], version: '3.1' }).success).toBe(true);
+        expect(UpdateCasesPayloadSchema.safeParse({ case_ids: [1], version: true }).success).toBe(false);
+    });
+
     it('parses a minimal valid payload (case_ids only)', () => {
         const parsed = UpdateCasesPayloadSchema.parse({ case_ids: [1, 2, 3] });
         expect(parsed.case_ids).toEqual([1, 2, 3]);

@@ -1,4 +1,4 @@
-import type { PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
+import type { CursorPaginationOptions, PaginatedRequestOptions, PaginationSafetyOptions } from '../pagination.js';
 
 function isUnknownArray(value: unknown): value is readonly unknown[] {
     return Array.isArray(value);
@@ -42,4 +42,9 @@ export function snapshotPaginatedRequestOptions(options: PaginatedRequestOptions
         'maxDurationMs',
         'maxBytes',
     ]);
+}
+
+/** Whitelist the cursor controls of a cursor-capable aggregate (TestRail 10.10+). */
+export function snapshotCursorPaginationOptions(options: CursorPaginationOptions | undefined): CursorPaginationOptions {
+    return snapshotOptionFields(options, ['useCursor', 'cursor']);
 }

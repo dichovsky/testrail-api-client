@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { zObject, type KnownResponse } from './common.js';
 
 // ── Section Schemas ───────────────────────────────────────────────────────────
 
@@ -12,6 +12,18 @@ export const SectionSchema = zObject({
     display_order: z.number(),
     depth: z.number(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_sections`. The
+// field list matches the documentation and a 10.10.2 response.
+export const SectionCompactSchema = zObject({
+    id: z.number(),
+    name: z.string(),
+    parent_id: z.number().nullish(),
+    suite_id: z.number().nullish(),
+    depth: z.number().nullish(),
+});
+
+export type SectionCompact = KnownResponse<typeof SectionCompactSchema>;
 
 // ── Move-section payload (TestRail 6.5.2+) ────────────────────────────────────
 // Both fields are optional AND nullable, encoding three semantics:

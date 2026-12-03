@@ -12,14 +12,45 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+TestRail 10.8, 10.9, and 10.10 API support. On TestRail Cloud, 10.10.2 and 10.10.3 are hotfix releases without REST API changes. On TestRail Server, the 10.10 API changes (500-row pages, cursor pagination, and compact responses) arrive with 10.10.2 (`10.10.2.1002`).
+See the [TestRail 10.8-10.10 update](docs/TESTRAIL-10.7.0-COMPATIBILITY.md#testrail-108-1010-update-2026-12-02) for sources, decisions, and a read-only live check.
+
 ### Added
 
+- **Nine endpoints, each in the SDK, the CLI, and the skill.**
+    - `results.updateResults(runId, payload)` / `result update-bulk <run_id>` (`update_results/{run_id}`, 10.8). The reference omits `run_id` and documents partial success. TestRail 10.10 requires `run_id` in the path and returns the updated results. The checked 10.10.2 server rejected the whole batch for an unknown or foreign result ID; read the affected results before you retry a failed batch. A non-list success body causes an indeterminate-outcome `TestRailApiError`.
+    - `results.getTestStatesForRun()`, `getTestStatesForRunPage()`, and `getAllTestStatesForRun()` / `result test-states` (`get_test_states_for_run`, 10.9).
+    - `runs.rerunRun()` / `run rerun`, `plans.rerunPlan()` / `plan rerun`, and `runs.addCasesToRun()` / `run add-cases` (10.9).
+    - `cases.getCasesCount()` / `case count` and `bdd.getBddsCount()` / `bdd count` (10.9). They accept the list filters.
+    - `attachments.deleteAttachmentsForRun()` / `attachment delete-for-run` and `attachments.deleteAttachmentsForPlan()` / `attachment delete-for-plan` (10.9). Both are destructive in the CLI.
+- **`deleteAttachmentsFromClosed`** on the three attachment delete methods, and `--from-closed` on the three CLI delete actions (10.9).
+  TestRail 10.10 refuses a delete on a closed run without this option with HTTP 200 and an `error` body, and deletes nothing. The three methods now throw `TestRailApiError` for that body, with a fixed message; the server reason stays in `response` only, because the CLI prints the message. Before, `deleteAttachment()` reported success.
+- **List filters (10.8/10.9).** Cases: `statusId`, `assignedtoId`. Runs: `assignedtoId`, `updatedAfter`, `updatedBy`. Milestones: `updatedAfter`, `updatedBy`. Results: `assignedtoId`, `createdBy`. Plans, BDDs, and results also accept `updatedAfter`, which only the release notes document. The CLI adds `--assignedto-id` and accepts the existing filter flags on these lists.
+  The reference also documents run `status_id`, `label_id`, and `priority_id`, and result `updated_by`. TestRail 10.10.2 rejects them with HTTP 400 "Filter ... is not supported", so the client does not offer them.
+- **Response fields (10.9).** `Case` has `version`, `is_ai_generated`, and `is_ai_automated`. `Run` has `version` and `updated_by`. Case and run write payloads accept `version`.
+- **Cursor pagination (10.10).** `useCursor` and `cursor` options on 19 list endpoints, a `Page` kind `cursor` with `nextCursor`, and cursor aggregates in `getAll*()`. The CLI adds `--use-cursor` and `--cursor` for `--page` and `--all`.
+- **`PaginationRequestSchema` validates `useCursor` and `cursor`.** It stays a plain object schema. The new `CursorPaginationRequestSchema` adds the cross-field rules: no offset together with a cursor control, and no cursor with `useCursor: false`.
+- **Compact view and field selection.** `view: 'compact'` (10.10) on cases, runs, plans, milestones, sections, suites, and run results, with compact row schemas such as `CaseCompactSchema`. `fields` (10.8) on cases, runs, and the three result lists. Method overloads type the partial rows from the options. The CLI adds `--view` and `--fields`.
 - **CLI access to private and plain-HTTP servers.** Two operator-only environment variables lift the CLI network blocks. `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` sets the SDK `allowPrivateHosts` option and allows private, loopback, and on-premise addresses. `TESTRAIL_ALLOW_INSECURE_HTTP=1` sets `allowInsecure` and allows an `http://` base URL. Each variable accepts only `1`, `0`, or empty/unset; other values fail before authentication. There are no flags for these settings. While `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` is set, the CLI rejects `--base-url`, so the server address comes only from `TESTRAIL_BASE_URL`. The bundled skill tells agents never to set the variables.
 - **CLI error hints name the variables.** Private-host and HTTPS errors in the CLI name `TESTRAIL_ALLOW_PRIVATE_HOSTS=1` or `TESTRAIL_ALLOW_INSECURE_HTTP=1` instead of SDK options that a CLI user cannot set.
+
+### Changed
+
+- **`MAX_PAGINATION_LIMIT` is now 500** (TestRail 10.10). `limit`, `pageSize`, `--limit`, and `--page-size` accept values up to 500. `DEFAULT_PAGE_SIZE` stays 250.
+- `results.getResults()` and `results.getResultsForCase()` now send `createdBy`, which TestRail 10.8 documents on these routes.
+- `runs.getRuns()` and `milestones.getMilestones()` (and their page and aggregate methods) reject an `updatedAfter` outside the documented range of 500000000 to 2000000000 seconds. CLI `--updated-after` accepts `0` on every list, and the SDK applies the endpoint range.
+- An SDK request now copies its JSON body before it starts, so a caller that changes the payload object after the call does not change what TestRail receives.
+- **`attachments.deleteAttachment()` now throws `TestRailApiError` when TestRail refuses the delete** with HTTP 200 and an `error` body, for example on a closed run. Before, it reported success although TestRail deleted nothing. `attachment delete` now exits 1 in that case.
 
 ### Fixed
 
 - **SDK write methods reject a missing payload with `TestRailValidationError`.** `cases.updateCases()`, `cases.deleteCases()`, `cases.copyCasesToSection()`, `cases.moveCasesToSection()`, `tests.updateTests()`, `labels.updateLabel()`, `labels.deleteLabels()`, and `results.editResult()` threw a bare `TypeError` when a JavaScript caller passed no payload. They now throw `TestRailValidationError` before any request. `results.editResult()` also rejects a string or array payload, and `cases.getCaseTitles()` rejects a missing ID list.
+
+### Compatibility
+
+- **`Page<T>` has a third kind, `cursor`.** Only requests with `useCursor` or `cursor` return it. Code with an exhaustive `switch` on `page.kind` must handle `'cursor'` to compile.
+- **Servers earlier than TestRail 10.10 reject a page size above 250** with HTTP 400. Code that uses `MAX_PAGINATION_LIMIT` as its page size now sends 500. Use `DEFAULT_PAGE_SIZE` for older servers.
+- List methods with `view` or `fields` options have overloads: an object literal with `fields` returns `Partial<T>` rows, and one with `view: 'compact'` returns compact rows. Existing calls compile unchanged and keep their return types.
 
 ## [10.1.0] — 2026-11-24 — Global user pagination
 

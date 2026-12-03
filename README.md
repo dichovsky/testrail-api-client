@@ -35,7 +35,7 @@ The Node.js 26 requirement and the [10.0.0 migration steps](#upgrading-to-1000) 
 - `users.getUsers()` and CLI `user list` still return the users from one response.
   Use `users.getAllUsers()` or `user list --all` to read all global users within the pagination safety limits.
 - Use `users.getUsersPage()` or `user list --page` to read one global page with its pagination metadata.
-  Requested pages stay limited to 250 items. The client does not support cursor pagination.
+  Requested pages stay limited to 250 items. Version 10.1.0 does not support cursor pagination.
 - Project user reads keep one response. `users.getUsers(projectId)` ignores extra runtime arguments, as version `10.0.0` did.
   Its TypeScript overload accepts only the project ID. The CLI rejects pagination flags with `user list --project-id` before authentication.
 

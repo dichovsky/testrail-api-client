@@ -46,7 +46,7 @@ describe('strict list and page decoding', () => {
     it('rejects envelope limits above the decoder maximum during advisory validation', () => {
         const raw = {
             offset: 0,
-            limit: 251,
+            limit: 501,
             size: 0,
             _links: { next: null, prev: null },
             items: [],
@@ -141,7 +141,7 @@ describe('strict list and page decoding', () => {
         { offset: 0, limit: 2, size: 0, _links: { next: null, prev: null } },
         { items: 'oops', offset: 0, limit: 2, size: 0, _links: { next: null, prev: null } },
         { items: [], offset: -1, limit: 2, size: 0, _links: { next: null, prev: null } },
-        { items: [], offset: 0, limit: 251, size: 0, _links: { next: null, prev: null } },
+        { items: [], offset: 0, limit: 501, size: 0, _links: { next: null, prev: null } },
         { items: [], offset: 0, limit: 2, size: -1, _links: { next: null, prev: null } },
         { items: [], offset: 0, limit: 2, size: 0, _links: { next: 1, prev: null } },
         { items: [], offset: 0, limit: 2, size: 0, _links: { next: null, prev: 1 } },
@@ -248,7 +248,7 @@ describe('continuation validation', () => {
         '/index.php?/api/v2/get_cases/1&offset=-1',
         '/index.php?/api/v2/get_cases/1&offset=9007199254740992',
         '/index.php?/api/v2/get_cases/1&offset=2&limit=0',
-        '/index.php?/api/v2/get_cases/1&offset=2&limit=251',
+        '/index.php?/api/v2/get_cases/1&offset=2&limit=501',
         '/index.php?/api/v2/get_cases/1&offset=2&limit=1&limit=2',
         '/api/v2/get_cases/1&offset=250?offset=500',
         '/api/v2/get_cases/1&limit=250',
@@ -587,11 +587,22 @@ describe('bounded sequential collection', () => {
     });
 
     it('rebases an invalid-page item counter even when its page counter already matches', async () => {
+        // A decoder error carries the counters that its caller passed in.
+        const oversized = { items: [], offset: 0, limit: 1, size: 2, _links: { next: null, prev: null } };
         await expect(
             collectAllPages({
-                fetchPage: () => Promise.reject(new TestRailPaginationError('invalid_page', 'bad page', 0, 1)),
+                fetchPage: () =>
+                    Promise.resolve().then(() => decodePage('items', oversized, { pagesFetched: 0, itemsFetched: 1 })),
             }),
         ).rejects.toMatchObject({ reason: 'invalid_page', pagesFetched: 0, itemsFetched: 0 });
+    });
+
+    // An `onSchemaMismatch` hook runs inside fetchPage. Its error is the
+    // caller's own and must keep its identity, subclass, and context.
+    it('passes a pagination error that a decoder did not raise through unchanged', async () => {
+        class HookError extends TestRailPaginationError {}
+        const hookError = new HookError('invalid_continuation', 'hook says no', 7, 9);
+        await expect(collectAllPages({ fetchPage: () => Promise.reject(hookError) })).rejects.toBe(hookError);
     });
 
     it('validates every bound before issuing a request', async () => {

@@ -15,7 +15,7 @@ import { CASE_STATUSES_PAGINATION, ROLES_PAGINATION } from '../src/modules/metad
 import { MILESTONES_PAGINATION } from '../src/modules/milestones.js';
 import { PLANS_PAGINATION } from '../src/modules/plans.js';
 import { PROJECTS_PAGINATION } from '../src/modules/projects.js';
-import { RESULTS_PAGINATION } from '../src/modules/results.js';
+import { RESULTS_PAGINATION, TEST_STATES_PAGINATION } from '../src/modules/results.js';
 import { RUNS_PAGINATION } from '../src/modules/runs.js';
 import { SECTIONS_PAGINATION } from '../src/modules/sections.js';
 import { SHARED_STEP_HISTORY_PAGINATION, SHARED_STEPS_PAGINATION } from '../src/modules/sharedSteps.js';
@@ -47,6 +47,7 @@ const PAGINATION_EXECUTORS = [
     CASE_STATUSES_PAGINATION,
     SUITES_PAGINATION,
     TESTS_PAGINATION,
+    TEST_STATES_PAGINATION,
     USERS_PAGINATION,
     VARIABLES_PAGINATION,
 ] as const;
@@ -66,6 +67,7 @@ describe('pagination descriptor inventory', () => {
                               response: endpoint.pagination.response,
                               requestControls: endpoint.pagination.requestControls,
                               collectionKey: endpoint.pagination.collectionKey,
+                              cursor: endpoint.pagination.cursor === true,
                           },
                       ],
             )
@@ -74,7 +76,7 @@ describe('pagination descriptor inventory', () => {
             left.operation.localeCompare(right.operation),
         );
 
-        expect(expected).toHaveLength(25);
+        expect(expected).toHaveLength(26);
         expect(actual).toHaveLength(expected.length);
         expect(new Set(actual.map(({ operation }) => operation)).size).toBe(actual.length);
         expect(actual).toEqual(expected);

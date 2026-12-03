@@ -1,6 +1,6 @@
 import type { HandlerContext } from '../handler-context.js';
 import { IdParseError, parseId } from '../ids.js';
-import { getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
+import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 import { parseOptionalIdList } from '../filters.js';
 
 export async function handleTestGet(ctx: HandlerContext): Promise<void> {
@@ -14,8 +14,6 @@ export async function handleTestGet(ctx: HandlerContext): Promise<void> {
 
 export async function handleTestList(ctx: HandlerContext): Promise<void> {
     const runId = parseId(ctx.args.pathParams[0], 'run id');
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
     const statusIds = parseOptionalIdList(ctx.args.statusId, '--status-id');
     const labelIds = parseOptionalIdList(ctx.args.labelId, '--label-id');
     const filters = {
@@ -24,8 +22,7 @@ export async function handleTestList(ctx: HandlerContext): Promise<void> {
     };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.tests.getTests(runId, pageOptions),

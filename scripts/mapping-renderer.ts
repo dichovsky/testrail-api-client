@@ -15,11 +15,18 @@
 
 import { z } from 'zod';
 
-export const PaginationMetadataSchema = z.object({
-    response: z.enum(['envelope', 'nested-envelope']),
-    requestControls: z.boolean(),
-    collectionKey: z.string().regex(/^[a-z][a-z0-9_]*$/, 'collectionKey must be snake_case'),
-});
+export const PaginationMetadataSchema = z
+    .object({
+        response: z.enum(['envelope', 'nested-envelope']),
+        requestControls: z.boolean(),
+        collectionKey: z.string().regex(/^[a-z][a-z0-9_]*$/, 'collectionKey must be snake_case'),
+        /** `true` when TestRail 10.10 documents cursor pagination for the endpoint. Omit otherwise. */
+        cursor: z.literal(true).optional(),
+    })
+    .strict()
+    .refine((pagination) => pagination.cursor !== true || pagination.requestControls, {
+        message: 'cursor pagination requires requestControls',
+    });
 
 export type PaginationMetadata = z.infer<typeof PaginationMetadataSchema>;
 
@@ -440,7 +447,7 @@ export function renderDocument(
         '',
         '**Sources of truth.** [`docs/testrail-endpoints.json`](testrail-endpoints.json) defines the endpoint inventory. `@testrail` JSDoc tags in `src/modules/*.ts` bind client methods to endpoints. The `apiEndpoint` field on each `ACTIONS` entry in `src/cli/metadata.ts` binds CLI commands to endpoints.',
         '',
-        '**Version target.** This inventory tracks TestRail 10.7.0. Read [`docs/TESTRAIL-10.7.0-COMPATIBILITY.md`](TESTRAIL-10.7.0-COMPATIBILITY.md) for source documentation, version additions, resolved schema mismatches, and upstream documentation notes.',
+        '**Version target.** This inventory tracks TestRail 10.10. Its base is TestRail 10.7.0, and the TestRail 10.8, 10.9, and 10.10 additions name their minimum version in the method documentation. Read [`docs/TESTRAIL-10.7.0-COMPATIBILITY.md`](TESTRAIL-10.7.0-COMPATIBILITY.md) for source documentation, version additions, resolved schema mismatches, and upstream documentation notes.',
         '',
         '**Drift gates.** The generator runs these checks:',
         '',

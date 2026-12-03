@@ -48,6 +48,7 @@ export function getAllowedActionFlags(spec: ActionSpec): ReadonlySet<CliFlagName
     if (pagination !== undefined) {
         addCapability('pagination');
         if (pagination.requestControls) addCapability('pagination-request');
+        if (pagination.cursor === true) addCapability('pagination-cursor');
     }
     if (spec.itemsRequestControls === true) addCapability('pagination-request');
     if (spec.bodySchema !== undefined) addCapability('body');
@@ -128,7 +129,7 @@ export function resolveActionInvocation(options: {
         options.spec.apiEndpoint === 'GET get_users' &&
         options.values['project-id'] !== undefined &&
         Object.entries(paginationArgs).some(([name, value]) =>
-            name === 'page' || name === 'all' ? value === true : value !== undefined,
+            name === 'page' || name === 'all' || name === 'useCursor' ? value === true : value !== undefined,
         )
     ) {
         return {

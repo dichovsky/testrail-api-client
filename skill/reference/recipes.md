@@ -352,7 +352,7 @@ Both `list-for-test` and `list-for-case` support these filter flags:
 
 - `--status-id 1,5`: Filter by comma-separated status IDs (`1` = passed, `5` = failed). Run `status list` to check custom IDs.
 - `--defects-filter JIRA-1234`: Match a substring in the `defects` field.
-- `--limit N` and `--offset N`: Control single-response pagination (maximum `limit` is 250).
+- `--limit N` and `--offset N`: Control single-response pagination. The maximum `limit` is 500 on TestRail 10.10 and later, and 250 on earlier servers.
 
 Use `list-for-test` when you have a `test_id`.
 Use `list-for-case` when CI knows only the `case_id`.
@@ -2859,4 +2859,166 @@ await client.labels.deleteLabels({ label_ids: [7, 8] });
 // `get_labels` / `update_label` return `title`. `Label` carries both as
 // optional, so normalize before rendering:
 const display = label.title ?? label.name ?? '';
+```
+
+### 60. Rerun runs and plans, and add cases to a run
+
+<!-- recipe-for: run:rerun, plan:rerun, run:add-cases -->
+
+These commands require TestRail 10.9 or later.
+`run rerun` and `plan rerun` create a new run or plan from an existing one. TestRail does not change the source.
+Without a body, the new run copies all cases, the name, and the milestone.
+`status_ids` keeps only the cases whose tests have these statuses. New tests always start as Untested.
+`run rerun` rejects a run that belongs to a plan. Use `plan rerun` on the parent plan.
+`run add-cases` adds cases to the current selection. It does not replace the selection, unlike `run update`.
+
+```bash
+# Rerun every case of run 42
+testrail run rerun 42
+
+# Rerun only the failed (5) and blocked (2) tests, and keep the assignees
+testrail run rerun 42 --data '{"name":"Retest failures","status_ids":[5,2],"copy_assignees":true}'
+
+# Rerun a whole plan
+testrail plan rerun 7 --data '{"status_ids":[5]}'
+
+# Add cases to an existing run. TestRail ignores IDs that the run already has.
+testrail run add-cases 42 --data '{"case_ids":[201,202,203]}'
+
+# Preview without an API call
+testrail run add-cases 42 --data '{"case_ids":[201]}' --dry-run
+```
+
+`run add-cases` changes a run that uses dynamic filters to a static case selection.
+On a run with `include_all: true`, `run add-cases` changes nothing.
+
+```typescript
+// Programmatic equivalent
+const retest = await client.runs.rerunRun(42, { status_ids: [5, 2], copy_assignees: true });
+const plan = await client.plans.rerunPlan(7);
+const run = await client.runs.addCasesToRun(42, { case_ids: [201, 202, 203] });
+```
+
+### 61. Update many results and read the latest test states
+
+<!-- recipe-for: result:update-bulk, result:test-states -->
+
+`result update-bulk` requires TestRail 10.8 or later. `result test-states` requires TestRail 10.9 or later.
+`result update-bulk` changes only the supplied fields of each result, like `result edit`.
+All results must belong to the run that you give.
+On a checked 10.10.2 server, an unknown or foreign result ID rejected the whole batch. The TestRail reference documents partial success, so after a failed or uncertain batch, read the affected results before you retry.
+The command prints the updated results.
+`result test-states` returns only the latest result of each test in a run, not the full history.
+
+```bash
+# Update two results of run 42 in one call
+testrail result update-bulk 42 --data '{"results":[{"result_id":101,"status_id":1},{"result_id":102,"defects":"BUG-123"}]}'
+
+# Show the IDs of the updated results
+testrail result update-bulk 42 --data-file updates.json | jq '.[].id'
+
+# The latest result of each test in run 42
+testrail result test-states --run-id 42 --all
+```
+
+```typescript
+// Programmatic equivalent
+const updated = await client.results.updateResults(42, {
+    results: [
+        { result_id: 101, status_id: 1 },
+        { result_id: 102, defects: 'BUG-123' },
+    ],
+});
+const states = await client.results.getAllTestStatesForRun(42);
+```
+
+### 62. Count cases and BDD cases before you read them
+
+<!-- recipe-for: case:count, bdd:count -->
+
+These commands require TestRail 10.9 or later.
+`case count` accepts the `case list` filters. `bdd count` accepts the `bdd list` filters.
+The response has `count`, `pages`, and `requests`. `pages` and `requests` use the default page size of 250.
+
+```bash
+# Count the high-priority cases in one suite
+testrail case count --project-id 1 --suite-id 3 --priority-id 4
+
+# Count the cases that changed since a Unix timestamp
+testrail case count --project-id 1 --suite-id 3 --updated-after 1716249600
+
+# Count the BDD cases in one section
+testrail bdd count --project-id 1 --suite-id 3 --section-id 12
+```
+
+```typescript
+// Programmatic equivalent
+const { count } = await client.cases.getCasesCount(1, { suiteId: 3, priorityId: [4] });
+const bdds = await client.bdd.getBddsCount(1, { suiteId: 3, sectionId: 12 });
+```
+
+### 63. Delete all attachments of a run or plan
+
+<!-- recipe-for: attachment:delete-for-run, attachment:delete-for-plan -->
+
+These commands require TestRail 10.9 or later.
+They delete the attachments of the run or plan and of all its tests and results. The deletion is permanent.
+The commands require `TESTRAIL_ALLOW_DESTRUCTIVE=1` and `--yes`.
+TestRail rejects a closed or archived run or plan unless you pass `--from-closed`.
+`--from-closed` requires the Delete Attachments in Closed/Archived Runs permission. Administrators also need this permission.
+
+```bash
+# Preview without an API call
+testrail attachment delete-for-run 42 --dry-run
+
+# Delete the attachments of run 42. The output includes deletedCount.
+testrail attachment delete-for-run 42 --yes
+
+# Delete the attachments of a closed plan
+testrail attachment delete-for-plan 7 --from-closed --yes
+
+# Delete one attachment of a closed run
+testrail attachment delete "$ATTACH_ID" --from-closed --yes
+```
+
+```typescript
+// Programmatic equivalent
+const { deleted_count } = await client.attachments.deleteAttachmentsForRun(42);
+await client.attachments.deleteAttachmentsForPlan(7, { deleteAttachmentsFromClosed: true });
+await client.attachments.deleteAttachment(attachmentId, { deleteAttachmentsFromClosed: true });
+```
+
+### 64. Incremental sync and large list reads
+
+<!-- recipe-for: case:list, run:list -->
+
+Use these list options to read less data from TestRail 10.8 or later:
+
+- `--updated-after <timestamp>` returns only entities changed after a Unix timestamp. Runs also change when results change.
+- `--fields <names>` (TestRail 10.8) returns only the named fields of each row.
+- `--view compact` (TestRail 10.10) returns only the compact fields of each row.
+- `--use-cursor` (TestRail 10.10) pages with a cursor. Use it with `--page` or `--all`, and use `--page-size 500` for fewer requests.
+
+```bash
+# Cases changed since the last sync, as compact rows, in pages of 500
+testrail case list --project-id 1 --suite-id 3 --updated-after 1716249600 --view compact --all --use-cursor --page-size 500
+
+# Only the IDs, names, and update times of active runs
+testrail run list --project-id 1 --is-completed false --fields id,name,updated_on --all
+
+# Read one cursor page, then continue from its nextCursor (null on the last page)
+NEXT=$(testrail run list --project-id 1 --page --use-cursor --limit 500 | jq -r '.nextCursor // empty')
+[ -n "$NEXT" ] && testrail run list --project-id 1 --page --cursor "$NEXT" --limit 500
+```
+
+```typescript
+// Programmatic equivalent
+const changed = await client.cases.getAllCases(1, {
+    suiteId: 3,
+    updatedAfter: 1716249600,
+    view: 'compact',
+    useCursor: true,
+    pageSize: 500,
+});
+const runs = await client.runs.getAllRuns(1, { isCompleted: false, fields: ['id', 'name', 'updated_on'] });
 ```

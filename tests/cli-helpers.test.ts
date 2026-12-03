@@ -839,6 +839,10 @@ describe('metadata vs dispatch consistency', () => {
             'configuration:delete',
             'configuration-group:delete',
             'label:delete',
+            // TestRail 10.9 bulk attachment deletes: `--from-closed` sets their
+            // only optional body field.
+            'attachment:delete-for-run',
+            'attachment:delete-for-plan',
         ]);
         for (const spec of ACTIONS) {
             if (!spec.isWrite) continue;
@@ -890,6 +894,8 @@ describe('metadata vs dispatch consistency', () => {
         const got = new Set(ACTIONS.filter((s) => s.destructive === true).map((s) => `${s.resource}:${s.action}`));
         const want = new Set([
             'attachment:delete',
+            'attachment:delete-for-run',
+            'attachment:delete-for-plan',
             'case:delete',
             'case:delete-bulk',
             'run:close',
@@ -973,6 +979,7 @@ describe('metadata vs dispatch consistency', () => {
             'user:add',
             'test:update-labels-bulk',
             'label:delete-bulk',
+            'result:update-bulk',
         ]);
         // Flag-driven / zero-arg reads: the endpoint takes no path param.
         // `user:get-by-email` is driven by the dedicated `--user-email` flag;
@@ -985,6 +992,10 @@ describe('metadata vs dispatch consistency', () => {
             'user:get-current',
             'version:get',
             'report:list-cross-project',
+            // TestRail 10.9 flag-driven reads: `--project-id` or `--run-id`.
+            'case:count',
+            'bdd:count',
+            'result:test-states',
         ]);
         for (const spec of ACTIONS) {
             if (spec.action === 'list') continue;
@@ -1048,18 +1059,23 @@ describe('KNOWN_FLAGS inventory', () => {
             'updated-before',
             'updated-by',
             'label-id',
+            'assignedto-id',
             'refs',
             'filter',
             'include-plan-runs',
             'is-completed',
             'is-started',
             'with-data',
+            'view',
+            'fields',
             'limit',
             'offset',
             'page',
             'all',
             'page-size',
             'start-offset',
+            'use-cursor',
+            'cursor',
             'max-pages',
             'max-items',
             'max-duration-ms',
@@ -1078,6 +1094,7 @@ describe('KNOWN_FLAGS inventory', () => {
             'yes',
             'soft',
             'keep-in-cases',
+            'from-closed',
             'interval',
             'once',
         ]);

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zObject } from './common.js';
+import { zObject, type KnownResponse } from './common.js';
 import { DynamicFiltersPayloadSchema } from './metadata.js';
 
 // ── Run Schema ────────────────────────────────────────────────────────────────
@@ -63,7 +63,28 @@ export const RunSchema = zObject({
     // Dataset selected for this run. Present in TestRail 10.7's documented
     // get_run/get_runs and nested plan-entry response examples.
     dataset_id: z.number().nullish(),
+    // TestRail 10.9+: the version or build that was tested.
+    version: z.string().nullish(),
+    // Observed on TestRail 10.10.2 `get_run` / `get_runs` responses. The
+    // TestRail 10.8+ `updated_by` list filter matches this field.
+    updated_by: z.number().nullish(),
 });
+
+// Row of the TestRail 10.10 compact view (`view=compact`) of `get_runs`. The
+// field list matches the documentation and a 10.10.2 response.
+export const RunCompactSchema = zObject({
+    id: z.number(),
+    name: z.string(),
+    suite_id: z.number().nullish(),
+    is_completed: z.boolean(),
+    milestone_id: z.number().nullish(),
+    passed_count: z.number(),
+    failed_count: z.number(),
+    untested_count: z.number(),
+    updated_on: z.number().nullish(),
+});
+
+export type RunCompact = KnownResponse<typeof RunCompactSchema>;
 
 // ── Run write payloads ────────────────────────────────────────────────────────
 
@@ -79,6 +100,8 @@ export const AddRunPayloadSchema = zObject({
     start_on: z.number().optional(),
     due_on: z.number().optional(),
     dynamic_filters: DynamicFiltersPayloadSchema.optional(),
+    // TestRail 10.9+: the version or build to test, for example "1.0 RC1".
+    version: z.string().optional(),
 });
 
 export type AddRunPayload = z.infer<typeof AddRunPayloadSchema>;
@@ -94,6 +117,31 @@ export const UpdateRunPayloadSchema = zObject({
     start_on: z.number().optional(),
     due_on: z.number().optional(),
     dynamic_filters: DynamicFiltersPayloadSchema.optional(),
+    // TestRail 10.9+. `update_run` accepts the `add_run` fields except `suite_id`.
+    version: z.string().optional(),
 });
 
 export type UpdateRunPayload = z.infer<typeof UpdateRunPayloadSchema>;
+
+// ── Rerun and append cases (TestRail 10.9+) ──────────────────────────────────
+
+// `rerun_run` creates a new run from an existing run. All fields are optional;
+// `{}` copies all cases with the same name and milestone. `milestone_id: null`
+// creates the run without a milestone.
+export const RerunRunPayloadSchema = zObject({
+    name: z.string().optional(),
+    milestone_id: z.number().int().positive().nullable().optional(),
+    status_ids: z.array(z.number().int().positive()).optional(),
+    copy_assignees: z.boolean().optional(),
+    copy_ai_priority: z.boolean().optional(),
+});
+
+export type RerunRunPayload = z.infer<typeof RerunRunPayloadSchema>;
+
+// `add_cases_to_run` appends cases to the selection of an existing run.
+// TestRail removes duplicate IDs.
+export const AddCasesToRunPayloadSchema = zObject({
+    case_ids: z.array(z.number().int().positive()).min(1),
+});
+
+export type AddCasesToRunPayload = z.infer<typeof AddCasesToRunPayloadSchema>;

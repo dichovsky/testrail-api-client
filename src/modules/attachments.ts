@@ -1,8 +1,12 @@
+import { z } from 'zod';
 import { TestRailClientCore } from '../client-core.js';
+import { HTTP_OK_STATUS } from '../constants.js';
 import type { Attachment, UploadFileInput } from '../types.js';
-import { AttachmentSchema } from '../schemas.js';
+import { AttachmentSchema, DeleteAttachmentsResponseSchema, type DeleteAttachmentsResponse } from '../schemas.js';
+import { TestRailApiError, TestRailValidationError } from '../errors.js';
+import type { RequestBody } from '../http-pipeline-types.js';
 import { validateId, validateEntryId, validateAttachmentId } from '../validation.js';
-import type { Page, PaginatedRequestOptions } from '../pagination.js';
+import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
 import { listOf, unwrapList } from './list.js';
 import { createPaginatedListExecutor } from './paginated-list.js';
 import { withMultipartUpload } from '../upload-lifetime.js';
@@ -20,7 +24,60 @@ export interface GetAttachmentsOptions {
     offset?: number;
 }
 
-export type GetAllAttachmentsOptions = PaginatedRequestOptions;
+/**
+ * Pagination controls for the case-, run-, and plan-scoped attachment lists,
+ * which also document cursor pagination (TestRail 10.10+).
+ */
+export interface GetCursorAttachmentsOptions extends GetAttachmentsOptions, CursorPaginationOptions {}
+
+export type GetAllAttachmentsOptions = PaginatedRequestOptions & CursorPaginationOptions;
+
+/** Options for the attachment delete methods. */
+export interface DeleteAttachmentsOptions {
+    /**
+     * `true` also deletes attachments of closed or archived runs and plans.
+     * The user needs the Delete Attachments permission and the Delete
+     * Attachments in Closed/Archived Runs permission; administrators are not
+     * exempt. TestRail defaults to `false`. Requires TestRail 10.9 or later.
+     */
+    deleteAttachmentsFromClosed?: boolean;
+}
+
+/** Build the optional JSON body. Without the option, the request has no body, as before TestRail 10.9. */
+function deleteAttachmentsBody(options: DeleteAttachmentsOptions | undefined): { body?: RequestBody } {
+    const fromClosed = options?.deleteAttachmentsFromClosed;
+    if (fromClosed === undefined) return {};
+    if (typeof fromClosed !== 'boolean') {
+        throw new TestRailValidationError('deleteAttachmentsFromClosed must be a boolean');
+    }
+    return { body: { kind: 'json', data: { delete_attachments_from_closed: fromClosed } } };
+}
+
+/**
+ * TestRail 10.10 answers a refused attachment delete, for example on a closed
+ * run without `deleteAttachmentsFromClosed`, with HTTP 200 and an `error` body.
+ * It deletes nothing, so the client reports a failure.
+ */
+function rejectRefusedDelete<T>(response: T, operation: string): T {
+    const error: unknown = (response as { error?: unknown } | null | undefined)?.error;
+    if (typeof error === 'string') {
+        // The server text can name instance data, and the CLI prints the
+        // message. It stays in `response` only.
+        throw new TestRailApiError(
+            HTTP_OK_STATUS,
+            `${operation} was refused by TestRail and deleted nothing; the server reason is in the error response`,
+            response,
+        );
+    }
+    return response;
+}
+
+// The refusal body is a documented outcome here, not a schema mismatch. Thus,
+// a strict mismatch hook does not hide the refusal as an indeterminate write.
+const BULK_DELETE_OUTCOME_SCHEMA = z.union([
+    DeleteAttachmentsResponseSchema,
+    z.object({ error: z.string() }).passthrough(),
+]);
 
 type AttachmentPaginationArgs =
     | { readonly operation: 'get_attachments_for_case'; readonly caseId: number }
@@ -30,7 +87,7 @@ type AttachmentPaginationArgs =
 
 export const ATTACHMENTS_PAGINATION = createPaginatedListExecutor<
     AttachmentPaginationArgs,
-    GetAttachmentsOptions,
+    GetCursorAttachmentsOptions,
     GetAllAttachmentsOptions,
     Attachment
 >({
@@ -44,6 +101,7 @@ export const ATTACHMENTS_PAGINATION = createPaginatedListExecutor<
     itemSchema: AttachmentSchema,
     response: 'envelope',
     requestControls: true,
+    cursor: true,
     prepare: (args) => {
         switch (args.operation) {
             case 'get_attachments_for_case':
@@ -66,12 +124,12 @@ export class AttachmentModule {
     constructor(private readonly client: TestRailClientCore) {}
 
     /** @testrail GET get_attachments_for_case/{case_id} */
-    async getAttachmentsForCase(caseId: number, options?: GetAttachmentsOptions): Promise<Attachment[]> {
+    async getAttachmentsForCase(caseId: number, options?: GetCursorAttachmentsOptions): Promise<Attachment[]> {
         return ATTACHMENTS_PAGINATION.items(this.client, { operation: 'get_attachments_for_case', caseId }, options);
     }
 
     /** Fetch one normalized case-attachment page. */
-    async getAttachmentsForCasePage(caseId: number, options?: GetAttachmentsOptions): Promise<Page<Attachment>> {
+    async getAttachmentsForCasePage(caseId: number, options?: GetCursorAttachmentsOptions): Promise<Page<Attachment>> {
         return ATTACHMENTS_PAGINATION.page(this.client, { operation: 'get_attachments_for_case', caseId }, options);
     }
 
@@ -81,12 +139,12 @@ export class AttachmentModule {
     }
 
     /** @testrail GET get_attachments_for_run/{run_id} */
-    async getAttachmentsForRun(runId: number, options?: GetAttachmentsOptions): Promise<Attachment[]> {
+    async getAttachmentsForRun(runId: number, options?: GetCursorAttachmentsOptions): Promise<Attachment[]> {
         return ATTACHMENTS_PAGINATION.items(this.client, { operation: 'get_attachments_for_run', runId }, options);
     }
 
     /** Fetch one normalized run-attachment page. */
-    async getAttachmentsForRunPage(runId: number, options?: GetAttachmentsOptions): Promise<Page<Attachment>> {
+    async getAttachmentsForRunPage(runId: number, options?: GetCursorAttachmentsOptions): Promise<Page<Attachment>> {
         return ATTACHMENTS_PAGINATION.page(this.client, { operation: 'get_attachments_for_run', runId }, options);
     }
 
@@ -97,16 +155,21 @@ export class AttachmentModule {
 
     /** @testrail GET get_attachments_for_test/{test_id} */
     async getAttachmentsForTest(testId: number, options?: GetAttachmentsOptions): Promise<Attachment[]> {
-        return ATTACHMENTS_PAGINATION.items(this.client, { operation: 'get_attachments_for_test', testId }, options);
+        // Test attachments document no cursor pagination: pass only limit and offset.
+        const controls: GetAttachmentsOptions = {
+            ...(options?.limit !== undefined && { limit: options.limit }),
+            ...(options?.offset !== undefined && { offset: options.offset }),
+        };
+        return ATTACHMENTS_PAGINATION.items(this.client, { operation: 'get_attachments_for_test', testId }, controls);
     }
 
     /** @testrail GET get_attachments_for_plan/{plan_id} */
-    async getAttachmentsForPlan(planId: number, options?: GetAttachmentsOptions): Promise<Attachment[]> {
+    async getAttachmentsForPlan(planId: number, options?: GetCursorAttachmentsOptions): Promise<Attachment[]> {
         return ATTACHMENTS_PAGINATION.items(this.client, { operation: 'get_attachments_for_plan', planId }, options);
     }
 
     /** Fetch one normalized plan-attachment page. */
-    async getAttachmentsForPlanPage(planId: number, options?: GetAttachmentsOptions): Promise<Page<Attachment>> {
+    async getAttachmentsForPlanPage(planId: number, options?: GetCursorAttachmentsOptions): Promise<Page<Attachment>> {
         return ATTACHMENTS_PAGINATION.page(this.client, { operation: 'get_attachments_for_plan', planId }, options);
     }
 
@@ -221,11 +284,53 @@ export class AttachmentModule {
     }
 
     /** @testrail POST delete_attachment/{attachment_id} */
-    async deleteAttachment(attachmentId: number | string): Promise<void> {
+    async deleteAttachment(attachmentId: number | string, options?: DeleteAttachmentsOptions): Promise<void> {
         validateAttachmentId(attachmentId);
-        await this.client.request<void>({
+        const response = await this.client.request<unknown>({
             method: 'POST',
             endpoint: `delete_attachment/${attachmentId}`,
+            ...deleteAttachmentsBody(options),
         });
+        rejectRefusedDelete(response, 'delete_attachment');
+    }
+
+    /**
+     * Delete all attachments of a run, including the attachments of its tests
+     * and results. Returns the number of deleted attachments. Requires
+     * TestRail 10.9 or later.
+     * @testrail POST delete_attachments_for_run/{run_id}
+     */
+    async deleteAttachmentsForRun(
+        runId: number,
+        options?: DeleteAttachmentsOptions,
+    ): Promise<DeleteAttachmentsResponse> {
+        validateId(runId, 'runId');
+        const response = await this.client.request<unknown>({
+            method: 'POST',
+            endpoint: `delete_attachments_for_run/${runId}`,
+            schema: BULK_DELETE_OUTCOME_SCHEMA,
+            ...deleteAttachmentsBody(options),
+        });
+        return rejectRefusedDelete(response, 'delete_attachments_for_run') as DeleteAttachmentsResponse;
+    }
+
+    /**
+     * Delete all attachments of a plan, including the attachments of its runs,
+     * tests, and results. Returns the number of deleted attachments. Requires
+     * TestRail 10.9 or later.
+     * @testrail POST delete_attachments_for_plan/{plan_id}
+     */
+    async deleteAttachmentsForPlan(
+        planId: number,
+        options?: DeleteAttachmentsOptions,
+    ): Promise<DeleteAttachmentsResponse> {
+        validateId(planId, 'planId');
+        const response = await this.client.request<unknown>({
+            method: 'POST',
+            endpoint: `delete_attachments_for_plan/${planId}`,
+            schema: BULK_DELETE_OUTCOME_SCHEMA,
+            ...deleteAttachmentsBody(options),
+        });
+        return rejectRefusedDelete(response, 'delete_attachments_for_plan') as DeleteAttachmentsResponse;
     }
 }

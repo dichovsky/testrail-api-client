@@ -1,7 +1,12 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseId } from '../ids.js';
-import { parseOptionalId, parseOptionalIdList, parseOptionalSingleRef } from '../filters.js';
-import { getPaginatedRequestOptions, getPaginationSafetyOptions, outputPaginated } from '../pagination.js';
+import { parseOptionalId, parseOptionalIdList, parseOptionalSingleRef, parseOptionalTimestamp } from '../filters.js';
+import {
+    getPaginatedRequestOptions,
+    getPaginationSafetyOptions,
+    outputPaginated,
+    getPageRequestOptions,
+} from '../pagination.js';
 
 export async function handleSharedStepGet(ctx: HandlerContext): Promise<void> {
     const id = parseId(ctx.args.pathParams[0], 'shared step id');
@@ -13,11 +18,9 @@ export async function handleSharedStepList(ctx: HandlerContext): Promise<void> {
     const createdAfter = parseOptionalId(ctx.args.createdAfter, '--created-after');
     const createdBefore = parseOptionalId(ctx.args.createdBefore, '--created-before');
     const createdBy = parseOptionalIdList(ctx.args.createdBy, '--created-by');
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     const updatedBefore = parseOptionalId(ctx.args.updatedBefore, '--updated-before');
     const refs = parseOptionalSingleRef(ctx.args.refs);
-    const limit = ctx.pagination.limit;
-    const offset = ctx.pagination.offset;
     const filters = {
         ...(createdAfter !== undefined && { createdAfter }),
         ...(createdBefore !== undefined && { createdBefore }),
@@ -28,8 +31,7 @@ export async function handleSharedStepList(ctx: HandlerContext): Promise<void> {
     };
     const pageOptions = {
         ...filters,
-        ...(limit !== undefined && { limit }),
-        ...(offset !== undefined && { offset }),
+        ...getPageRequestOptions(ctx.pagination),
     };
     await outputPaginated(ctx, {
         items: () => ctx.client.sharedSteps.getSharedSteps(pid, pageOptions),

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { HTTP_OK_STATUS, MAX_PAGINATION_LIMIT } from '../constants.js';
 import { TestRailApiError } from '../errors.js';
+import { parseCursorContinuation, type PaginationMode } from '../pagination.js';
 
 const pageLinksSchema = z.object({ next: z.string().nullable(), prev: z.string().nullable() }).passthrough();
 const PAGINATION_METADATA_KEYS = ['offset', 'limit', 'size', '_links'] as const;
@@ -19,12 +20,18 @@ function hasPaginationMetadataSignature(value: unknown): boolean {
     );
 }
 
-const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T) => {
+/**
+ * A paginated envelope. A TestRail 10.10 cursor envelope has the same
+ * metadata, but no `offset`. The cursor branch rejects an `offset` key and an
+ * invalid cursor link, as the page decoder does. Otherwise, such a response
+ * matches the schema and enters the page cache before the decoder rejects it.
+ */
+const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T, withOffset = true) => {
     const collection = { [key]: z.array(item).nullable() };
     return z
         .object({
             ...collection,
-            offset: z.number().int().nonnegative(),
+            ...(withOffset && { offset: z.number().int().nonnegative() }),
             limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT),
             size: z.number().int().nonnegative(),
             _links: pageLinksSchema,
@@ -45,6 +52,30 @@ const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T) => {
                     path: [key],
                     message: `Pagination envelope collection "${key}" must not exceed its limit`,
                 });
+            }
+            if (withOffset) return;
+            if (Object.prototype.hasOwnProperty.call(value, 'offset')) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['offset'],
+                    message: 'A cursor pagination envelope must not contain an offset',
+                });
+            }
+            if (value._links.prev !== null) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['_links', 'prev'],
+                    message: 'Pagination cursor envelope _links.prev must be null',
+                });
+            }
+            const next = value._links.next;
+            if (next !== null) {
+                try {
+                    parseCursorContinuation(next);
+                } catch (error) {
+                    // In advisory mode, the page decoder parses the same link and throws this error.
+                    context.addIssue({ code: 'custom', path: ['_links', 'next'], message: (error as Error).message });
+                }
             }
         });
 };
@@ -125,6 +156,16 @@ export const pageOf = <T extends z.ZodTypeAny>(key: string, item: T) =>
     z.union([z.array(item), paginatedEnvelopeOf(key, item)]);
 
 /**
+ * Returns the {@link pageOf} schema for a cursor request (TestRail 10.10+). A
+ * cursor envelope has no `offset`. The offset branch stays, because a server
+ * without cursor support answers a cursor request with an offset envelope.
+ * The executor uses this schema for single-response and page reads in cursor
+ * mode.
+ */
+export const cursorPageOf = <T extends z.ZodTypeAny>(key: string, item: T) =>
+    z.union([z.array(item), paginatedEnvelopeOf(key, item), paginatedEnvelopeOf(key, item, false)]);
+
+/**
  * Normalizes either shape that {@link listOf} accepts to a plain array. A
  * `null` envelope key means an empty list (observed behavior, PR #130).
  *
@@ -165,6 +206,26 @@ export const listOfNested = <T extends z.ZodTypeAny>(key: string, item: T) =>
 export const pageOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => {
     const envelope = paginatedEnvelopeOf(key, item);
     return z.union([z.array(item), envelope, z.tuple([envelope])]);
+};
+
+/** Returns the strict nested counterpart of {@link cursorPageOf}. */
+export const cursorPageOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => {
+    const envelope = paginatedEnvelopeOf(key, item);
+    const cursorEnvelope = paginatedEnvelopeOf(key, item, false);
+    return z.union([z.array(item), envelope, cursorEnvelope, z.tuple([envelope]), z.tuple([cursorEnvelope])]);
+};
+
+/** Selects the page schema of one pagination mode and response shape. */
+export const pageSchemaFor = <T extends z.ZodTypeAny>(
+    key: string,
+    item: T,
+    response: 'envelope' | 'nested-envelope',
+    mode: PaginationMode,
+) => {
+    if (response === 'nested-envelope') {
+        return mode === 'cursor' ? cursorPageOfNested(key, item) : pageOfNested(key, item);
+    }
+    return mode === 'cursor' ? cursorPageOf(key, item) : pageOf(key, item);
 };
 
 /**
