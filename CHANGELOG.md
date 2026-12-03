@@ -19,7 +19,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- **SDK write methods reject a missing payload with `TestRailValidationError`.** `cases.updateCases()`, `cases.deleteCases()`, `cases.copyCasesToSection()`, `cases.moveCasesToSection()`, `tests.updateTests()`, `labels.updateLabel()`, `labels.deleteLabels()`, and `results.editResult()` threw a bare `TypeError` when a JavaScript caller passed no payload. They now throw `TestRailValidationError` before any request.
+- **SDK write methods reject a missing payload with `TestRailValidationError`.** `cases.updateCases()`, `cases.deleteCases()`, `cases.copyCasesToSection()`, `cases.moveCasesToSection()`, `tests.updateTests()`, `labels.updateLabel()`, `labels.deleteLabels()`, and `results.editResult()` threw a bare `TypeError` when a JavaScript caller passed no payload. They now throw `TestRailValidationError` before any request. `results.editResult()` also rejects a string or array payload, and `cases.getCaseTitles()` rejects a missing ID list.
 
 ## [10.1.0] — 2026-11-24 — Global user pagination
 
