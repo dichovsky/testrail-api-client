@@ -73,15 +73,18 @@ export async function handleAttachmentDelete(ctx: HandlerContext): Promise<void>
 }
 
 /**
- * The deleted count from a bulk attachment delete. Advisory validation can
+ * The `deletedCount` output field of a bulk attachment delete. Advisory validation can
  * return any successful body, and the deletion has already happened, so a
  * malformed body omits the count instead of failing. The SDK throws for a
  * refusal body (`error`), so this function never receives one.
  */
-function deletedCount(result: unknown): unknown {
-    return typeof result === 'object' && result !== null
-        ? (result as { deleted_count?: unknown }).deleted_count
-        : undefined;
+function deletedCount(result: unknown): { deletedCount?: unknown } {
+    const count =
+        typeof result === 'object' && result !== null
+            ? (result as { deleted_count?: unknown }).deleted_count
+            : undefined;
+    // Omit the key, not only its value: table, csv, and yaml output list every own key.
+    return count === undefined ? {} : { deletedCount: count };
 }
 
 /** Delete all attachments of a run, its tests, and its results (TestRail 10.9+). */
@@ -91,7 +94,7 @@ export async function handleAttachmentDeleteForRun(ctx: HandlerContext): Promise
     await executeDestructive(ctx, {
         preview: () => ({ dryRun: true, action: 'attachment delete-for-run', runId, ...options, destructive: true }),
         call: () => ctx.client.attachments.deleteAttachmentsForRun(runId, options),
-        formatResult: (result) => ({ runId, deleted: true, deletedCount: deletedCount(result) }),
+        formatResult: (result) => ({ runId, deleted: true, ...deletedCount(result) }),
     });
 }
 
@@ -102,6 +105,6 @@ export async function handleAttachmentDeleteForPlan(ctx: HandlerContext): Promis
     await executeDestructive(ctx, {
         preview: () => ({ dryRun: true, action: 'attachment delete-for-plan', planId, ...options, destructive: true }),
         call: () => ctx.client.attachments.deleteAttachmentsForPlan(planId, options),
-        formatResult: (result) => ({ planId, deleted: true, deletedCount: deletedCount(result) }),
+        formatResult: (result) => ({ planId, deleted: true, ...deletedCount(result) }),
     });
 }

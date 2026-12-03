@@ -347,13 +347,17 @@ function parseCanonicalInteger(values: string[], name: string, allowZero: boolea
     return parsed;
 }
 
-/**
- * Extracts only validated continuation controls. The function intentionally
- * discards the host and path that the server returns. Domain adapters rebuild
- * their known endpoint.
- */
 function invalidContinuation(message: string, stats: CollectionStats): never {
     throw new TestRailPaginationError('invalid_continuation', message, stats.pagesFetched, stats.itemsFetched);
+}
+
+/** Percent-decodes `text`, or returns `undefined` for a malformed encoding. */
+function safeDecode(text: string): string | undefined {
+    try {
+        return decodeURIComponent(text);
+    } catch {
+        return undefined;
+    }
 }
 
 /**
@@ -385,15 +389,20 @@ function continuationValues(next: string, stats: CollectionStats): (name: string
     ];
     const controls = segments.map((segment) => {
         const separator = segment.indexOf('=');
-        const key = separator === -1 ? segment : segment.slice(0, separator);
-        const value = separator === -1 ? '' : segment.slice(separator + 1);
-        try {
-            return [decodeURIComponent(key), decodeURIComponent(value)] as const;
-        } catch {
-            return invalidContinuation('Pagination continuation link has a malformed percent-encoding', stats);
-        }
+        return separator === -1
+            ? ([segment, ''] as const)
+            : ([segment.slice(0, separator), segment.slice(separator + 1)] as const);
     });
-    return (name) => controls.filter(([key]) => key === name).map(([, value]) => value);
+    // Decode only the requested control. An echoed filter with a raw `%` must
+    // not stop pagination, because the callers discard every other control.
+    return (name) =>
+        controls
+            .filter(([key]) => safeDecode(key) === name)
+            .map(
+                ([, value]) =>
+                    safeDecode(value) ??
+                    invalidContinuation('Pagination continuation link has a malformed percent-encoding', stats),
+            );
 }
 
 /**

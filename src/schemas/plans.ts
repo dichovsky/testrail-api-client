@@ -223,7 +223,8 @@ export const UpdatePlanPayloadSchema = zObject({
 export type UpdatePlanPayload = z.infer<typeof UpdatePlanPayloadSchema>;
 
 // `rerun_plan` (TestRail 10.9+) creates a new plan from an existing plan. All
-// fields are optional.
+// fields are optional. Unlike `rerun_run`, the reference documents
+// `milestone_id` only as an integer, with no `null` to remove the milestone.
 export const RerunPlanPayloadSchema = zObject({
     name: z.string().optional(),
     milestone_id: z.number().optional(),

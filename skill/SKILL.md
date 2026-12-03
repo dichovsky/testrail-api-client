@@ -167,7 +167,7 @@ schemas:
 - {s: AddCasePayloadSchema, a: "case add", req: [title], opt: 10, ref: "./reference/payload-schemas.yaml#addcasepayloadschema"}
 - {s: AddCasesBulkPayloadSchema, a: "case add-bulk", container: array, item_req: [title], item_opt: 10, ref: "./reference/payload-schemas.yaml#addcasesbulkpayloadschema"}
 - {s: UpdateCasePayloadSchema, a: "case update", req: [], opt: 12, ref: "./reference/payload-schemas.yaml#updatecasepayloadschema"}
-- {s: UpdateCasesPayloadSchema, a: "case update-bulk", req: [case_ids], opt: 11, ref: "./reference/payload-schemas.yaml#updatecasespayloadschema"}
+- {s: UpdateCasesPayloadSchema, a: "case update-bulk", req: [case_ids], opt: 12, ref: "./reference/payload-schemas.yaml#updatecasespayloadschema"}
 - {s: DeleteCasesPayloadSchema, a: "case delete-bulk", req: [case_ids], opt: 0, ref: "./reference/payload-schemas.yaml#deletecasespayloadschema"}
 - {s: CopyCasesToSectionPayloadSchema, a: "case copy-to-section", req: [case_ids], opt: 0, ref: "./reference/payload-schemas.yaml#copycasestosectionpayloadschema"}
 - {s: MoveCasesToSectionPayloadSchema, a: "case move-to-section", req: [case_ids, suite_id], opt: 0, ref: "./reference/payload-schemas.yaml#movecasestosectionpayloadschema"}

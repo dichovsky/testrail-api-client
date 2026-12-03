@@ -68,7 +68,10 @@ function rejectRefusedDelete<T>(response: T, operation: string): T {
 
 // The refusal body is a documented outcome here, not a schema mismatch. Thus,
 // a strict mismatch hook does not hide the refusal as an indeterminate write.
-const BULK_DELETE_OUTCOME_SCHEMA = z.union([DeleteAttachmentsResponseSchema, z.object({ error: z.string() })]);
+const BULK_DELETE_OUTCOME_SCHEMA = z.union([
+    DeleteAttachmentsResponseSchema,
+    z.object({ error: z.string() }).passthrough(),
+]);
 
 type AttachmentPaginationArgs =
     | { readonly operation: 'get_attachments_for_case'; readonly caseId: number }

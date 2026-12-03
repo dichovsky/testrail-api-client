@@ -206,6 +206,12 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
             expect(JSON.parse(result.stdout)).toEqual({ runId: 42, deleted: true });
         });
 
+        it.each(['yaml', 'table', 'csv'])('omits a missing deleted count from --format %s output', async (format) => {
+            const result = await runCli(['attachment', 'delete-for-run', '42', '--yes', '--format', format], [null]);
+            expect(result.code).toBe(0);
+            expect(result.stdout).not.toContain('deletedCount');
+        });
+
         it('delete-for-plan --from-closed sends the closed-entity flag', async () => {
             const result = await runCli(
                 ['attachment', 'delete-for-plan', '7', '--from-closed', '--yes'],

@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "28ce014790a1056735df0285f0c4689d549a37b3dcd4f2a43be44ead5acfc558",
+  "sourceHash": "149f568aa5cd593e3de332f891e59290b88530b3c0b75e6a07ed2d4b62f93b96",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"
@@ -424,7 +424,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AttachmentModule",
       "kind": "class",
       "file": "src/modules/attachments.ts",
-      "line": 114,
+      "line": 117,
       "signature": "export class AttachmentModule",
       "typeOnly": true
     },
@@ -629,7 +629,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CopyCasesToSectionPayload",
       "kind": "type",
       "file": "src/schemas/cases.ts",
-      "line": 248,
+      "line": 250,
       "signature": "export type CopyCasesToSectionPayload = z.infer<typeof CopyCasesToSectionPayloadSchema>",
       "typeOnly": true
     },
@@ -637,7 +637,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CopyCasesToSectionPayloadSchema",
       "kind": "const",
       "file": "src/schemas/cases.ts",
-      "line": 244,
+      "line": 246,
       "signature": "export const CopyCasesToSectionPayloadSchema = zObject({ case_ids: z.array(z.number().int().positive()).min(1), })"
     },
     {
@@ -771,7 +771,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "DeleteCasesPayload",
       "kind": "type",
       "file": "src/schemas/cases.ts",
-      "line": 216,
+      "line": 218,
       "signature": "export type DeleteCasesPayload = z.infer<typeof DeleteCasesPayloadSchema>",
       "typeOnly": true
     },
@@ -779,7 +779,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "DeleteCasesPayloadSchema",
       "kind": "const",
       "file": "src/schemas/cases.ts",
-      "line": 208,
+      "line": 210,
       "signature": "export const DeleteCasesPayloadSchema = zObject({ case_ids: z.array(z.number().int().positive()).min(1), }).refine((body) => !Object.prototype.hasOwnProperty.call(body, 'soft'), { message: '`soft` is …"
     },
     {
@@ -1462,7 +1462,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "MoveCasesToSectionPayload",
       "kind": "type",
       "file": "src/schemas/cases.ts",
-      "line": 261,
+      "line": 263,
       "signature": "export type MoveCasesToSectionPayload = z.infer<typeof MoveCasesToSectionPayloadSchema>",
       "typeOnly": true
     },
@@ -1470,7 +1470,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "MoveCasesToSectionPayloadSchema",
       "kind": "const",
       "file": "src/schemas/cases.ts",
-      "line": 256,
+      "line": 258,
       "signature": "export const MoveCasesToSectionPayloadSchema = zObject({ case_ids: z.array(z.number().int().positive()).min(1), suite_id: z.number(), })"
     },
     {
@@ -1752,7 +1752,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "RerunPlanPayload",
       "kind": "type",
       "file": "src/schemas/plans.ts",
-      "line": 235,
+      "line": 236,
       "signature": "export type RerunPlanPayload = z.infer<typeof RerunPlanPayloadSchema>",
       "typeOnly": true
     },
@@ -1760,7 +1760,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "RerunPlanPayloadSchema",
       "kind": "const",
       "file": "src/schemas/plans.ts",
-      "line": 227,
+      "line": 228,
       "signature": "export const RerunPlanPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_assignees: z.boolean…"
     },
     {
@@ -1985,7 +1985,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "SoftDeletePreview",
       "kind": "type",
       "file": "src/schemas/cases.ts",
-      "line": 239,
+      "line": 241,
       "signature": "export type SoftDeletePreview = KnownResponse<typeof SoftDeletePreviewSchema>",
       "typeOnly": true
     },
@@ -1993,7 +1993,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "SoftDeletePreviewSchema",
       "kind": "const",
       "file": "src/schemas/cases.ts",
-      "line": 229,
+      "line": 231,
       "signature": "export const SoftDeletePreviewSchema = zObject({ affected_tests: z.number().nullish(), affected_cases: z.number().nullish(), affected_sections: z.number().nullish(), affected_runs: z.number().nullish(…"
     },
     {
@@ -2212,7 +2212,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "UpdateCasesPayload",
       "kind": "type",
       "file": "src/schemas/cases.ts",
-      "line": 199,
+      "line": 201,
       "signature": "export type UpdateCasesPayload = z.infer<typeof UpdateCasesPayloadSchema>",
       "typeOnly": true
     },
@@ -3778,19 +3778,19 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "function",
           "line": 81,
           "exported": false,
-          "signature": "function deletedCount(result: unknown): unknown"
+          "signature": "function deletedCount(result: unknown): { deletedCount?: unknown }"
         },
         {
           "name": "handleAttachmentDeleteForRun",
           "kind": "function",
-          "line": 88,
+          "line": 91,
           "exported": true,
           "signature": "export async function handleAttachmentDeleteForRun(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleAttachmentDeleteForPlan",
           "kind": "function",
-          "line": 99,
+          "line": 102,
           "exported": true,
           "signature": "export async function handleAttachmentDeleteForPlan(ctx: HandlerContext): Promise<void>"
         }
@@ -8834,133 +8834,133 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 71,
           "exported": false,
-          "signature": "const BULK_DELETE_OUTCOME_SCHEMA = z.union([DeleteAttachmentsResponseSchema, z.object({ error: z.string() })])"
+          "signature": "const BULK_DELETE_OUTCOME_SCHEMA = z.union([ DeleteAttachmentsResponseSchema, z.object({ error: z.string() }).passthrough(), ])"
         },
         {
           "name": "AttachmentPaginationArgs",
           "kind": "type",
-          "line": 73,
+          "line": 76,
           "exported": false,
           "signature": "type AttachmentPaginationArgs = | { readonly operation: 'get_attachments_for_case'; readonly caseId: number } | { readonly operation: 'get_attachments_for_run'; readonly runId: number } | { readonly o…"
         },
         {
           "name": "ATTACHMENTS_PAGINATION",
           "kind": "const",
-          "line": 79,
+          "line": 82,
           "exported": true,
           "signature": "export const ATTACHMENTS_PAGINATION = createPaginatedListExecutor< AttachmentPaginationArgs, GetCursorAttachmentsOptions, GetAllAttachmentsOptions, Attachment >({ operations: [ 'get_attachments_for_ca…"
         },
         {
           "name": "AttachmentModule",
           "kind": "class",
-          "line": 114,
+          "line": 117,
           "exported": true,
           "signature": "export class AttachmentModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 115
+              "line": 118
             },
             {
               "name": "getAttachmentsForCase",
               "kind": "method",
-              "line": 118
+              "line": 121
             },
             {
               "name": "getAttachmentsForCasePage",
               "kind": "method",
-              "line": 123
+              "line": 126
             },
             {
               "name": "getAllAttachmentsForCase",
               "kind": "method",
-              "line": 128
+              "line": 131
             },
             {
               "name": "getAttachmentsForRun",
               "kind": "method",
-              "line": 133
+              "line": 136
             },
             {
               "name": "getAttachmentsForRunPage",
               "kind": "method",
-              "line": 138
+              "line": 141
             },
             {
               "name": "getAllAttachmentsForRun",
               "kind": "method",
-              "line": 143
+              "line": 146
             },
             {
               "name": "getAttachmentsForTest",
               "kind": "method",
-              "line": 148
+              "line": 151
             },
             {
               "name": "getAttachmentsForPlan",
               "kind": "method",
-              "line": 158
+              "line": 161
             },
             {
               "name": "getAttachmentsForPlanPage",
               "kind": "method",
-              "line": 163
+              "line": 166
             },
             {
               "name": "getAllAttachmentsForPlan",
               "kind": "method",
-              "line": 168
+              "line": 171
             },
             {
               "name": "getAttachmentsForPlanEntry",
               "kind": "method",
-              "line": 183
+              "line": 186
             },
             {
               "name": "getAttachment",
               "kind": "method",
-              "line": 197
+              "line": 200
             },
             {
               "name": "addAttachmentToCase",
               "kind": "method",
-              "line": 207
+              "line": 210
             },
             {
               "name": "addAttachmentToResult",
               "kind": "method",
-              "line": 219
+              "line": 222
             },
             {
               "name": "addAttachmentToRun",
               "kind": "method",
-              "line": 231
+              "line": 234
             },
             {
               "name": "addAttachmentToPlan",
               "kind": "method",
-              "line": 243
+              "line": 246
             },
             {
               "name": "addAttachmentToPlanEntry",
               "kind": "method",
-              "line": 260
+              "line": 263
             },
             {
               "name": "deleteAttachment",
               "kind": "method",
-              "line": 278
+              "line": 281
             },
             {
               "name": "deleteAttachmentsForRun",
               "kind": "method",
-              "line": 294
+              "line": 297
             },
             {
               "name": "deleteAttachmentsForPlan",
               "kind": "method",
-              "line": 314
+              "line": 317
             }
           ]
         }
@@ -11953,84 +11953,91 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "invalidContinuation",
           "kind": "function",
-          "line": 355,
+          "line": 350,
           "exported": false,
           "signature": "function invalidContinuation(message: string, stats: CollectionStats): never"
         },
         {
+          "name": "safeDecode",
+          "kind": "function",
+          "line": 355,
+          "exported": false,
+          "signature": "function safeDecode(text: string): string | undefined"
+        },
+        {
           "name": "continuationValues",
           "kind": "function",
-          "line": 366,
+          "line": 370,
           "exported": false,
           "signature": "function continuationValues(next: string, stats: CollectionStats): (name: string) => string[]"
         },
         {
           "name": "parsePaginationContinuation",
           "kind": "function",
-          "line": 404,
+          "line": 413,
           "exported": true,
           "signature": "export function parsePaginationContinuation( next: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }, ): PaginationContinuation"
         },
         {
           "name": "parseCursorContinuation",
           "kind": "function",
-          "line": 423,
+          "line": 432,
           "exported": true,
           "signature": "export function parseCursorContinuation( next: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }, ): string"
         },
         {
           "name": "validatePositiveBound",
           "kind": "function",
-          "line": 445,
+          "line": 454,
           "exported": false,
           "signature": "function validatePositiveBound(value: number, name: string, maximum?: number): void"
         },
         {
           "name": "defaultWhenUndefined",
           "kind": "function",
-          "line": 452,
+          "line": 461,
           "exported": false,
           "signature": "function defaultWhenUndefined<T>(value: T | undefined, fallback: T): T"
         },
         {
           "name": "resolveCursorStart",
           "kind": "function",
-          "line": 463,
+          "line": 472,
           "exported": true,
           "signature": "export function resolveCursorStart( useCursor: unknown, cursor: unknown, offset: unknown, offsetName: string, ): string | null | undefined"
         },
         {
           "name": "resolveCollectionOptions",
           "kind": "function",
-          "line": 480,
+          "line": 489,
           "exported": false,
           "signature": "function resolveCollectionOptions<T>(options: CollectAllPagesOptions<T>): ResolvedCollectionOptions"
         },
         {
           "name": "serializedByteLength",
           "kind": "function",
-          "line": 505,
+          "line": 514,
           "exported": false,
           "signature": "function serializedByteLength(items: readonly unknown[], stats: CollectionStats): number"
         },
         {
           "name": "appendPageItems",
           "kind": "function",
-          "line": 513,
+          "line": 522,
           "exported": false,
           "signature": "function appendPageItems<T>(target: T[], pageItems: readonly T[]): void"
         },
         {
           "name": "policyError",
           "kind": "function",
-          "line": 517,
+          "line": 526,
           "exported": false,
           "signature": "function policyError( reason: PaginationErrorReason, message: string, stats: CollectionStats, context: Readonly<Record<string, string | number | boolean | null>> = {}, ): never"
         },
         {
           "name": "collectAllPages",
           "kind": "function",
-          "line": 532,
+          "line": 541,
           "exported": true,
           "signature": "export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Promise<T[]>"
         }
@@ -12581,63 +12588,63 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "UpdateCasesPayload",
           "kind": "type",
-          "line": 199,
+          "line": 201,
           "exported": true,
           "signature": "export type UpdateCasesPayload = z.infer<typeof UpdateCasesPayloadSchema>"
         },
         {
           "name": "DeleteCasesPayloadSchema",
           "kind": "const",
-          "line": 208,
+          "line": 210,
           "exported": true,
           "signature": "export const DeleteCasesPayloadSchema = zObject({ case_ids: z.array(z.number().int().positive()).min(1), }).refine((body) => !Object.prototype.hasOwnProperty.call(body, 'soft'), { message: '`soft` is …"
         },
         {
           "name": "DeleteCasesPayload",
           "kind": "type",
-          "line": 216,
+          "line": 218,
           "exported": true,
           "signature": "export type DeleteCasesPayload = z.infer<typeof DeleteCasesPayloadSchema>"
         },
         {
           "name": "SoftDeletePreviewSchema",
           "kind": "const",
-          "line": 229,
+          "line": 231,
           "exported": true,
           "signature": "export const SoftDeletePreviewSchema = zObject({ affected_tests: z.number().nullish(), affected_cases: z.number().nullish(), affected_sections: z.number().nullish(), affected_runs: z.number().nullish(…"
         },
         {
           "name": "SoftDeletePreview",
           "kind": "type",
-          "line": 239,
+          "line": 241,
           "exported": true,
           "signature": "export type SoftDeletePreview = KnownResponse<typeof SoftDeletePreviewSchema>"
         },
         {
           "name": "CopyCasesToSectionPayloadSchema",
           "kind": "const",
-          "line": 244,
+          "line": 246,
           "exported": true,
           "signature": "export const CopyCasesToSectionPayloadSchema = zObject({ case_ids: z.array(z.number().int().positive()).min(1), })"
         },
         {
           "name": "CopyCasesToSectionPayload",
           "kind": "type",
-          "line": 248,
+          "line": 250,
           "exported": true,
           "signature": "export type CopyCasesToSectionPayload = z.infer<typeof CopyCasesToSectionPayloadSchema>"
         },
         {
           "name": "MoveCasesToSectionPayloadSchema",
           "kind": "const",
-          "line": 256,
+          "line": 258,
           "exported": true,
           "signature": "export const MoveCasesToSectionPayloadSchema = zObject({ case_ids: z.array(z.number().int().positive()).min(1), suite_id: z.number(), })"
         },
         {
           "name": "MoveCasesToSectionPayload",
           "kind": "type",
-          "line": 261,
+          "line": 263,
           "exported": true,
           "signature": "export type MoveCasesToSectionPayload = z.infer<typeof MoveCasesToSectionPayloadSchema>"
         }
@@ -13389,14 +13396,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "RerunPlanPayloadSchema",
           "kind": "const",
-          "line": 227,
+          "line": 228,
           "exported": true,
           "signature": "export const RerunPlanPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_assignees: z.boolean…"
         },
         {
           "name": "RerunPlanPayload",
           "kind": "type",
-          "line": 235,
+          "line": 236,
           "exported": true,
           "signature": "export type RerunPlanPayload = z.infer<typeof RerunPlanPayloadSchema>"
         }

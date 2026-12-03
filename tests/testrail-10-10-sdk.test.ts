@@ -318,6 +318,13 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             }
         });
 
+        it('keeps every field of a refusal body on the error', async () => {
+            const detailed = { ...refused, code: 'closed_run' };
+            mockFetch.mockResolvedValueOnce(mockOk(detailed));
+            const error = await client.attachments.deleteAttachmentsForRun(42).catch((e: unknown) => e);
+            expect((error as TestRailApiError).response).toEqual(detailed);
+        });
+
         it('still reports a malformed bulk delete body to a strict hook', async () => {
             const strict = createClient({
                 onSchemaMismatch: ({ error }) => {

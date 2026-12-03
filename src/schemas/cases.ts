@@ -193,6 +193,8 @@ export const UpdateCasesPayloadSchema = zObject({
     refs: z.string().optional(),
     labels: z.array(z.union([z.number(), z.string()])).optional(),
     is_legacy: z.boolean().optional(),
+    // TestRail 10.9+, as on `UpdateCasePayloadSchema`.
+    version: z.union([z.string(), z.number()]).optional(),
     custom_fields: z.record(z.string(), z.unknown()).optional(),
 });
 

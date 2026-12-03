@@ -264,7 +264,7 @@ Reasons are `max_pages`, `max_items`, `max_duration`, `max_bytes`, `invalid_page
 Aggregate reads bypass cached pages, so that the client does not mix older cached responses with new requests.
 Pages from new requests do not guarantee a server-wide snapshot. Server data can change while the client collects pages.
 
-Supported resources include cases, case history, project BDDs, projects, suites, sections, plans, runs, tests, milestones, and three result lists.
+Supported resources include cases, case history, project BDDs, projects, suites, sections, plans, runs, tests, milestones, three result lists, and the test states of a run.
 They also include labels, shared steps and their history, case/run/plan attachments, datasets, variables, roles, groups, global users, and case statuses.
 
 Shared-step history, datasets, variables, roles, groups, and case statuses use pagination controls that the server supplies.

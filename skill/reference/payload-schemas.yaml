@@ -66,6 +66,7 @@ schemas:
       - "refs:string"
       - "labels:union[]"
       - "is_legacy:boolean"
+      - "version:union"
       - "custom_fields:Record<string, unknown>"
 
   DeleteCasesPayloadSchema:

@@ -350,7 +350,7 @@ continuations, non-progress, or exceeded bounds throw `TestRailPaginationError`.
 The 26 registered endpoints appear in the [SDK endpoint list](SDK.md#pagination),
 with their request-control exceptions. This set includes project BDDs, labels, and global users.
 `tests/pagination-descriptor-inventory.test.ts` compares the keys, response shapes,
-and 19/6 `requestControls` split with the endpoint inventory.
+and 20/6 `requestControls` split with the endpoint inventory.
 
 <a id="4-type-system--schemasts--typests"></a>
 

@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { TestRailPaginationError, TestRailValidationError, type TestRailClient } from '../src/client.js';
 import { MAX_PAGINATION_CURSOR_LENGTH } from '../src/constants.js';
-import { decodePage, parseCursorContinuation, validatePaginationCursor } from '../src/pagination.js';
+import {
+    decodePage,
+    parseCursorContinuation,
+    parsePaginationContinuation,
+    validatePaginationCursor,
+} from '../src/pagination.js';
 import type { Case, CaseCompact, RunCompact } from '../src/index.js';
 import type { SchemaMismatch } from '../src/types.js';
 import { createClient, mockOk, MOCK_CASE, MOCK_RUN } from './helpers.js';
@@ -61,6 +66,22 @@ describe('cursor decoding and continuation', () => {
 
     it('rejects a continuation link with a malformed percent-encoding', () => {
         expect(() => parseCursorContinuation('/api/v2/get_runs/1&cursor=%E0%A4%A')).toThrow(
+            expect.objectContaining({ reason: 'invalid_continuation' }) as Error,
+        );
+    });
+
+    it('ignores a malformed percent-encoding outside the requested controls', () => {
+        expect(parseCursorContinuation(`/api/v2/get_runs/1&filter=100%&cursor=${CURSOR_B}`)).toBe(CURSOR_B);
+        expect(parsePaginationContinuation('/api/v2/get_cases/1&filter=100%&limit=250&offset=250')).toEqual({
+            offset: 250,
+            limit: 250,
+        });
+        expect(parsePaginationContinuation('/api/v2/get_cases/1&fil%ZZter=x&offset=0')).toEqual({
+            offset: 0,
+            limit: undefined,
+        });
+        expect(parsePaginationContinuation('/api/v2/get_cases/1&off%73et=5')).toEqual({ offset: 5, limit: undefined });
+        expect(() => parsePaginationContinuation('/api/v2/get_cases/1&offset=%ZZ')).toThrow(
             expect.objectContaining({ reason: 'invalid_continuation' }) as Error,
         );
     });
