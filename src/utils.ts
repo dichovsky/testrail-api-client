@@ -59,6 +59,6 @@ export function serializeIdFilter(
         throw new TestRailValidationError(`${name} must be a positive integer or a list of positive integers`);
     }
     // `for...of` visits holes as `undefined`, which validateId rejects.
-    for (const id of value as readonly unknown[]) validateId(id as number, name);
+    for (const id of value as readonly unknown[]) validateId(id, name);
     return value.length > 0 ? value.join(',') : undefined;
 }

@@ -1667,6 +1667,42 @@ describe('TestRailClient', () => {
         });
     });
 
+    describe('Missing write payloads', () => {
+        // A JS caller can omit the payload. The method must reject it as invalid
+        // input before any request, not crash with a bare TypeError.
+        it.each([
+            ['cases.updateCases', (c: TestRailClient, p: never) => c.cases.updateCases(1, p)],
+            ['cases.deleteCases', (c: TestRailClient, p: never) => c.cases.deleteCases(1, 1, p)],
+            ['cases.copyCasesToSection', (c: TestRailClient, p: never) => c.cases.copyCasesToSection(1, p)],
+            ['cases.moveCasesToSection', (c: TestRailClient, p: never) => c.cases.moveCasesToSection(1, p)],
+            ['tests.updateTests', (c: TestRailClient, p: never) => c.tests.updateTests(p)],
+            ['labels.updateLabel', (c: TestRailClient, p: never) => c.labels.updateLabel(1, p)],
+            ['labels.deleteLabels', (c: TestRailClient, p: never) => c.labels.deleteLabels(p)],
+            ['results.editResult', (c: TestRailClient, p: never) => c.results.editResult(1, p)],
+        ])('%s rejects a missing payload before any request', async (_name, call) => {
+            for (const payload of [undefined, null]) {
+                await expect(call(client, payload as never)).rejects.toThrow(TestRailValidationError);
+            }
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+
+        // `Object.values` of a string or an array is non-empty, so a plain
+        // emptiness check alone would send these to the server.
+        it.each(['abc', [1]])('results.editResult rejects the non-object payload %j', async (payload) => {
+            await expect(client.results.editResult(1, payload as never)).rejects.toThrow(
+                'At least one result field is required',
+            );
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+
+        it.each([undefined, null])('cases.getCaseTitles rejects a missing ID list (%s)', async (caseIds) => {
+            await expect(client.cases.getCaseTitles(caseIds as never)).rejects.toThrow(
+                'caseIds must contain at least one positive integer',
+            );
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+    });
+
     describe('Plans', () => {
         it('should get plan by ID', async () => {
             const mockPlan: Plan = {

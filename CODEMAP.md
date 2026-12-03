@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "a5cd61bc717bda6f74d51ee8ee9195b92a7a4d0c5ef86d0c75fcc8b2cc2cfaeb",
+  "sourceHash": "73db75f8ee99e1912e487598d7dea2bb3b12090ff1806795fbafb73b283ba13a",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"
@@ -13535,14 +13535,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "function",
           "line": 35,
           "exported": true,
-          "signature": "export function validateId(id: number, name: string): void"
+          "signature": "export function validateId(id: unknown, name: string): void"
         },
         {
           "name": "validateIdList",
           "kind": "function",
           "line": 45,
           "exported": true,
-          "signature": "export function validateIdList(ids: readonly number[], name: string): void"
+          "signature": "export function validateIdList(ids: unknown, name: string): void"
         },
         {
           "name": "validateTimestamp",
