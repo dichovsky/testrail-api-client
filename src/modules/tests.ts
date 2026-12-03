@@ -130,7 +130,7 @@ export class TestModule {
      * @testrail POST update_tests
      */
     async updateTests(payload: UpdateTestsLabelsPayload): Promise<UpdateTestsResponse> {
-        validateIdList(payload.test_ids, 'testIds');
+        validateIdList((payload as { test_ids?: number[] } | undefined)?.test_ids, 'testIds');
         return this.client.request<UpdateTestsResponse>({
             method: 'POST',
             endpoint: 'update_tests',

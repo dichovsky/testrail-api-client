@@ -33,10 +33,10 @@ describe('validation', () => {
             expect(() => validateId(Number.POSITIVE_INFINITY, 'caseId')).toThrow(TestRailValidationError);
         });
 
-        it('rejects non-numbers when passed via unsafe cast', () => {
-            expect(() => validateId('1' as unknown as number, 'caseId')).toThrow(TestRailValidationError);
-            expect(() => validateId(null as unknown as number, 'caseId')).toThrow(TestRailValidationError);
-            expect(() => validateId(undefined as unknown as number, 'caseId')).toThrow(TestRailValidationError);
+        it('rejects non-numbers', () => {
+            expect(() => validateId('1', 'caseId')).toThrow(TestRailValidationError);
+            expect(() => validateId(null, 'caseId')).toThrow(TestRailValidationError);
+            expect(() => validateId(undefined, 'caseId')).toThrow(TestRailValidationError);
         });
 
         it('uses the supplied name in the error message', () => {
@@ -59,8 +59,8 @@ describe('validation', () => {
 
         it('rejects an empty list and a non-array', () => {
             expect(() => validateIdList([], 'caseIds')).toThrow('caseIds must contain at least one positive integer');
-            expect(() => validateIdList(undefined as unknown as number[], 'caseIds')).toThrow(TestRailValidationError);
-            expect(() => validateIdList(5 as unknown as number[], 'caseIds')).toThrow(TestRailValidationError);
+            expect(() => validateIdList(undefined, 'caseIds')).toThrow(TestRailValidationError);
+            expect(() => validateIdList(5, 'caseIds')).toThrow(TestRailValidationError);
         });
 
         it('names the failing index', () => {

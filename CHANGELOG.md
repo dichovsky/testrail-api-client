@@ -42,6 +42,10 @@ See the [TestRail 10.8-10.10 update](docs/TESTRAIL-10.7.0-COMPATIBILITY.md#testr
 - An SDK request now copies its JSON body before it starts, so a caller that changes the payload object after the call does not change what TestRail receives.
 - **`attachments.deleteAttachment()` now throws `TestRailApiError` when TestRail refuses the delete** with HTTP 200 and an `error` body, for example on a closed run. Before, it reported success although TestRail deleted nothing. `attachment delete` now exits 1 in that case.
 
+### Fixed
+
+- **SDK write methods reject a missing payload with `TestRailValidationError`.** `cases.updateCases()`, `cases.deleteCases()`, `cases.copyCasesToSection()`, `cases.moveCasesToSection()`, `tests.updateTests()`, `labels.updateLabel()`, `labels.deleteLabels()`, and `results.editResult()` threw a bare `TypeError` when a JavaScript caller passed no payload. They now throw `TestRailValidationError` before any request. `results.editResult()` also rejects a string or array payload, and `cases.getCaseTitles()` rejects a missing ID list.
+
 ### Compatibility
 
 - **`Page<T>` has a third kind, `cursor`.** Only requests with `useCursor` or `cursor` return it. Code with an exhaustive `switch` on `page.kind` must handle `'cursor'` to compile.

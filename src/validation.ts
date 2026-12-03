@@ -37,7 +37,7 @@ export function validateTimeout(ms: number): void {
  * Validates that an ID is a positive integer.
  * @throws {TestRailValidationError} When ID is invalid
  */
-export function validateId(id: number, name: string): void {
+export function validateId(id: unknown, name: string): void {
     if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) {
         throw new TestRailValidationError(`${name} must be a positive integer`);
     }
@@ -47,13 +47,13 @@ export function validateId(id: number, name: string): void {
  * Validates a body-carried ID list: a non-empty array of positive integers.
  * @throws {TestRailValidationError} When the list is not an array, is empty, or holds an invalid ID
  */
-export function validateIdList(ids: readonly number[], name: string): void {
+export function validateIdList(ids: unknown, name: string): void {
     if (!Array.isArray(ids) || ids.length === 0) {
         throw new TestRailValidationError(`${name} must contain at least one positive integer`);
     }
     // `entries()` visits holes as `undefined`, which validateId rejects;
     // `forEach` would skip them and let a sparse list reach the wire as null.
-    for (const [index, id] of (ids as readonly unknown[]).entries()) validateId(id as number, `${name}[${index}]`);
+    for (const [index, id] of (ids as readonly unknown[]).entries()) validateId(id, `${name}[${index}]`);
 }
 
 /**

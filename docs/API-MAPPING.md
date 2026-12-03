@@ -270,7 +270,7 @@ This coverage table maps every TestRail API endpoint to its client method, CLI a
 | [`POST add_results/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResults`](../src/modules/results.ts#L388) | `result add-bulk-by-test` | [recipe #53](../skill/reference/recipes.md#53-record-multiple-results-for-tests-in-one-api-call) |
 | [`POST add_results_for_cases/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`addResultsForCases`](../src/modules/results.ts#L377) | `result add-bulk` | [recipe #12](../skill/reference/recipes.md#12-publish-bulk-results-from-a-ci-run) |
 | [`POST edit_result/{result_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`editResult`](../src/modules/results.ts#L402) | `result edit` | [recipe #24](../skill/reference/recipes.md#24-results-pipeline--choosing-per-test-vs-per-case-vs-bulk-endpoints) |
-| [`POST update_results/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateResults`](../src/modules/results.ts#L436) | `result update-bulk` | [recipe #61](../skill/reference/recipes.md#61-update-many-results-and-read-the-latest-test-states) |
+| [`POST update_results/{run_id}`](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference) | [`updateResults`](../src/modules/results.ts#L444) | `result update-bulk` | [recipe #61](../skill/reference/recipes.md#61-update-many-results-and-read-the-latest-test-states) |
 
 ## Roles
 

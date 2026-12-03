@@ -401,7 +401,15 @@ export class ResultModule {
      */
     async editResult(resultId: number, payload: EditResultPayload): Promise<Result> {
         validateId(resultId, 'resultId');
-        if (!Object.values(payload).some((value) => value !== undefined)) {
+        const fields: unknown = payload;
+        // A JS caller can pass a string or an array, whose `Object.values` are
+        // characters or elements; only a plain object carries result fields.
+        if (
+            typeof fields !== 'object' ||
+            fields === null ||
+            Array.isArray(fields) ||
+            !Object.values(fields).some((value) => value !== undefined)
+        ) {
             throw new TestRailValidationError('At least one result field is required');
         }
         return this.client.request<Result>({
@@ -440,10 +448,7 @@ export class ResultModule {
             throw new TestRailValidationError('results must contain at least one result update');
         }
         for (const [index, entry] of (results as readonly unknown[]).entries()) {
-            validateId(
-                (entry as { result_id?: number } | undefined)?.result_id as number,
-                `results[${index}].result_id`,
-            );
+            validateId((entry as { result_id?: number } | undefined)?.result_id, `results[${index}].result_id`);
         }
         const raw = await this.client.request<unknown>({
             method: 'POST',
