@@ -223,6 +223,10 @@ describe('CLI pagination modes', () => {
         });
     });
 
+    it('rejects a --cursor flag without a string value', () => {
+        expect(() => parseCliPagination({ page: true, cursor: true })).toThrow('--cursor requires a value.');
+    });
+
     it('dispatches from the normalized pagination mode', async () => {
         let value: unknown;
         const ctx = {

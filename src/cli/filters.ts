@@ -1,3 +1,4 @@
+import { FIELD_NAME_PATTERN } from '../constants.js';
 import { IdParseError, parseId, parseIdList } from './ids.js';
 
 /** Parse an optional positive integer flag without silently dropping bad input. */
@@ -52,7 +53,7 @@ export function parseOptionalView(raw: string | undefined): 'compact' | 'full' |
 export function parseOptionalFields(raw: string | undefined): string[] | undefined {
     if (raw === undefined) return undefined;
     const fields = raw.split(',').map((value) => value.trim());
-    if (fields.some((value) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(value))) {
+    if (fields.some((value) => !FIELD_NAME_PATTERN.test(value))) {
         throw new IdParseError('--fields must be a comma-separated list of field names, for example id,title');
     }
     return fields;

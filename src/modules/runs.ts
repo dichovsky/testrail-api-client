@@ -155,7 +155,7 @@ export class RunModule {
      */
     async addCasesToRun(runId: number, payload: AddCasesToRunPayload): Promise<Run> {
         validateId(runId, 'runId');
-        validateIdList(payload.case_ids, 'caseIds');
+        validateIdList((payload as { case_ids?: number[] } | undefined)?.case_ids as number[], 'caseIds');
         return this.client.request<Run>({
             method: 'POST',
             endpoint: `add_cases_to_run/${runId}`,

@@ -225,7 +225,7 @@ If the server state is unknown, examine it before you start another report or re
 
 ## Pagination
 
-The SDK has three methods for each of the 25 paginated endpoints:
+The SDK has three methods for each of the 26 paginated endpoints:
 
 | Need                            | SDK method   | Returns                 | Requests              |
 | ------------------------------- | ------------ | ----------------------- | --------------------- |

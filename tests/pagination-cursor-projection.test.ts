@@ -53,6 +53,11 @@ describe('cursor decoding and continuation', () => {
             kind: 'cursor',
             nextCursor: null,
         });
+        // A null collection is an empty cursor page, as on offset pages.
+        expect(decodePage('runs', { ...cursorPage('runs', [], null), runs: null }, undefined, 'cursor')).toMatchObject({
+            kind: 'cursor',
+            items: [],
+        });
         expect(decodePage('runs', offsetPage('runs', []), undefined, 'cursor')).toMatchObject({ kind: 'envelope' });
         // Offset mode keeps requiring the offset.
         expect(() => decodePage('runs', cursorPage('runs', [], null))).toThrow(TestRailPaginationError);

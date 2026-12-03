@@ -117,6 +117,24 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
             expect(JSON.parse(result.stdout)).toEqual([MOCK_RESULT]);
         });
 
+        it('result test-states prints the items of one response, or one page with --page', async () => {
+            const items = await runCli(
+                ['result', 'test-states', '--run-id', '9', '--limit', '5'],
+                [envelope('results', [MOCK_RESULT])],
+            );
+            expect(items.code).toBe(0);
+            expect(sentEndpoint()).toBe('get_test_states_for_run/9&limit=5');
+            expect(JSON.parse(items.stdout)).toEqual([MOCK_RESULT]);
+
+            const page = await runCli(
+                ['result', 'test-states', '--run-id', '9', '--page', '--offset', '5'],
+                [envelope('results', [MOCK_RESULT])],
+            );
+            expect(page.code).toBe(0);
+            expect(sentEndpoint()).toBe('get_test_states_for_run/9&offset=5');
+            expect(JSON.parse(page.stdout)).toMatchObject({ kind: 'envelope', items: [MOCK_RESULT] });
+        });
+
         it('result update-bulk posts the results envelope to update_results/{run_id} and prints the results', async () => {
             const updated = [{ ...MOCK_RESULT, id: 101, status_id: 1 }];
             const data = '{"results":[{"result_id":101,"status_id":1}]}';
@@ -231,6 +249,14 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
                 action: 'attachment delete-for-run',
                 runId: 42,
                 deleteAttachmentsFromClosed: true,
+                destructive: true,
+            });
+            const planPreview = await runCli(['attachment', 'delete-for-plan', '7', '--dry-run']);
+            expect(planPreview.code).toBe(0);
+            expect(JSON.parse(planPreview.stdout)).toEqual({
+                dryRun: true,
+                action: 'attachment delete-for-plan',
+                planId: 7,
                 destructive: true,
             });
 

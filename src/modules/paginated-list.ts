@@ -10,6 +10,7 @@ import {
     type PaginationRequest,
     type PaginationSafetyOptions,
 } from '../pagination.js';
+import { FIELD_NAME_PATTERN } from '../constants.js';
 import { buildEndpoint } from '../url.js';
 import { validatePaginationParams } from '../validation.js';
 import { TestRailValidationError } from '../errors.js';
@@ -50,8 +51,6 @@ export type PaginatedProjection = 'full' | 'compact' | 'fields';
 
 /** A field-selected row has only the fields that the caller named. */
 const FIELD_SELECTED_ROW_SCHEMA = z.object({}).passthrough();
-
-const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
 
 /** The `view` and `fields` query parameters of one list read, and the row shape that they select. */
 export interface PreparedProjection {

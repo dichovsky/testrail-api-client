@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TestRailClientCore } from '../client-core.js';
-import { HTTP_OK_STATUS } from '../constants.js';
+import { HTTP_OK_STATUS, MAX_REFUSAL_REASON_CHARS } from '../constants.js';
 import type { Attachment, UploadFileInput } from '../types.js';
 import { AttachmentSchema, DeleteAttachmentsResponseSchema, type DeleteAttachmentsResponse } from '../schemas.js';
 import { TestRailApiError, TestRailValidationError } from '../errors.js';
@@ -61,7 +61,9 @@ function deleteAttachmentsBody(options: DeleteAttachmentsOptions | undefined): {
 function rejectRefusedDelete<T>(response: T, operation: string): T {
     const error: unknown = (response as { error?: unknown } | null | undefined)?.error;
     if (typeof error === 'string') {
-        throw new TestRailApiError(HTTP_OK_STATUS, `${operation} was refused: ${error}`, response);
+        // The message keeps a bounded reason; the full body stays in `response`.
+        const reason = error.length > MAX_REFUSAL_REASON_CHARS ? `${error.slice(0, MAX_REFUSAL_REASON_CHARS)}…` : error;
+        throw new TestRailApiError(HTTP_OK_STATUS, `${operation} was refused: ${reason}`, response);
     }
     return response;
 }

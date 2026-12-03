@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestRailApiError, TestRailValidationError, type TestRailClient } from '../src/client.js';
+import { MAX_REFUSAL_REASON_CHARS } from '../src/constants.js';
 import { handleZodError } from '../src/errors.js';
 import { CaseSchema, RunSchema } from '../src/schemas.js';
 import { createClient, mockEmpty, mockOk, MOCK_CASE, MOCK_PLAN, MOCK_RESULT, MOCK_RUN } from './helpers.js';
@@ -217,6 +218,7 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             ['addCasesToRun run ID', (c: TestRailClient) => c.runs.addCasesToRun(0, { case_ids: [1] })],
             ['addCasesToRun empty list', (c: TestRailClient) => c.runs.addCasesToRun(1, { case_ids: [] })],
             ['addCasesToRun bad ID', (c: TestRailClient) => c.runs.addCasesToRun(1, { case_ids: [1, 0] })],
+            ['addCasesToRun missing payload', (c: TestRailClient) => c.runs.addCasesToRun(1, undefined as never)],
         ])('rejects an invalid %s before any request', async (_name, call) => {
             await expect(call(client)).rejects.toThrow(TestRailValidationError);
             expect(mockFetch).not.toHaveBeenCalled();
@@ -323,6 +325,22 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             mockFetch.mockResolvedValueOnce(mockOk(detailed));
             const error = await client.attachments.deleteAttachmentsForRun(42).catch((e: unknown) => e);
             expect((error as TestRailApiError).response).toEqual(detailed);
+        });
+
+        it('caps the server reason in the message and keeps the full body in response', async () => {
+            const long = { error: 'x'.repeat(MAX_REFUSAL_REASON_CHARS + 50) };
+            mockFetch.mockResolvedValueOnce(mockOk(long));
+            const error = (await client.attachments.deleteAttachment(5).catch((e: unknown) => e)) as TestRailApiError;
+            expect(error.message).toContain(`was refused: ${'x'.repeat(MAX_REFUSAL_REASON_CHARS)}…`);
+            expect(error.message).not.toContain('x'.repeat(MAX_REFUSAL_REASON_CHARS + 1));
+            expect(error.response).toEqual(long);
+        });
+
+        it('keeps a reason of exactly the cap length without an ellipsis', async () => {
+            const exact = 'x'.repeat(MAX_REFUSAL_REASON_CHARS);
+            mockFetch.mockResolvedValueOnce(mockOk({ error: exact }));
+            const error = (await client.attachments.deleteAttachment(5).catch((e: unknown) => e)) as TestRailApiError;
+            expect(error.message.endsWith(`was refused: ${exact}`)).toBe(true);
         });
 
         it('still reports a malformed bulk delete body to a strict hook', async () => {

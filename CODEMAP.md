@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "149f568aa5cd593e3de332f891e59290b88530b3c0b75e6a07ed2d4b62f93b96",
+  "sourceHash": "a6d6a537eb93a1db107a7590ef1cb1796d32af5f70c0995f7ecde791fbdcff60",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"
@@ -424,7 +424,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AttachmentModule",
       "kind": "class",
       "file": "src/modules/attachments.ts",
-      "line": 117,
+      "line": 119,
       "signature": "export class AttachmentModule",
       "typeOnly": true
     },
@@ -710,14 +710,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "DEFAULT_MAX_ITEMS",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 77,
+      "line": 90,
       "signature": "export const DEFAULT_MAX_ITEMS = 25_000"
     },
     {
       "name": "DEFAULT_MAX_PAGES",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 76,
+      "line": 89,
       "signature": "export const DEFAULT_MAX_PAGES = 100",
       "jsdoc": "Defaults and hard bounds for bounded multi-page aggregation."
     },
@@ -725,14 +725,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "DEFAULT_MAX_PAGINATION_BYTES",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 79,
+      "line": 92,
       "signature": "export const DEFAULT_MAX_PAGINATION_BYTES = 100 * 1024 * 1024"
     },
     {
       "name": "DEFAULT_MAX_PAGINATION_DURATION_MS",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 78,
+      "line": 91,
       "signature": "export const DEFAULT_MAX_PAGINATION_DURATION_MS = MAX_TIMEOUT_MS"
     },
     {
@@ -1393,7 +1393,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "MAX_PAGINATION_BYTES",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 80,
+      "line": 93,
       "signature": "export const MAX_PAGINATION_BYTES = 1024 * 1024 * 1024"
     },
     {
@@ -3376,6 +3376,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     {
       "path": "src/cli/filters.ts",
       "imports": [
+        "../constants.js",
         "./ids.js"
       ],
       "reExports": [],
@@ -3383,70 +3384,70 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "parseOptionalId",
           "kind": "function",
-          "line": 4,
+          "line": 5,
           "exported": true,
           "signature": "export function parseOptionalId(raw: string | undefined, name: string): number | undefined"
         },
         {
           "name": "parseOptionalIdList",
           "kind": "function",
-          "line": 9,
+          "line": 10,
           "exported": true,
           "signature": "export function parseOptionalIdList(raw: string | undefined, name: string): number[] | undefined"
         },
         {
           "name": "parseOptionalBoolean",
           "kind": "function",
-          "line": 14,
+          "line": 15,
           "exported": true,
           "signature": "export function parseOptionalBoolean(raw: string | undefined, name: string): boolean | undefined"
         },
         {
           "name": "parseOptionalRefs",
           "kind": "function",
-          "line": 26,
+          "line": 27,
           "exported": true,
           "signature": "export function parseOptionalRefs(raw: string | undefined, name = '--refs'): string | readonly string[] | undefined"
         },
         {
           "name": "parseOptionalSingleRef",
           "kind": "function",
-          "line": 36,
+          "line": 37,
           "exported": true,
           "signature": "export function parseOptionalSingleRef(raw: string | undefined, name = '--refs'): string | undefined"
         },
         {
           "name": "parseOptionalView",
           "kind": "function",
-          "line": 45,
+          "line": 46,
           "exported": true,
           "signature": "export function parseOptionalView(raw: string | undefined): 'compact' | 'full' | undefined"
         },
         {
           "name": "parseOptionalFields",
           "kind": "function",
-          "line": 52,
+          "line": 53,
           "exported": true,
           "signature": "export function parseOptionalFields(raw: string | undefined): string[] | undefined"
         },
         {
           "name": "parseListView",
           "kind": "function",
-          "line": 62,
+          "line": 63,
           "exported": true,
           "signature": "export function parseListView(args: { readonly view?: string }): { view?: 'compact' | 'full' }"
         },
         {
           "name": "parseListFields",
           "kind": "function",
-          "line": 68,
+          "line": 69,
           "exported": true,
           "signature": "export function parseListFields(args: { readonly fields?: string }): { fields?: string[] }"
         },
         {
           "name": "parseListProjection",
           "kind": "function",
-          "line": 77,
+          "line": 78,
           "exported": true,
           "signature": "export function parseListProjection(args: { readonly view?: string; readonly fields?: string }): { view?: 'compact' | 'full'; fields?: string[]; }"
         }
@@ -8347,205 +8348,219 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "signature": "export const MAX_PAGINATION_CURSOR_LENGTH = 2048"
         },
         {
+          "name": "FIELD_NAME_PATTERN",
+          "kind": "const",
+          "line": 79,
+          "exported": true,
+          "signature": "export const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/"
+        },
+        {
+          "name": "MAX_REFUSAL_REASON_CHARS",
+          "kind": "const",
+          "line": 86,
+          "exported": true,
+          "signature": "export const MAX_REFUSAL_REASON_CHARS = 200"
+        },
+        {
           "name": "DEFAULT_MAX_PAGES",
           "kind": "const",
-          "line": 76,
+          "line": 89,
           "exported": true,
           "signature": "export const DEFAULT_MAX_PAGES = 100"
         },
         {
           "name": "DEFAULT_MAX_ITEMS",
           "kind": "const",
-          "line": 77,
+          "line": 90,
           "exported": true,
           "signature": "export const DEFAULT_MAX_ITEMS = 25_000"
         },
         {
           "name": "DEFAULT_MAX_PAGINATION_DURATION_MS",
           "kind": "const",
-          "line": 78,
+          "line": 91,
           "exported": true,
           "signature": "export const DEFAULT_MAX_PAGINATION_DURATION_MS = MAX_TIMEOUT_MS"
         },
         {
           "name": "DEFAULT_MAX_PAGINATION_BYTES",
           "kind": "const",
-          "line": 79,
+          "line": 92,
           "exported": true,
           "signature": "export const DEFAULT_MAX_PAGINATION_BYTES = 100 * 1024 * 1024"
         },
         {
           "name": "MAX_PAGINATION_BYTES",
           "kind": "const",
-          "line": 80,
+          "line": 93,
           "exported": true,
           "signature": "export const MAX_PAGINATION_BYTES = 1024 * 1024 * 1024"
         },
         {
           "name": "DEFAULT_MAX_JSON_RESPONSE_BYTES",
           "kind": "const",
-          "line": 106,
+          "line": 119,
           "exported": true,
           "signature": "export const DEFAULT_MAX_JSON_RESPONSE_BYTES = 10 * 1024 * 1024"
         },
         {
           "name": "DEFAULT_MAX_BINARY_RESPONSE_BYTES",
           "kind": "const",
-          "line": 107,
+          "line": 120,
           "exported": true,
           "signature": "export const DEFAULT_MAX_BINARY_RESPONSE_BYTES = 100 * 1024 * 1024"
         },
         {
           "name": "MAX_RESPONSE_BYTES_LIMIT",
           "kind": "const",
-          "line": 108,
+          "line": 121,
           "exported": true,
           "signature": "export const MAX_RESPONSE_BYTES_LIMIT = 1024 * 1024 * 1024"
         },
         {
           "name": "MAX_DATA_FILE_BYTES",
           "kind": "const",
-          "line": 118,
+          "line": 131,
           "exported": true,
           "signature": "export const MAX_DATA_FILE_BYTES = 1_048_576"
         },
         {
           "name": "MAX_STDIN_BYTES",
           "kind": "const",
-          "line": 132,
+          "line": 145,
           "exported": true,
           "signature": "export const MAX_STDIN_BYTES = 1024 * 1024"
         },
         {
           "name": "MAX_CLI_SCHEMA_MISMATCH_WARNINGS",
           "kind": "const",
-          "line": 135,
+          "line": 148,
           "exported": true,
           "signature": "export const MAX_CLI_SCHEMA_MISMATCH_WARNINGS = 10"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_INPUT_BYTES",
           "kind": "const",
-          "line": 138,
+          "line": 151,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_INPUT_BYTES = 64 * 1024"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_OUTPUT_BYTES",
           "kind": "const",
-          "line": 139,
+          "line": 152,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_OUTPUT_BYTES = 16 * 1024"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_CREDENTIAL_CHARS",
           "kind": "const",
-          "line": 140,
+          "line": 153,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_CREDENTIAL_CHARS = 4096"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_MESSAGE_CHARS",
           "kind": "const",
-          "line": 141,
+          "line": 154,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_MESSAGE_CHARS = 2048"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_NODES",
           "kind": "const",
-          "line": 142,
+          "line": 155,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_NODES = 128"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_DEPTH",
           "kind": "const",
-          "line": 143,
+          "line": 156,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_DEPTH = 6"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_DECODE_PASSES",
           "kind": "const",
-          "line": 144,
+          "line": 157,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_DECODE_PASSES = 3"
         },
         {
           "name": "CLI_DIAGNOSTIC_FILE_MODE",
           "kind": "const",
-          "line": 145,
+          "line": 158,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_FILE_MODE = 0o600"
         },
         {
           "name": "CLI_DIAGNOSTIC_DIRECTORY_MODE",
           "kind": "const",
-          "line": 146,
+          "line": 159,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_DIRECTORY_MODE = 0o700"
         },
         {
           "name": "CLI_DIAGNOSTIC_PERMISSION_MASK",
           "kind": "const",
-          "line": 147,
+          "line": 160,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_PERMISSION_MASK = 0o777"
         },
         {
           "name": "CLI_DIAGNOSTIC_ACL_TIMEOUT_MS",
           "kind": "const",
-          "line": 149,
+          "line": 162,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_ACL_TIMEOUT_MS = 1000"
         },
         {
           "name": "MULTIPART_FIELD_NAME",
           "kind": "const",
-          "line": 161,
+          "line": 174,
           "exported": true,
           "signature": "export const MULTIPART_FIELD_NAME = 'attachment'"
         },
         {
           "name": "MAX_STDIN_UPLOAD_BYTES",
           "kind": "const",
-          "line": 179,
+          "line": 192,
           "exported": true,
           "signature": "export const MAX_STDIN_UPLOAD_BYTES = 100 * 1024 * 1024"
         },
         {
           "name": "STDIN_READ_TIMEOUT_MS",
           "kind": "const",
-          "line": 194,
+          "line": 207,
           "exported": true,
           "signature": "export const STDIN_READ_TIMEOUT_MS = 30000"
         },
         {
           "name": "STDIN_FD",
           "kind": "const",
-          "line": 197,
+          "line": 210,
           "exported": true,
           "signature": "export const STDIN_FD = 0"
         },
         {
           "name": "STDIN_RETRY_INTERVAL_MS",
           "kind": "const",
-          "line": 204,
+          "line": 217,
           "exported": true,
           "signature": "export const STDIN_RETRY_INTERVAL_MS = 10"
         },
         {
           "name": "YAML_INDENT_SPACES",
           "kind": "const",
-          "line": 212,
+          "line": 225,
           "exported": true,
           "signature": "export const YAML_INDENT_SPACES = 2"
         },
         {
           "name": "DEFAULT_TRANSPORT_IDLE_TIMEOUT_MS",
           "kind": "const",
-          "line": 215,
+          "line": 228,
           "exported": true,
           "signature": "export const DEFAULT_TRANSPORT_IDLE_TIMEOUT_MS = 5_000"
         }
@@ -8832,135 +8847,135 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "BULK_DELETE_OUTCOME_SCHEMA",
           "kind": "const",
-          "line": 71,
+          "line": 73,
           "exported": false,
           "signature": "const BULK_DELETE_OUTCOME_SCHEMA = z.union([ DeleteAttachmentsResponseSchema, z.object({ error: z.string() }).passthrough(), ])"
         },
         {
           "name": "AttachmentPaginationArgs",
           "kind": "type",
-          "line": 76,
+          "line": 78,
           "exported": false,
           "signature": "type AttachmentPaginationArgs = | { readonly operation: 'get_attachments_for_case'; readonly caseId: number } | { readonly operation: 'get_attachments_for_run'; readonly runId: number } | { readonly o…"
         },
         {
           "name": "ATTACHMENTS_PAGINATION",
           "kind": "const",
-          "line": 82,
+          "line": 84,
           "exported": true,
           "signature": "export const ATTACHMENTS_PAGINATION = createPaginatedListExecutor< AttachmentPaginationArgs, GetCursorAttachmentsOptions, GetAllAttachmentsOptions, Attachment >({ operations: [ 'get_attachments_for_ca…"
         },
         {
           "name": "AttachmentModule",
           "kind": "class",
-          "line": 117,
+          "line": 119,
           "exported": true,
           "signature": "export class AttachmentModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 118
+              "line": 120
             },
             {
               "name": "getAttachmentsForCase",
               "kind": "method",
-              "line": 121
+              "line": 123
             },
             {
               "name": "getAttachmentsForCasePage",
               "kind": "method",
-              "line": 126
+              "line": 128
             },
             {
               "name": "getAllAttachmentsForCase",
               "kind": "method",
-              "line": 131
+              "line": 133
             },
             {
               "name": "getAttachmentsForRun",
               "kind": "method",
-              "line": 136
+              "line": 138
             },
             {
               "name": "getAttachmentsForRunPage",
               "kind": "method",
-              "line": 141
+              "line": 143
             },
             {
               "name": "getAllAttachmentsForRun",
               "kind": "method",
-              "line": 146
+              "line": 148
             },
             {
               "name": "getAttachmentsForTest",
               "kind": "method",
-              "line": 151
+              "line": 153
             },
             {
               "name": "getAttachmentsForPlan",
               "kind": "method",
-              "line": 161
+              "line": 163
             },
             {
               "name": "getAttachmentsForPlanPage",
               "kind": "method",
-              "line": 166
+              "line": 168
             },
             {
               "name": "getAllAttachmentsForPlan",
               "kind": "method",
-              "line": 171
+              "line": 173
             },
             {
               "name": "getAttachmentsForPlanEntry",
               "kind": "method",
-              "line": 186
+              "line": 188
             },
             {
               "name": "getAttachment",
               "kind": "method",
-              "line": 200
+              "line": 202
             },
             {
               "name": "addAttachmentToCase",
               "kind": "method",
-              "line": 210
+              "line": 212
             },
             {
               "name": "addAttachmentToResult",
               "kind": "method",
-              "line": 222
+              "line": 224
             },
             {
               "name": "addAttachmentToRun",
               "kind": "method",
-              "line": 234
+              "line": 236
             },
             {
               "name": "addAttachmentToPlan",
               "kind": "method",
-              "line": 246
+              "line": 248
             },
             {
               "name": "addAttachmentToPlanEntry",
               "kind": "method",
-              "line": 263
+              "line": 265
             },
             {
               "name": "deleteAttachment",
               "kind": "method",
-              "line": 281
+              "line": 283
             },
             {
               "name": "deleteAttachmentsForRun",
               "kind": "method",
-              "line": 297
+              "line": 299
             },
             {
               "name": "deleteAttachmentsForPlan",
               "kind": "method",
-              "line": 317
+              "line": 319
             }
           ]
         }
@@ -9923,6 +9938,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "path": "src/modules/paginated-list.ts",
       "imports": [
         "../client-core.js",
+        "../constants.js",
         "../errors.js",
         "../pagination.js",
         "../url.js",
@@ -9936,168 +9952,161 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "QueryPrimitive",
           "kind": "type",
-          "line": 23,
+          "line": 24,
           "exported": false,
           "signature": "type QueryPrimitive = string | number"
         },
         {
           "name": "PaginatedQueryValue",
           "kind": "type",
-          "line": 26,
+          "line": 27,
           "exported": true,
           "signature": "export type PaginatedQueryValue = QueryPrimitive | readonly QueryPrimitive[] | undefined"
         },
         {
           "name": "DirectPaginationOptions",
           "kind": "interface",
-          "line": 28,
+          "line": 29,
           "exported": false,
           "signature": "interface DirectPaginationOptions { readonly limit?: number; readonly offset?: number; readonly useCursor?: boolean; readonly cursor?: string; }"
         },
         {
           "name": "DirectPaginationValues",
           "kind": "interface",
-          "line": 35,
+          "line": 36,
           "exported": false,
           "signature": "interface DirectPaginationValues { readonly limit: number | undefined; readonly offset: number | undefined; readonly cursor?: string | undefined; readonly useCursor?: boolean | undefined; }"
         },
         {
           "name": "PaginatedProjection",
           "kind": "type",
-          "line": 49,
+          "line": 50,
           "exported": true,
           "signature": "export type PaginatedProjection = 'full' | 'compact' | 'fields'"
         },
         {
           "name": "FIELD_SELECTED_ROW_SCHEMA",
           "kind": "const",
-          "line": 52,
+          "line": 53,
           "exported": false,
           "signature": "const FIELD_SELECTED_ROW_SCHEMA = z.object({}).passthrough()"
         },
         {
-          "name": "FIELD_NAME_PATTERN",
-          "kind": "const",
-          "line": 54,
-          "exported": false,
-          "signature": "const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/"
-        },
-        {
           "name": "PreparedProjection",
           "kind": "interface",
-          "line": 57,
+          "line": 56,
           "exported": true,
           "signature": "export interface PreparedProjection { readonly query: { readonly view?: 'compact' | 'full'; readonly fields?: string }; readonly projection: PaginatedProjection; }"
         },
         {
           "name": "prepareProjection",
           "kind": "function",
-          "line": 68,
+          "line": 67,
           "exported": true,
           "signature": "export function prepareProjection( options: { readonly view?: unknown; readonly fields?: unknown } | undefined, supported: { readonly view?: boolean; readonly fields?: boolean }, ): PreparedProjection"
         },
         {
           "name": "EndpointOptions",
           "kind": "type",
-          "line": 91,
+          "line": 90,
           "exported": false,
           "signature": "type EndpointOptions<Options extends DirectPaginationOptions> = Omit<Options, keyof DirectPaginationOptions>"
         },
         {
           "name": "PaginatedOperationDeclaration",
           "kind": "type",
-          "line": 93,
+          "line": 92,
           "exported": true,
           "signature": "export type PaginatedOperationDeclaration = | string | { readonly operation: string; readonly registered: false; }"
         },
         {
           "name": "PreparedPaginatedRequest",
           "kind": "interface",
-          "line": 107,
+          "line": 106,
           "exported": true,
           "signature": "export interface PreparedPaginatedRequest { readonly operation: string; readonly pathParameters?: readonly number[]; readonly query?: Readonly<Record<string, PaginatedQueryValue>>; readonly projection…"
         },
         {
           "name": "PreparedRequestSnapshot",
           "kind": "type",
-          "line": 116,
+          "line": 115,
           "exported": false,
           "signature": "type PreparedRequestSnapshot = Required<PreparedPaginatedRequest>"
         },
         {
           "name": "PaginationRegistration",
           "kind": "interface",
-          "line": 118,
+          "line": 117,
           "exported": true,
           "signature": "export interface PaginationRegistration { readonly operation: string; readonly response: 'envelope' | 'nested-envelope'; readonly requestControls: boolean; readonly collectionKey: string; readonly cur…"
         },
         {
           "name": "PaginatedListDescriptor",
           "kind": "interface",
-          "line": 126,
+          "line": 125,
           "exported": false,
           "signature": "interface PaginatedListDescriptor<Args, ReadOptions extends DirectPaginationOptions, Item> { readonly operations: readonly [PaginatedOperationDeclaration, ...PaginatedOperationDeclaration[]]; readonly…"
         },
         {
           "name": "PaginatedListExecutor",
           "kind": "interface",
-          "line": 147,
+          "line": 146,
           "exported": true,
           "signature": "export interface PaginatedListExecutor< Args, ReadOptions extends DirectPaginationOptions, AllOptions extends ReadOptions & PaginationSafetyOptions, Item, > { readonly registrations: readonly Paginati…"
         },
         {
           "name": "PaginationTransport",
           "kind": "type",
-          "line": 159,
+          "line": 158,
           "exported": false,
           "signature": "type PaginationTransport = Partial<Pick<PaginationRequest, 'intent' | 'deadlineAt'>> & { readonly pageProjection?: boolean; }"
         },
         {
           "name": "isQueryArray",
           "kind": "function",
-          "line": 163,
+          "line": 162,
           "exported": false,
           "signature": "function isQueryArray(value: PaginatedQueryValue): value is readonly QueryPrimitive[]"
         },
         {
           "name": "ResolvedPaginatedOperation",
           "kind": "interface",
-          "line": 167,
+          "line": 166,
           "exported": false,
           "signature": "interface ResolvedPaginatedOperation { readonly operation: string; readonly registered: boolean; }"
         },
         {
           "name": "resolveOperation",
           "kind": "function",
-          "line": 172,
+          "line": 171,
           "exported": false,
           "signature": "function resolveOperation(declaration: PaginatedOperationDeclaration): ResolvedPaginatedOperation"
         },
         {
           "name": "endpointOptions",
           "kind": "function",
-          "line": 178,
+          "line": 177,
           "exported": false,
           "signature": "function endpointOptions<Options extends DirectPaginationOptions>( options: Options | undefined, ): EndpointOptions<Options> | undefined"
         },
         {
           "name": "snapshotPreparedRequest",
           "kind": "function",
-          "line": 187,
+          "line": 186,
           "exported": false,
           "signature": "function snapshotPreparedRequest( request: PreparedPaginatedRequest, allowedOperations: ReadonlySet<string>, compactSupported: boolean, ): PreparedRequestSnapshot"
         },
         {
           "name": "buildOperationPath",
           "kind": "function",
-          "line": 210,
+          "line": 209,
           "exported": false,
           "signature": "function buildOperationPath(request: PreparedRequestSnapshot): string"
         },
         {
           "name": "createPaginatedListExecutor",
           "kind": "function",
-          "line": 219,
+          "line": 218,
           "exported": true,
           "signature": "export function createPaginatedListExecutor< Args, ReadOptions extends DirectPaginationOptions, AllOptions extends ReadOptions & PaginationSafetyOptions, Item, >( descriptor: PaginatedListDescriptor<A…"
         }
