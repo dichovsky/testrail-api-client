@@ -1,8 +1,8 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { Milestone, GetMilestonesOptions, CompactView } from '../types.js';
+import type { Milestone, GetMilestonesOptions, CompactView, FullRows, ListViewOptions } from '../types.js';
 import type { AddMilestonePayload, UpdateMilestonePayload } from '../schemas.js';
 import { MilestoneCompactSchema, MilestoneSchema, type MilestoneCompact } from '../schemas.js';
-import { validateId, validateTimestamp } from '../validation.js';
+import { UPDATED_AFTER_RANGE, validateId, validateTimestamp } from '../validation.js';
 import type { Page, PaginatedRequestOptions } from '../pagination.js';
 import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
@@ -10,8 +10,8 @@ export type GetAllMilestonesOptions = Omit<GetMilestonesOptions, 'limit' | 'offs
 
 export const MILESTONES_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
-    GetMilestonesOptions,
-    GetAllMilestonesOptions,
+    GetMilestonesOptions & ListViewOptions,
+    GetAllMilestonesOptions & ListViewOptions,
     Milestone
 >({
     operations: ['get_milestones'],
@@ -28,16 +28,18 @@ export const MILESTONES_PAGINATION = createPaginatedListExecutor<
             options?.isCompleted ?? (options?.is_completed !== undefined ? options.is_completed === 1 : undefined);
         const isStarted =
             options?.isStarted ?? (options?.is_started !== undefined ? options.is_started === 1 : undefined);
-        validateTimestamp(options?.updatedAfter, 'updatedAfter');
-        if (options?.updatedBy !== undefined) validateId(options.updatedBy, 'updatedBy');
+        // Read each filter once: a getter could return another value on a second read.
+        const { updatedAfter, updatedBy } = options ?? {};
+        validateTimestamp(updatedAfter, 'updatedAfter', UPDATED_AFTER_RANGE);
+        if (updatedBy !== undefined) validateId(updatedBy, 'updatedBy');
         return {
             operation: 'get_milestones',
             pathParameters: [projectId],
             query: {
                 is_completed: isCompleted !== undefined ? (isCompleted ? 1 : 0) : undefined,
                 is_started: isStarted !== undefined ? (isStarted ? 1 : 0) : undefined,
-                updated_after: options?.updatedAfter,
-                updated_by: options?.updatedBy,
+                updated_after: updatedAfter,
+                updated_by: updatedBy,
                 ...projectionQuery,
             },
             projection,
@@ -60,8 +62,17 @@ export class MilestoneModule {
 
     /** @testrail GET get_milestones/{project_id} */
     async getMilestones(projectId: number, options: GetMilestonesOptions & CompactView): Promise<MilestoneCompact[]>;
+    async getMilestones(projectId: number, options?: GetMilestonesOptions & FullRows): Promise<Milestone[]>;
+    async getMilestones(
+        projectId: number,
+        options: GetMilestonesOptions & ListViewOptions,
+    ): Promise<(Milestone | MilestoneCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getMilestones(projectId: number, options?: GetMilestonesOptions): Promise<Milestone[]>;
-    async getMilestones(projectId: number, options?: GetMilestonesOptions): Promise<Milestone[] | MilestoneCompact[]> {
+    async getMilestones(
+        projectId: number,
+        options?: GetMilestonesOptions & ListViewOptions,
+    ): Promise<Milestone[] | MilestoneCompact[]> {
         return MILESTONES_PAGINATION.items(this.client, { projectId }, options);
     }
 
@@ -70,10 +81,16 @@ export class MilestoneModule {
         projectId: number,
         options: GetMilestonesOptions & CompactView,
     ): Promise<Page<MilestoneCompact>>;
+    async getMilestonesPage(projectId: number, options?: GetMilestonesOptions & FullRows): Promise<Page<Milestone>>;
+    async getMilestonesPage(
+        projectId: number,
+        options: GetMilestonesOptions & ListViewOptions,
+    ): Promise<Page<Milestone | MilestoneCompact>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getMilestonesPage(projectId: number, options?: GetMilestonesOptions): Promise<Page<Milestone>>;
     async getMilestonesPage(
         projectId: number,
-        options?: GetMilestonesOptions,
+        options?: GetMilestonesOptions & ListViewOptions,
     ): Promise<Page<Milestone | MilestoneCompact>> {
         return MILESTONES_PAGINATION.page(this.client, { projectId }, options);
     }
@@ -83,10 +100,16 @@ export class MilestoneModule {
         projectId: number,
         options: GetAllMilestonesOptions & CompactView,
     ): Promise<MilestoneCompact[]>;
+    async getAllMilestones(projectId: number, options?: GetAllMilestonesOptions & FullRows): Promise<Milestone[]>;
+    async getAllMilestones(
+        projectId: number,
+        options: GetAllMilestonesOptions & ListViewOptions,
+    ): Promise<(Milestone | MilestoneCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllMilestones(projectId: number, options?: GetAllMilestonesOptions): Promise<Milestone[]>;
     async getAllMilestones(
         projectId: number,
-        options?: GetAllMilestonesOptions,
+        options?: GetAllMilestonesOptions & ListViewOptions,
     ): Promise<Milestone[] | MilestoneCompact[]> {
         return MILESTONES_PAGINATION.all(this.client, { projectId }, options);
     }

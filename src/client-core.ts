@@ -208,6 +208,22 @@ async function readWithinBudget<T>(
 }
 
 /**
+ * Copies a JSON request body as TestRail will receive it. The copy happens
+ * before the first await, so a caller that reuses or changes its payload
+ * object after the call cannot change what the request or its retries send.
+ * @throws {TestRailValidationError} When the body cannot be serialized as JSON
+ */
+function snapshotJsonBody(data: unknown): unknown {
+    let text: string | undefined;
+    try {
+        text = JSON.stringify(data);
+    } catch {
+        throw new TestRailValidationError('Request body must be JSON-serializable');
+    }
+    return text === undefined ? undefined : JSON.parse(text);
+}
+
+/**
  * Installs `fn` as an own, non-enumerable override of `obj[key]`. Typing `fn`
  * as `T[K]` (instead of the `value: any` a bare `Object.defineProperty` would
  * accept) keeps the override checked against the base method's signature, so a
@@ -625,6 +641,9 @@ export class TestRailClientCore {
     public async request<T>(spec: RequestSpec<T>): Promise<T> {
         if (spec.body?.kind === 'multipart') {
             return withMultipartUpload(spec.body, (body) => this.requestAccepted<T>({ ...spec, body }));
+        }
+        if (spec.body?.kind === 'json') {
+            return this.requestAccepted({ ...spec, body: { kind: 'json', data: snapshotJsonBody(spec.body.data) } });
         }
         return this.requestAccepted(spec);
     }

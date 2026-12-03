@@ -224,6 +224,20 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
             expect(JSON.parse(result.stdout)).toEqual({ runId: 42, deleted: true });
         });
 
+        it.each([{ deleted_count: 'unknown' }, { deleted_count: null }, { deleted_count: -1 }, { deleted_count: 2.5 }])(
+            'omits a deleted count that is not a non-negative integer: %j',
+            async (body) => {
+                const result = await runCli(['attachment', 'delete-for-run', '42', '--yes'], [body]);
+                expect(result.code).toBe(0);
+                expect(JSON.parse(result.stdout)).toEqual({ runId: 42, deleted: true });
+            },
+        );
+
+        it('reports a deleted count of zero', async () => {
+            const result = await runCli(['attachment', 'delete-for-run', '42', '--yes'], [{ deleted_count: 0 }]);
+            expect(JSON.parse(result.stdout)).toEqual({ runId: 42, deleted: true, deletedCount: 0 });
+        });
+
         it.each(['yaml', 'table', 'csv'])('omits a missing deleted count from --format %s output', async (format) => {
             const result = await runCli(['attachment', 'delete-for-run', '42', '--yes', '--format', format], [null]);
             expect(result.code).toBe(0);
@@ -290,6 +304,7 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
             expect(result.code).toBe(1);
             expect(result.stdout).toBe('');
             expect(result.stderr).toContain('was refused');
+            expect(result.stderr).not.toContain('closed/archived');
             expect(result.stderr).not.toContain('schema mismatch');
         });
 
@@ -311,14 +326,14 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
                     '--assignedto-id',
                     '5',
                     '--updated-after',
-                    '100',
+                    '1700000000',
                     '--updated-by',
                     '6',
                 ],
                 [envelope('runs', [])],
             );
             expect(result.code).toBe(0);
-            expect(sentEndpoint()).toBe('get_runs/1&assignedto_id=5&updated_after=100&updated_by=6');
+            expect(sentEndpoint()).toBe('get_runs/1&assignedto_id=5&updated_after=1700000000&updated_by=6');
         });
 
         it.each([
@@ -333,6 +348,32 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
             expect(result.stderr).toContain('is not supported by');
             expect(mockFetch).not.toHaveBeenCalled();
         });
+
+        // A sync job can start its watermark at the epoch.
+        it('result list accepts an --updated-after of 0, and rejects a malformed one', async () => {
+            const zero = await runCli(
+                ['result', 'list', '--run-id', '42', '--updated-after', '0'],
+                [envelope('results', [])],
+            );
+            expect(zero.code).toBe(0);
+            expect(sentEndpoint()).toBe('get_results_for_run/42&updated_after=0');
+
+            const bad = await runCli(['result', 'list', '--run-id', '42', '--updated-after', '01']);
+            expect(bad.code).toBe(1);
+            expect(bad.stderr).toContain('--updated-after must be a non-negative integer Unix timestamp (got: 01)');
+        });
+
+        it.each(['499999999', '2000000001'])(
+            'run and milestone lists reject an --updated-after of %s outside the documented range',
+            async (value) => {
+                for (const resource of ['run', 'milestone']) {
+                    const result = await runCli([resource, 'list', '--project-id', '1', '--updated-after', value]);
+                    expect(result.code).toBe(1);
+                    expect(result.stderr).toContain('from 500000000 to 2000000000');
+                }
+                expect(mockFetch).not.toHaveBeenCalled();
+            },
+        );
 
         it('result list-for-test sends the shared result filters in default and --all modes', async () => {
             const args = ['--assignedto-id', '1', '--created-by', '2', '--updated-after', '4'];
@@ -350,11 +391,11 @@ describe('TestRail 10.8-10.10 CLI actions', () => {
 
         it('milestone list accepts one --updated-by ID and rejects a list', async () => {
             const ok = await runCli(
-                ['milestone', 'list', '--project-id', '1', '--updated-by', '9', '--updated-after', '5'],
+                ['milestone', 'list', '--project-id', '1', '--updated-by', '9', '--updated-after', '1700000000'],
                 [envelope('milestones', [])],
             );
             expect(ok.code).toBe(0);
-            expect(sentEndpoint()).toBe('get_milestones/1&updated_after=5&updated_by=9');
+            expect(sentEndpoint()).toBe('get_milestones/1&updated_after=1700000000&updated_by=9');
 
             const list = await runCli(['milestone', 'list', '--project-id', '1', '--updated-by', '9,10']);
             expect(list.code).toBe(1);
@@ -395,7 +436,7 @@ describe('TestRail 10.10 CLI cursor pagination and projections', () => {
             [cursorPage('cases', [], null)],
         );
         expect(next.code).toBe(0);
-        expect(sentEndpoint()).toBe(`get_cases/1&cursor=${CURSOR}`);
+        expect(sentEndpoint()).toBe(`get_cases/1&limit=250&cursor=${CURSOR}`);
 
         const all = await runCli(
             ['run', 'list', '--project-id', '1', '--all', '--use-cursor', '--page-size', '2'],
@@ -412,7 +453,10 @@ describe('TestRail 10.10 CLI cursor pagination and projections', () => {
         [['run', 'list', '--project-id', '1', '--page', '--use-cursor', '--offset', '5'], '--offset'],
         [['run', 'list', '--project-id', '1', '--all', '--cursor', CURSOR, '--start-offset', '1'], '--start-offset'],
         [['run', 'list', '--project-id', '1', '--page', '--cursor', 'a b'], 'nextCursor'],
-        [['label', 'list', '1', '--page', '--use-cursor'], '--use-cursor'],
+        [['label', 'list', '1', '--page', '--use-cursor'], '--use-cursor is not supported by label list.'],
+        // Without --page, the message must name the missing capability, not ask for --page.
+        [['label', 'list', '1', '--use-cursor'], '--use-cursor is not supported by label list.'],
+        [['label', 'list', '1', '--page', '--cursor', ''], '--cursor is not supported by label list.'],
         [['user', 'list', '--project-id', '1', '--use-cursor'], '--project-id'],
         [['case', 'list', '--project-id', '1', '--view', 'tiny'], '--view'],
         [['run', 'list', '--project-id', '1', '--fields', 'id,,name'], '--fields'],

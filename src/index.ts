@@ -29,6 +29,7 @@ export {
 export {
     TestRailConfigSchema,
     PaginationRequestSchema,
+    CursorPaginationRequestSchema,
     PaginationSchema,
     UserSchema,
     RoleSchema,
@@ -324,6 +325,7 @@ export type {
     FieldSelectionOptions,
     FieldSelection,
     CompactView,
+    FullRows,
     ResultField,
     ResultFieldConfig,
     CaseField,

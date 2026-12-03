@@ -1,5 +1,5 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { ListViewOptions, Suite, SoftDeleteOptions, CompactView } from '../types.js';
+import type { ListViewOptions, Suite, SoftDeleteOptions, CompactView, FullRows } from '../types.js';
 import { SuiteCompactSchema, SuiteSchema, SoftDeletePreviewSchema, type SuiteCompact } from '../schemas.js';
 import type { AddSuitePayload, SoftDeletePreview, UpdateSuitePayload } from '../schemas.js';
 import { validateId } from '../validation.js';
@@ -7,7 +7,7 @@ import { buildEndpoint } from '../url.js';
 import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
 import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
-export interface GetSuitesOptions extends ListViewOptions, CursorPaginationOptions {
+export interface GetSuitesOptions extends CursorPaginationOptions {
     limit?: number;
     offset?: number;
 }
@@ -16,8 +16,8 @@ export type GetAllSuitesOptions = Omit<GetSuitesOptions, 'limit' | 'offset'> & P
 
 export const SUITES_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
-    GetSuitesOptions,
-    GetAllSuitesOptions,
+    GetSuitesOptions & ListViewOptions,
+    GetAllSuitesOptions & ListViewOptions,
     Suite
 >({
     operations: ['get_suites'],
@@ -59,22 +59,46 @@ export class SuiteModule {
      * @testrail GET get_suites/{project_id}
      */
     async getSuites(projectId: number, options: GetSuitesOptions & CompactView): Promise<SuiteCompact[]>;
+    async getSuites(projectId: number, options?: GetSuitesOptions & FullRows): Promise<Suite[]>;
+    async getSuites(projectId: number, options: GetSuitesOptions & ListViewOptions): Promise<(Suite | SuiteCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getSuites(projectId: number, options?: GetSuitesOptions): Promise<Suite[]>;
-    async getSuites(projectId: number, options?: GetSuitesOptions): Promise<Suite[] | SuiteCompact[]> {
+    async getSuites(
+        projectId: number,
+        options?: GetSuitesOptions & ListViewOptions,
+    ): Promise<Suite[] | SuiteCompact[]> {
         return SUITES_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Get one response page. When TestRail sends pagination metadata, the method keeps it. */
     async getSuitesPage(projectId: number, options: GetSuitesOptions & CompactView): Promise<Page<SuiteCompact>>;
+    async getSuitesPage(projectId: number, options?: GetSuitesOptions & FullRows): Promise<Page<Suite>>;
+    async getSuitesPage(
+        projectId: number,
+        options: GetSuitesOptions & ListViewOptions,
+    ): Promise<Page<Suite | SuiteCompact>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getSuitesPage(projectId: number, options?: GetSuitesOptions): Promise<Page<Suite>>;
-    async getSuitesPage(projectId: number, options?: GetSuitesOptions): Promise<Page<Suite | SuiteCompact>> {
+    async getSuitesPage(
+        projectId: number,
+        options?: GetSuitesOptions & ListViewOptions,
+    ): Promise<Page<Suite | SuiteCompact>> {
         return SUITES_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Get all suites. The configured pagination safety limits apply. */
     async getAllSuites(projectId: number, options: GetAllSuitesOptions & CompactView): Promise<SuiteCompact[]>;
+    async getAllSuites(projectId: number, options?: GetAllSuitesOptions & FullRows): Promise<Suite[]>;
+    async getAllSuites(
+        projectId: number,
+        options: GetAllSuitesOptions & ListViewOptions,
+    ): Promise<(Suite | SuiteCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllSuites(projectId: number, options?: GetAllSuitesOptions): Promise<Suite[]>;
-    async getAllSuites(projectId: number, options?: GetAllSuitesOptions): Promise<Suite[] | SuiteCompact[]> {
+    async getAllSuites(
+        projectId: number,
+        options?: GetAllSuitesOptions & ListViewOptions,
+    ): Promise<Suite[] | SuiteCompact[]> {
         return SUITES_PAGINATION.all(this.client, { projectId }, options);
     }
 

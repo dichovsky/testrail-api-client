@@ -1,6 +1,6 @@
 import type { HandlerContext } from '../handler-context.js';
 import { parseId } from '../ids.js';
-import { parseOptionalId, parseOptionalIdList, parseOptionalSingleRef } from '../filters.js';
+import { parseOptionalId, parseOptionalIdList, parseOptionalSingleRef, parseOptionalTimestamp } from '../filters.js';
 import {
     getPaginatedRequestOptions,
     getPaginationSafetyOptions,
@@ -18,7 +18,7 @@ export async function handleSharedStepList(ctx: HandlerContext): Promise<void> {
     const createdAfter = parseOptionalId(ctx.args.createdAfter, '--created-after');
     const createdBefore = parseOptionalId(ctx.args.createdBefore, '--created-before');
     const createdBy = parseOptionalIdList(ctx.args.createdBy, '--created-by');
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     const updatedBefore = parseOptionalId(ctx.args.updatedBefore, '--updated-before');
     const refs = parseOptionalSingleRef(ctx.args.refs);
     const filters = {

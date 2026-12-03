@@ -194,8 +194,8 @@ A cursor aggregate fails with `invalid_page` when TestRail answers with offset p
 Each cursor request resends the page size, because TestRail resets an omitted `limit` to 250.
 
 **Projections:** `view: 'compact'` (TestRail 10.10) and `fields` (TestRail 10.8) return partial rows.
-`prepareProjection()` validates them. The executor then validates rows against the descriptor's `compactItemSchema` or a field-selection schema, not the full entity schema.
-Overloads type the rows: an options literal with `fields` (`FieldSelection`) returns `Partial<T>`, and one with `view: 'compact'` (`CompactView`) returns the compact row. Keep the plain signature last, because `Parameters<>` reads the last overload.
+`prepareProjection()` validates them. The executor then validates rows against the descriptor's `compactItemSchema` or the partial entity schema (each field optional, but typed), not the full entity schema.
+Overloads type the rows: options with `fields` (`FieldSelection`) return `Partial<T>`, and options with `view: 'compact'` (`CompactView`) return the compact row. `Get*Options` types do not include `view` or `fields`. Options without a projection (`FullRows`) return full rows, and options that can select one (`& ListViewOptions` or `& FieldSelectionOptions`) return the conservative row type. Keep the 10.1.0 plain signature last, because `Parameters<>` and `ReturnType<>` read the last overload.
 
 **CLI invocation contract:** `FLAG_CATALOG` defines CLI flag types. Each `ActionSpec.flags` entry defines which flags apply to an action and which flags are required. `resolveActionInvocation()` rejects unsupported or missing required flags before the CLI reads stdin, resolves auth, or creates a client. `validateSuppliedFlagTypes()` validates raw `argv` tokens so a string flag cannot consume the next flag as its value (for example, `--filename --dry-run` fails). To pass a literal value that starts with `--`, use the inline form `--flag=--value`. Only actions that support `soft=1` set `softMode` on their `ActionSpec`.
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UNTESTED_STATUS_ID } from '../constants.js';
 import { zObject, type KnownResponse } from './common.js';
 
 // ── Result Schema ─────────────────────────────────────────────────────────────
@@ -123,17 +124,24 @@ export type AddResultPayload = z.infer<typeof AddResultPayloadSchema>;
  * `zObject`. The schema declares the built-in separated-step field explicitly,
  * so that its replacement-array contract is visible to TypeScript consumers.
  */
-export const EditResultPayloadSchema = zObject({
-    status_id: z.number().optional(),
+// The rules of a partial result edit, shared by `edit_result` and each
+// `update_results` entry: positive integer IDs and a replacement step array.
+const resultEditFields = {
+    status_id: z.number().int().positive().optional(),
     comment: z.string().optional(),
     version: z.string().optional(),
     elapsed: z.string().optional(),
     defects: z.string().optional(),
-    assignedto_id: z.number().optional(),
+    assignedto_id: z.number().int().positive().optional(),
     custom_step_results: z.array(z.record(z.string(), z.unknown())).optional(),
-}).refine((payload) => Object.values(payload).some((value) => value !== undefined), {
-    message: 'At least one result field is required',
-});
+};
+
+export const EditResultPayloadSchema = zObject(resultEditFields).refine(
+    (payload) => Object.values(payload).some((value) => value !== undefined),
+    {
+        message: 'At least one result field is required',
+    },
+);
 
 export type EditResultPayload = z.infer<typeof EditResultPayloadSchema>;
 
@@ -186,16 +194,19 @@ export type AddResultsPayload = z.infer<typeof AddResultsPayloadSchema>;
 
 // One `update_results` entry. Each entry follows the `edit_result` partial-update
 // semantics: TestRail changes only the supplied fields. `zObject` keeps
-// `custom_*` result fields.
+// `custom_*` result fields, which count as fields to change. TestRail 10.10.2
+// rejects the whole batch for an Untested status (live check, 2026-12-03).
 export const UpdateResultsEntryPayloadSchema = zObject({
     result_id: z.number().int().positive(),
-    status_id: z.number().optional(),
-    comment: z.string().optional(),
-    elapsed: z.string().optional(),
-    version: z.string().optional(),
-    defects: z.string().optional(),
-    assignedto_id: z.number().optional(),
-});
+    ...resultEditFields,
+})
+    .refine((entry) => Object.entries(entry).some(([key, value]) => key !== 'result_id' && value !== undefined), {
+        message: 'Each result update needs a field to change besides result_id',
+    })
+    .refine((entry) => entry.status_id !== UNTESTED_STATUS_ID, {
+        message: `status_id ${UNTESTED_STATUS_ID} (Untested) cannot be set on an existing result`,
+        path: ['status_id'],
+    });
 
 export type UpdateResultsEntryPayload = z.infer<typeof UpdateResultsEntryPayloadSchema>;
 

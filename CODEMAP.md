@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "a6d6a537eb93a1db107a7590ef1cb1796d32af5f70c0995f7ecde791fbdcff60",
+  "sourceHash": "d6292f7543eec45fd838238ce84dec62a9fc11e80ffed18e59884c70139e8b50",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"
@@ -248,7 +248,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultForCasePayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 154,
+      "line": 162,
       "signature": "export type AddResultForCasePayload = z.infer<typeof AddResultForCasePayloadSchema>",
       "typeOnly": true
     },
@@ -256,14 +256,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultForCasePayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 143,
+      "line": 151,
       "signature": "export const AddResultForCasePayloadSchema = zObject({ case_id: z.number(), status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().option…"
     },
     {
       "name": "AddResultForTestPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 177,
+      "line": 185,
       "signature": "export type AddResultForTestPayload = z.infer<typeof AddResultForTestPayloadSchema>",
       "typeOnly": true
     },
@@ -271,14 +271,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultForTestPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 166,
+      "line": 174,
       "signature": "export const AddResultForTestPayloadSchema = zObject({ test_id: z.number(), status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().option…"
     },
     {
       "name": "AddResultPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 117,
+      "line": 118,
       "signature": "export type AddResultPayload = z.infer<typeof AddResultPayloadSchema>",
       "typeOnly": true
     },
@@ -286,7 +286,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 107,
+      "line": 108,
       "signature": "export const AddResultPayloadSchema = zObject({ status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().optional(), defects: z.string().op…",
       "jsdoc": "SPEC #A.1 — canonical exemplar for **request** payload schemas."
     },
@@ -294,7 +294,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultsForCasesPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 160,
+      "line": 168,
       "signature": "export type AddResultsForCasesPayload = z.infer<typeof AddResultsForCasesPayloadSchema>",
       "typeOnly": true
     },
@@ -302,14 +302,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultsForCasesPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 156,
+      "line": 164,
       "signature": "export const AddResultsForCasesPayloadSchema = zObject({ results: z.array(AddResultForCasePayloadSchema), })"
     },
     {
       "name": "AddResultsPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 183,
+      "line": 191,
       "signature": "export type AddResultsPayload = z.infer<typeof AddResultsPayloadSchema>",
       "typeOnly": true
     },
@@ -317,7 +317,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AddResultsPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 179,
+      "line": 187,
       "signature": "export const AddResultsPayloadSchema = zObject({ results: z.array(AddResultForTestPayloadSchema), })"
     },
     {
@@ -415,7 +415,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "Attachment",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 735,
+      "line": 743,
       "signature": "export type Attachment = KnownResponse<typeof AttachmentSchema>",
       "jsdoc": "An attachment metadata record returned by attachment list and upload endpoints.",
       "typeOnly": true
@@ -424,7 +424,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "AttachmentModule",
       "kind": "class",
       "file": "src/modules/attachments.ts",
-      "line": 119,
+      "line": 123,
       "signature": "export class AttachmentModule",
       "typeOnly": true
     },
@@ -487,7 +487,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CaseField",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 544,
+      "line": 552,
       "signature": "export type CaseField = KnownResponse<typeof CaseFieldSchema>",
       "jsdoc": "Custom case field definition returned by get_case_fields.",
       "typeOnly": true
@@ -496,7 +496,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CaseFieldConfig",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 541,
+      "line": 549,
       "signature": "export type CaseFieldConfig = KnownResponse<typeof CaseFieldConfigSchema>",
       "jsdoc": "Context/options configuration block shared by CaseField entries.",
       "typeOnly": true
@@ -519,7 +519,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CaseModule",
       "kind": "class",
       "file": "src/modules/cases.ts",
-      "line": 142,
+      "line": 152,
       "signature": "export class CaseModule",
       "typeOnly": true
     },
@@ -564,7 +564,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CaseType",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 547,
+      "line": 555,
       "signature": "export type CaseType = KnownResponse<typeof CaseTypeSchema>",
       "jsdoc": "Case type definition returned by get_case_types.",
       "typeOnly": true
@@ -589,7 +589,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "Configuration",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 557,
+      "line": 565,
       "signature": "export type Configuration = KnownResponse<typeof ConfigurationSchema>",
       "jsdoc": "An individual configuration (e.g. \"Windows 10\", \"Chrome\") within a group.",
       "typeOnly": true
@@ -598,7 +598,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ConfigurationGroup",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 560,
+      "line": 568,
       "signature": "export type ConfigurationGroup = KnownResponse<typeof ConfigurationGroupSchema>",
       "jsdoc": "A configuration group (e.g. \"Operating Systems\", \"Browsers\").",
       "typeOnly": true
@@ -644,7 +644,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CrossProjectReport",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 776,
+      "line": 784,
       "signature": "export type CrossProjectReport = KnownResponse<typeof CrossProjectReportSchema>",
       "jsdoc": "Enterprise report template spanning multiple projects.",
       "typeOnly": true
@@ -661,10 +661,18 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "CursorPaginationOptions",
       "kind": "interface",
       "file": "src/pagination.ts",
-      "line": 81,
+      "line": 84,
       "signature": "export interface CursorPaginationOptions { useCursor?: boolean; cursor?: string; }",
       "jsdoc": "Cursor pagination controls (TestRail 10.10+), for the endpoints that support cursor pagination. A cursor request cannot also send an offset.",
       "typeOnly": true
+    },
+    {
+      "name": "CursorPaginationRequestSchema",
+      "kind": "const",
+      "file": "src/schemas/common.ts",
+      "line": 87,
+      "signature": "export const CursorPaginationRequestSchema = PaginationRequestSchema.refine( (value) => value.offset === undefined || (value.useCursor !== true && value.cursor === undefined), { message: 'offset canno…",
+      "jsdoc": "plus the cross-field rules of the client methods: the TestRail 10.10 cursor controls exclude an offset, and `useCursor: false` excludes a cursor."
     },
     {
       "name": "Dataset",
@@ -710,14 +718,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "DEFAULT_MAX_ITEMS",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 90,
+      "line": 103,
       "signature": "export const DEFAULT_MAX_ITEMS = 25_000"
     },
     {
       "name": "DEFAULT_MAX_PAGES",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 89,
+      "line": 102,
       "signature": "export const DEFAULT_MAX_PAGES = 100",
       "jsdoc": "Defaults and hard bounds for bounded multi-page aggregation."
     },
@@ -725,14 +733,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "DEFAULT_MAX_PAGINATION_BYTES",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 92,
+      "line": 105,
       "signature": "export const DEFAULT_MAX_PAGINATION_BYTES = 100 * 1024 * 1024"
     },
     {
       "name": "DEFAULT_MAX_PAGINATION_DURATION_MS",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 91,
+      "line": 104,
       "signature": "export const DEFAULT_MAX_PAGINATION_DURATION_MS = MAX_TIMEOUT_MS"
     },
     {
@@ -765,7 +773,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "kind": "const",
       "file": "src/schemas/attachments.ts",
       "line": 83,
-      "signature": "export const DeleteAttachmentsResponseSchema = zObject({ deleted_count: z.number(), })"
+      "signature": "export const DeleteAttachmentsResponseSchema = zObject({ deleted_count: z.number().int().nonnegative(), })"
     },
     {
       "name": "DeleteCasesPayload",
@@ -842,7 +850,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "EditResultPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 138,
+      "line": 146,
       "signature": "export type EditResultPayload = z.infer<typeof EditResultPayloadSchema>",
       "typeOnly": true
     },
@@ -850,9 +858,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "EditResultPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 126,
-      "signature": "export const EditResultPayloadSchema = zObject({ status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().optional(), defects: z.string().o…",
-      "jsdoc": "The partial payload that `edit_result/{result_id}` accepts (TestRail 10.4+). Each standard result field is optional, because the endpoint changes only the fields that the caller supplies. Flat `custom_*` fields pass through `zObject`. The schema declares the built-in separated-step field explicitly, so that its replacement-array contract is visible to TypeScript consumers."
+      "line": 139,
+      "signature": "export const EditResultPayloadSchema = zObject(resultEditFields).refine( (payload) => Object.values(payload).some((value) => value !== undefined), { message: 'At least one result field is required', }…"
     },
     {
       "name": "FieldSelection",
@@ -870,6 +877,15 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "line": 420,
       "signature": "export interface FieldSelectionOptions { fields?: readonly string[]; }",
       "jsdoc": "The TestRail 10.8 field selection, for list endpoints that document `fields`.",
+      "typeOnly": true
+    },
+    {
+      "name": "FullRows",
+      "kind": "type",
+      "file": "src/types.ts",
+      "line": 441,
+      "signature": "export type FullRows = { readonly view?: 'full'; readonly fields?: never }",
+      "jsdoc": "Options without a projection: the overloads of the list methods return full rows. The `Get*Options` types do not include `view` or `fields`; add or to a variable type that can select a projection, and the overloads return partial rows.",
       "typeOnly": true
     },
     {
@@ -892,7 +908,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetAllCasesOptions",
       "kind": "interface",
       "file": "src/modules/cases.ts",
-      "line": 40,
+      "line": 50,
       "signature": "export interface GetAllCasesOptions extends Omit<GetCasesOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}",
       "typeOnly": true
     },
@@ -924,7 +940,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetAllHistoryForCaseOptions",
       "kind": "type",
       "file": "src/modules/cases.ts",
-      "line": 48,
+      "line": 58,
       "signature": "export type GetAllHistoryForCaseOptions = PaginatedRequestOptions & CursorPaginationOptions",
       "typeOnly": true
     },
@@ -964,7 +980,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetAllResultsForRunOptions",
       "kind": "interface",
       "file": "src/modules/results.ts",
-      "line": 21,
+      "line": 30,
       "signature": "export interface GetAllResultsForRunOptions extends Omit<GetResultsForRunOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}",
       "typeOnly": true
     },
@@ -972,7 +988,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetAllResultsOptions",
       "kind": "interface",
       "file": "src/modules/results.ts",
-      "line": 19,
+      "line": 28,
       "signature": "export interface GetAllResultsOptions extends Omit<GetResultsOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}",
       "typeOnly": true
     },
@@ -988,7 +1004,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetAllRunsOptions",
       "kind": "type",
       "file": "src/modules/runs.ts",
-      "line": 17,
+      "line": 26,
       "signature": "export type GetAllRunsOptions = Omit<GetRunsOptions, 'limit' | 'offset'> & PaginatedRequestOptions",
       "typeOnly": true
     },
@@ -1036,7 +1052,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetAllTestStatesForRunOptions",
       "kind": "type",
       "file": "src/modules/results.ts",
-      "line": 32,
+      "line": 41,
       "signature": "export type GetAllTestStatesForRunOptions = Omit<GetTestStatesForRunOptions, 'limit' | 'offset'> & PaginatedRequestOptions",
       "typeOnly": true
     },
@@ -1087,7 +1103,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetCasesCountOptions",
       "kind": "type",
       "file": "src/modules/cases.ts",
-      "line": 43,
+      "line": 53,
       "signature": "export type GetCasesCountOptions = Omit< GetCasesOptions, 'limit' | 'offset' | 'view' | 'fields' | keyof CursorPaginationOptions >",
       "jsdoc": "Filters that the TestRail 10.9+ `get_cases_count` endpoint accepts: the `get_cases` filters.",
       "typeOnly": true
@@ -1096,8 +1112,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetCasesOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 439,
-      "signature": "export interface GetCasesOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions { suiteId?: number; sectionId?: number; typeId?: number | readonly number[]; priorityId?: numbe…",
+      "line": 447,
+      "signature": "export interface GetCasesOptions extends CursorPaginationOptions { suiteId?: number; sectionId?: number; typeId?: number | readonly number[]; priorityId?: number | readonly number[]; templateId?: numb…",
       "jsdoc": "Filter options for `getCases()`. All date filters accept Unix timestamps (seconds since epoch).",
       "typeOnly": true
     },
@@ -1114,7 +1130,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetHistoryForCaseOptions",
       "kind": "interface",
       "file": "src/modules/cases.ts",
-      "line": 33,
+      "line": 43,
       "signature": "export interface GetHistoryForCaseOptions extends CursorPaginationOptions { limit?: number; offset?: number; }",
       "typeOnly": true
     },
@@ -1130,8 +1146,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetMilestonesOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 685,
-      "signature": "export interface GetMilestonesOptions extends ListViewOptions, CursorPaginationOptions { isCompleted?: boolean; isStarted?: boolean; updatedAfter?: number; updatedBy?: number; limit?: number; offset?:…",
+      "line": 693,
+      "signature": "export interface GetMilestonesOptions extends CursorPaginationOptions { isCompleted?: boolean; isStarted?: boolean; updatedAfter?: number; updatedBy?: number; limit?: number; offset?: number; is_compl…",
       "jsdoc": "Filter options for `getMilestones()`.",
       "typeOnly": true
     },
@@ -1139,8 +1155,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetPlansOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 584,
-      "signature": "export interface GetPlansOptions extends ListViewOptions, CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; isCompleted?: boolean; milest…",
+      "line": 592,
+      "signature": "export interface GetPlansOptions extends CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; isCompleted?: boolean; milestoneId?: number | …",
       "jsdoc": "Filter options for `getPlans()`. All date filters accept Unix timestamps (seconds).",
       "typeOnly": true
     },
@@ -1165,8 +1181,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetResultsForRunOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 669,
-      "signature": "export interface GetResultsForRunOptions extends GetResultsOptions, ListViewOptions { createdAfter?: number; createdBefore?: number; created_after?: number; created_before?: number; created_by?: numbe…",
+      "line": 677,
+      "signature": "export interface GetResultsForRunOptions extends GetResultsOptions { createdAfter?: number; createdBefore?: number; created_after?: number; created_before?: number; created_by?: number | readonly numb…",
       "jsdoc": "Filter options for `getResultsForRun()`. Date filters accept Unix timestamps (seconds).",
       "typeOnly": true
     },
@@ -1174,8 +1190,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetResultsOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 637,
-      "signature": "export interface GetResultsOptions extends FieldSelectionOptions, CursorPaginationOptions { statusId?: number | readonly number[]; defectsFilter?: string; assignedtoId?: number | readonly number[]; cr…",
+      "line": 645,
+      "signature": "export interface GetResultsOptions extends CursorPaginationOptions { statusId?: number | readonly number[]; defectsFilter?: string; assignedtoId?: number | readonly number[]; createdBy?: number | read…",
       "jsdoc": "Filter options shared by `getResults()` and `getResultsForCase()`.",
       "typeOnly": true
     },
@@ -1183,8 +1199,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetRunsOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 495,
-      "signature": "export interface GetRunsOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; include…",
+      "line": 503,
+      "signature": "export interface GetRunsOptions extends CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; includePlanRuns?: boolean; isCompleted?: boolea…",
       "typeOnly": true
     },
     {
@@ -1192,7 +1208,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "kind": "interface",
       "file": "src/modules/sections.ts",
       "line": 10,
-      "signature": "export interface GetSectionsOptions extends ListViewOptions, CursorPaginationOptions { suiteId?: number; limit?: number; offset?: number; }",
+      "signature": "export interface GetSectionsOptions extends CursorPaginationOptions { suiteId?: number; limit?: number; offset?: number; }",
       "typeOnly": true
     },
     {
@@ -1216,7 +1232,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "kind": "interface",
       "file": "src/modules/suites.ts",
       "line": 10,
-      "signature": "export interface GetSuitesOptions extends ListViewOptions, CursorPaginationOptions { limit?: number; offset?: number; }",
+      "signature": "export interface GetSuitesOptions extends CursorPaginationOptions { limit?: number; offset?: number; }",
       "typeOnly": true
     },
     {
@@ -1231,7 +1247,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetTestsOptions",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 621,
+      "line": 629,
       "signature": "export interface GetTestsOptions extends CursorPaginationOptions { statusId?: number | readonly number[]; labelId?: number | readonly number[]; limit?: number; offset?: number; status_id?: number | re…",
       "jsdoc": "Filter options for `getTests()`.",
       "typeOnly": true
@@ -1240,7 +1256,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "GetTestStatesForRunOptions",
       "kind": "interface",
       "file": "src/modules/results.ts",
-      "line": 25,
+      "line": 34,
       "signature": "export interface GetTestStatesForRunOptions extends CursorPaginationOptions { limit?: number; offset?: number; }",
       "jsdoc": "Pagination controls for the TestRail 10.9+ `get_test_states_for_run` endpoint. It has no filters.",
       "typeOnly": true
@@ -1310,7 +1326,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "KnownResponse",
       "kind": "type",
       "file": "src/schemas/common.ts",
-      "line": 53,
+      "line": 55,
       "signature": "export type KnownResponse<TSchema extends z.ZodObject> = KnownObject<TSchema['shape']>",
       "jsdoc": "Infer only the keys that a response schema declares, at all levels. Runtime response objects stay passthrough at all levels, but public types do not advertise unrestricted string indexes unless a field deliberately uses `z.record()`. Optional object keys, arrays, unions, and nullability keep their schema output semantics.",
       "typeOnly": true
@@ -1368,7 +1384,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ListCount",
       "kind": "type",
       "file": "src/schemas/common.ts",
-      "line": 98,
+      "line": 118,
       "signature": "export type ListCount = KnownResponse<typeof ListCountSchema>",
       "typeOnly": true
     },
@@ -1376,7 +1392,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ListCountSchema",
       "kind": "const",
       "file": "src/schemas/common.ts",
-      "line": 92,
+      "line": 112,
       "signature": "export const ListCountSchema = zObject({ count: z.number(), pages: z.number().nullish(), requests: z.number().nullish(), })",
       "jsdoc": "Response of the TestRail 10.9+ count endpoints `get_cases_count` and `get_bdds_count`. `pages` and `requests` give the number of list requests that the matching entities need at the default page size."
     },
@@ -1393,7 +1409,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "MAX_PAGINATION_BYTES",
       "kind": "const",
       "file": "src/constants.ts",
-      "line": 93,
+      "line": 106,
       "signature": "export const MAX_PAGINATION_BYTES = 1024 * 1024 * 1024"
     },
     {
@@ -1447,7 +1463,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "MilestoneModule",
       "kind": "class",
       "file": "src/modules/milestones.ts",
-      "line": 48,
+      "line": 50,
       "signature": "export class MilestoneModule",
       "typeOnly": true
     },
@@ -1501,8 +1517,8 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "Page",
       "kind": "type",
       "file": "src/pagination.ts",
-      "line": 27,
-      "signature": "export type Page<T> = | { kind: 'envelope'; items: T[]; offset: number; limit: number; size: number; _links: PageLinks; } | { kind: 'cursor'; items: T[]; limit: number; size: number; _links: PageLinks…",
+      "line": 29,
+      "signature": "export type Page<T> = | { kind: 'envelope'; items: T[]; offset: number; limit: number; size: number; _links: PageLinks; } | { kind: 'cursor'; items: T[]; limit: number; size: number; _links: { next: s…",
       "jsdoc": "A normalized TestRail list response without invented legacy metadata.",
       "typeOnly": true
     },
@@ -1510,7 +1526,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PageLinks",
       "kind": "interface",
       "file": "src/pagination.ts",
-      "line": 15,
+      "line": 17,
       "signature": "export interface PageLinks { next: string | null; prev: string | null; }",
       "typeOnly": true
     },
@@ -1518,7 +1534,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PaginatedRequestOptions",
       "kind": "interface",
       "file": "src/pagination.ts",
-      "line": 65,
+      "line": 68,
       "signature": "export interface PaginatedRequestOptions extends PaginationSafetyOptions { pageSize?: number; startOffset?: number; }",
       "jsdoc": "Request controls exposed only by endpoints with documented limit/offset input.",
       "typeOnly": true
@@ -1527,7 +1543,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PaginationErrorReason",
       "kind": "type",
       "file": "src/pagination.ts",
-      "line": 53,
+      "line": 56,
       "signature": "export type PaginationErrorReason = 'max_pages' | 'max_items' | 'max_duration' | 'max_bytes' | 'invalid_page' | 'invalid_continuation' | 'non_progress'",
       "typeOnly": true
     },
@@ -1535,7 +1551,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PaginationMode",
       "kind": "type",
       "file": "src/pagination.ts",
-      "line": 51,
+      "line": 54,
       "signature": "export type PaginationMode = 'offset' | 'cursor'",
       "jsdoc": "Pagination mode of one list request.",
       "typeOnly": true
@@ -1544,15 +1560,15 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PaginationRequestSchema",
       "kind": "const",
       "file": "src/schemas/common.ts",
-      "line": 70,
-      "signature": "export const PaginationRequestSchema = zObject({ limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT).optional(), offset: z.number().int().nonnegative().optional(), })",
+      "line": 75,
+      "signature": "export const PaginationRequestSchema = zObject({ limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT).optional(), offset: z.number().int().nonnegative().optional(), useCursor: z.boolean().opti…",
       "jsdoc": "Caller-supplied controls for one TestRail list request."
     },
     {
       "name": "PaginationSafetyOptions",
       "kind": "interface",
       "file": "src/pagination.ts",
-      "line": 57,
+      "line": 60,
       "signature": "export interface PaginationSafetyOptions { maxPages?: number; maxItems?: number; maxDurationMs?: number; maxBytes?: number; }",
       "jsdoc": "Bounds shared by all get-all methods, including envelope-only endpoints.",
       "typeOnly": true
@@ -1561,7 +1577,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PaginationSchema",
       "kind": "const",
       "file": "src/schemas/common.ts",
-      "line": 82,
+      "line": 102,
       "signature": "export const PaginationSchema = zObject({ limit: z.number().optional(), offset: z.number().optional(), })",
       "jsdoc": "A legacy permissive pagination schema. The package keeps this schema for runtime compatibility. New request-boundary code should use , which applies the same integer/range contract as the client methods. @deprecated Use for request validation."
     },
@@ -1622,7 +1638,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "PlanModule",
       "kind": "class",
       "file": "src/modules/plans.ts",
-      "line": 67,
+      "line": 68,
       "signature": "export class PlanModule",
       "typeOnly": true
     },
@@ -1675,7 +1691,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "RateLimiterConfig",
       "kind": "interface",
       "file": "src/types.ts",
-      "line": 572,
+      "line": 580,
       "signature": "export interface RateLimiterConfig { maxRequests: number; windowMs: number; }",
       "typeOnly": true
     },
@@ -1683,7 +1699,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "Report",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 773,
+      "line": 781,
       "signature": "export type Report = KnownResponse<typeof ReportSchema>",
       "jsdoc": "A report template returned by GET /get_reports/{project_id}.",
       "typeOnly": true
@@ -1700,7 +1716,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ReportResult",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 787,
+      "line": 795,
       "signature": "export type ReportResult = KnownResponse<typeof ReportResultSchema>",
       "jsdoc": "Result returned by GET /run_report/{report_template_id}.",
       "typeOnly": true
@@ -1761,7 +1777,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "kind": "const",
       "file": "src/schemas/plans.ts",
       "line": 228,
-      "signature": "export const RerunPlanPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_assignees: z.boolean…"
+      "signature": "export const RerunPlanPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().int().positive().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_ass…"
     },
     {
       "name": "RerunRunPayload",
@@ -1776,7 +1792,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "kind": "const",
       "file": "src/schemas/runs.ts",
       "line": 131,
-      "signature": "export const RerunRunPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().nullable().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_assignees:…"
+      "signature": "export const RerunRunPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().int().positive().nullable().optional(), status_ids: z.array(z.number().int().positive()).optional()…"
     },
     {
       "name": "Result",
@@ -1790,7 +1806,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ResultCompact",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 69,
+      "line": 70,
       "signature": "export type ResultCompact = KnownResponse<typeof ResultCompactSchema>",
       "typeOnly": true
     },
@@ -1798,14 +1814,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ResultCompactSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 60,
+      "line": 61,
       "signature": "export const ResultCompactSchema = zObject({ id: z.number(), test_id: z.number(), case_id: z.number().nullish(), status_id: z.number().nullish(), created_on: z.number().nullish(), })"
     },
     {
       "name": "ResultField",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 536,
+      "line": 544,
       "signature": "export type ResultField = KnownResponse<typeof ResultFieldSchema>",
       "typeOnly": true
     },
@@ -1813,7 +1829,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ResultFieldConfig",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 534,
+      "line": 542,
       "signature": "export type ResultFieldConfig = KnownResponse<typeof ResultFieldConfigSchema>",
       "typeOnly": true
     },
@@ -1835,7 +1851,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ResultModule",
       "kind": "class",
       "file": "src/modules/results.ts",
-      "line": 136,
+      "line": 146,
       "signature": "export class ResultModule",
       "typeOnly": true
     },
@@ -1843,7 +1859,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "ResultSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 13,
+      "line": 14,
       "signature": "export const ResultSchema = zObject({ id: z.number(), test_id: z.number(), status_id: z.number().nullable(), comment: z.string().nullish(), version: z.string().nullish(), elapsed: z.string().nullish()…",
       "jsdoc": "SPEC #A.1 — canonical exemplar for **response** schemas."
     },
@@ -1851,7 +1867,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "Role",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 707,
+      "line": 715,
       "signature": "export type Role = KnownResponse<typeof RoleSchema>",
       "jsdoc": "A user role returned by GET /get_roles (TestRail 7.3+)",
       "typeOnly": true
@@ -1890,7 +1906,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "RunModule",
       "kind": "class",
       "file": "src/modules/runs.ts",
-      "line": 75,
+      "line": 84,
       "signature": "export class RunModule",
       "typeOnly": true
     },
@@ -2069,7 +2085,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "Template",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 552,
+      "line": 560,
       "signature": "export type Template = KnownResponse<typeof TemplateSchema>",
       "jsdoc": "Case template returned by get_templates (requires TestRail 5.2+).",
       "typeOnly": true
@@ -2126,7 +2142,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "TestRailConfigSchema",
       "kind": "const",
       "file": "src/schemas/common.ts",
-      "line": 150,
+      "line": 170,
       "signature": "export const TestRailConfigSchema = zObject(testRailConfigShape)"
     },
     {
@@ -2180,7 +2196,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "TestWithData",
       "kind": "type",
       "file": "src/types.ts",
-      "line": 738,
+      "line": 746,
       "signature": "export type TestWithData = Test & { results: Result[]; attachments: Attachment[]; }",
       "jsdoc": "Test enriched by `get_test` with `with_data=1`.",
       "typeOnly": true
@@ -2394,7 +2410,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "UpdateResultsEntryPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 200,
+      "line": 211,
       "signature": "export type UpdateResultsEntryPayload = z.infer<typeof UpdateResultsEntryPayloadSchema>",
       "typeOnly": true
     },
@@ -2402,14 +2418,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "UpdateResultsEntryPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 190,
-      "signature": "export const UpdateResultsEntryPayloadSchema = zObject({ result_id: z.number().int().positive(), status_id: z.number().optional(), comment: z.string().optional(), elapsed: z.string().optional(), versi…"
+      "line": 199,
+      "signature": "export const UpdateResultsEntryPayloadSchema = zObject({ result_id: z.number().int().positive(), ...resultEditFields, }) .refine((entry) => Object.entries(entry).some(([key, value]) => key !== 'result…"
     },
     {
       "name": "UpdateResultsPayload",
       "kind": "type",
       "file": "src/schemas/results.ts",
-      "line": 209,
+      "line": 220,
       "signature": "export type UpdateResultsPayload = z.infer<typeof UpdateResultsPayloadSchema>",
       "typeOnly": true
     },
@@ -2417,7 +2433,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
       "name": "UpdateResultsPayloadSchema",
       "kind": "const",
       "file": "src/schemas/results.ts",
-      "line": 205,
+      "line": 216,
       "signature": "export const UpdateResultsPayloadSchema = zObject({ results: z.array(UpdateResultsEntryPayloadSchema).min(1), })"
     },
     {
@@ -3389,65 +3405,72 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "signature": "export function parseOptionalId(raw: string | undefined, name: string): number | undefined"
         },
         {
+          "name": "parseOptionalTimestamp",
+          "kind": "function",
+          "line": 14,
+          "exported": true,
+          "signature": "export function parseOptionalTimestamp(raw: string | undefined, name: string): number | undefined"
+        },
+        {
           "name": "parseOptionalIdList",
           "kind": "function",
-          "line": 10,
+          "line": 26,
           "exported": true,
           "signature": "export function parseOptionalIdList(raw: string | undefined, name: string): number[] | undefined"
         },
         {
           "name": "parseOptionalBoolean",
           "kind": "function",
-          "line": 15,
+          "line": 31,
           "exported": true,
           "signature": "export function parseOptionalBoolean(raw: string | undefined, name: string): boolean | undefined"
         },
         {
           "name": "parseOptionalRefs",
           "kind": "function",
-          "line": 27,
+          "line": 43,
           "exported": true,
           "signature": "export function parseOptionalRefs(raw: string | undefined, name = '--refs'): string | readonly string[] | undefined"
         },
         {
           "name": "parseOptionalSingleRef",
           "kind": "function",
-          "line": 37,
+          "line": 53,
           "exported": true,
           "signature": "export function parseOptionalSingleRef(raw: string | undefined, name = '--refs'): string | undefined"
         },
         {
           "name": "parseOptionalView",
           "kind": "function",
-          "line": 46,
+          "line": 62,
           "exported": true,
           "signature": "export function parseOptionalView(raw: string | undefined): 'compact' | 'full' | undefined"
         },
         {
           "name": "parseOptionalFields",
           "kind": "function",
-          "line": 53,
+          "line": 69,
           "exported": true,
           "signature": "export function parseOptionalFields(raw: string | undefined): string[] | undefined"
         },
         {
           "name": "parseListView",
           "kind": "function",
-          "line": 63,
+          "line": 79,
           "exported": true,
           "signature": "export function parseListView(args: { readonly view?: string }): { view?: 'compact' | 'full' }"
         },
         {
           "name": "parseListFields",
           "kind": "function",
-          "line": 69,
+          "line": 85,
           "exported": true,
           "signature": "export function parseListFields(args: { readonly fields?: string }): { fields?: string[] }"
         },
         {
           "name": "parseListProjection",
           "kind": "function",
-          "line": 78,
+          "line": 94,
           "exported": true,
           "signature": "export function parseListProjection(args: { readonly view?: string; readonly fields?: string }): { view?: 'compact' | 'full'; fields?: string[]; }"
         }
@@ -3777,21 +3800,21 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "deletedCount",
           "kind": "function",
-          "line": 81,
+          "line": 82,
           "exported": false,
           "signature": "function deletedCount(result: unknown): { deletedCount?: unknown }"
         },
         {
           "name": "handleAttachmentDeleteForRun",
           "kind": "function",
-          "line": 91,
+          "line": 92,
           "exported": true,
           "signature": "export async function handleAttachmentDeleteForRun(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleAttachmentDeleteForPlan",
           "kind": "function",
-          "line": 102,
+          "line": 103,
           "exported": true,
           "signature": "export async function handleAttachmentDeleteForPlan(ctx: HandlerContext): Promise<void>"
         }
@@ -4068,42 +4091,42 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "handleCaseGet",
           "kind": "function",
-          "line": 7,
+          "line": 13,
           "exported": true,
           "signature": "export async function handleCaseGet(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "parseCaseFilters",
           "kind": "function",
-          "line": 13,
+          "line": 19,
           "exported": false,
           "signature": "function parseCaseFilters(ctx: HandlerContext): GetCasesCountOptions"
         },
         {
           "name": "handleCaseList",
           "kind": "function",
-          "line": 51,
+          "line": 57,
           "exported": true,
           "signature": "export async function handleCaseList(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleCaseCount",
           "kind": "function",
-          "line": 69,
+          "line": 75,
           "exported": true,
           "signature": "export async function handleCaseCount(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleCaseTitles",
           "kind": "function",
-          "line": 74,
+          "line": 80,
           "exported": true,
           "signature": "export async function handleCaseTitles(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleCaseHistory",
           "kind": "function",
-          "line": 82,
+          "line": 88,
           "exported": true,
           "signature": "export async function handleCaseHistory(ctx: HandlerContext): Promise<void>"
         }
@@ -4534,14 +4557,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "handlePlanGet",
           "kind": "function",
-          "line": 12,
+          "line": 13,
           "exported": true,
           "signature": "export async function handlePlanGet(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handlePlanList",
           "kind": "function",
-          "line": 17,
+          "line": 18,
           "exported": true,
           "signature": "export async function handlePlanList(ctx: HandlerContext): Promise<void>"
         }
@@ -4742,49 +4765,49 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "handleResultList",
           "kind": "function",
-          "line": 7,
+          "line": 13,
           "exported": true,
           "signature": "export async function handleResultList(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "buildSharedResultFilters",
           "kind": "function",
-          "line": 25,
+          "line": 31,
           "exported": false,
           "signature": "function buildSharedResultFilters( ctx: HandlerContext, ): Pick<GetResultsOptions, 'assignedtoId' | 'createdBy' | 'updatedAfter'>"
         },
         {
           "name": "buildResultFilters",
           "kind": "function",
-          "line": 46,
+          "line": 52,
           "exported": false,
           "signature": "function buildResultFilters(ctx: HandlerContext): Omit<GetResultsOptions, 'limit' | 'offset'>"
         },
         {
           "name": "buildResultForRunFilters",
           "kind": "function",
-          "line": 57,
+          "line": 63,
           "exported": false,
           "signature": "function buildResultForRunFilters(ctx: HandlerContext): Omit<GetResultsForRunOptions, 'limit' | 'offset'>"
         },
         {
           "name": "handleResultListForTest",
           "kind": "function",
-          "line": 72,
+          "line": 78,
           "exported": true,
           "signature": "export async function handleResultListForTest(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleResultListForCase",
           "kind": "function",
-          "line": 87,
+          "line": 93,
           "exported": true,
           "signature": "export async function handleResultListForCase(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleResultTestStates",
           "kind": "function",
-          "line": 103,
+          "line": 109,
           "exported": true,
           "signature": "export async function handleResultTestStates(ctx: HandlerContext): Promise<void>"
         }
@@ -4970,14 +4993,14 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "handleRunGet",
           "kind": "function",
-          "line": 12,
+          "line": 13,
           "exported": true,
           "signature": "export async function handleRunGet(ctx: HandlerContext): Promise<void>"
         },
         {
           "name": "handleRunList",
           "kind": "function",
-          "line": 17,
+          "line": 18,
           "exported": true,
           "signature": "export async function handleRunList(ctx: HandlerContext): Promise<void>"
         }
@@ -5583,56 +5606,56 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "HEADER",
           "kind": "const",
-          "line": 303,
+          "line": 304,
           "exported": false,
           "signature": "const HEADER = 'testrail <resource> <action> [args] [options]'"
         },
         {
           "name": "RESOURCE_LINE_WIDTH",
           "kind": "const",
-          "line": 305,
+          "line": 306,
           "exported": false,
           "signature": "const RESOURCE_LINE_WIDTH = 74"
         },
         {
           "name": "resourceNames",
           "kind": "function",
-          "line": 308,
+          "line": 309,
           "exported": false,
           "signature": "function resourceNames(): readonly string[]"
         },
         {
           "name": "isKnownResource",
           "kind": "function",
-          "line": 313,
+          "line": 314,
           "exported": true,
           "signature": "export function isKnownResource(resource: string): boolean"
         },
         {
           "name": "wrapIndented",
           "kind": "function",
-          "line": 331,
+          "line": 332,
           "exported": true,
           "signature": "export function wrapIndented(words: readonly string[]): string"
         },
         {
           "name": "renderResourcesBlock",
           "kind": "function",
-          "line": 352,
+          "line": 353,
           "exported": false,
           "signature": "function renderResourcesBlock(): string"
         },
         {
           "name": "buildResourceHelpText",
           "kind": "function",
-          "line": 371,
+          "line": 372,
           "exported": true,
           "signature": "export function buildResourceHelpText(resource: string): string"
         },
         {
           "name": "buildHelpText",
           "kind": "function",
-          "line": 386,
+          "line": 387,
           "exported": true,
           "signature": "export function buildHelpText(): string"
         }
@@ -7199,42 +7222,42 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "getCliPaginationMode",
           "kind": "function",
-          "line": 249,
+          "line": 256,
           "exported": true,
           "signature": "export function getCliPaginationMode(args: Pick<RawCliPaginationArgs, 'page' | 'all'>): CliPaginationMode"
         },
         {
           "name": "outputPaginated",
           "kind": "function",
-          "line": 256,
+          "line": 263,
           "exported": true,
           "signature": "export async function outputPaginated<T>( ctx: Pick<HandlerContext, 'pagination' | 'out'>, operations: CliPaginationOperations<T>, ): Promise<void>"
         },
         {
           "name": "getPaginationSafetyOptions",
           "kind": "function",
-          "line": 267,
+          "line": 274,
           "exported": true,
           "signature": "export function getPaginationSafetyOptions(pagination: CliPaginationParsed): PaginationSafetyOptions"
         },
         {
           "name": "getCursorOptions",
           "kind": "function",
-          "line": 277,
+          "line": 284,
           "exported": false,
           "signature": "function getCursorOptions(pagination: CliPaginationParsed): CursorPaginationOptions"
         },
         {
           "name": "getPaginatedRequestOptions",
           "kind": "function",
-          "line": 285,
+          "line": 292,
           "exported": true,
           "signature": "export function getPaginatedRequestOptions( pagination: CliPaginationParsed, ): PaginatedRequestOptions & CursorPaginationOptions"
         },
         {
           "name": "getPageRequestOptions",
           "kind": "function",
-          "line": 297,
+          "line": 304,
           "exported": true,
           "signature": "export function getPageRequestOptions( pagination: CliPaginationParsed, ): { limit?: number; offset?: number } & CursorPaginationOptions"
         }
@@ -7719,208 +7742,215 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "signature": "async function readWithinBudget<T>( read: (response: Response, limits: BodyLimits) => Promise<T>, response: Response, maxBytes: number, { bodyTimeout, budget }: Pick<ResolvedTimeouts, 'bodyTimeout' | …"
         },
         {
+          "name": "snapshotJsonBody",
+          "kind": "function",
+          "line": 216,
+          "exported": false,
+          "signature": "function snapshotJsonBody(data: unknown): unknown"
+        },
+        {
           "name": "defineOverride",
           "kind": "function",
-          "line": 217,
+          "line": 233,
           "exported": false,
           "signature": "function defineOverride<T, K extends keyof T>(obj: T, key: K, fn: T[K]): void"
         },
         {
           "name": "TestRailClientCore",
           "kind": "class",
-          "line": 226,
+          "line": 242,
           "exported": true,
           "signature": "export class TestRailClientCore",
           "members": [
             {
               "name": "baseUrl",
               "kind": "property",
-              "line": 227
+              "line": 243
             },
             {
               "name": "auth",
               "kind": "property",
-              "line": 233
+              "line": 249
             },
             {
               "name": "timeout",
               "kind": "property",
-              "line": 234
+              "line": 250
             },
             {
               "name": "maxRetries",
               "kind": "property",
-              "line": 235
+              "line": 251
             },
             {
               "name": "requestCache",
               "kind": "property",
-              "line": 236
+              "line": 252
             },
             {
               "name": "rateLimiter",
               "kind": "property",
-              "line": 237
+              "line": 253
             },
             {
               "name": "isDestroyed",
               "kind": "property",
-              "line": 238
+              "line": 254
             },
             {
               "name": "hostname",
               "kind": "property",
-              "line": 239
+              "line": 255
             },
             {
               "name": "allowPrivateHosts",
               "kind": "property",
-              "line": 240
+              "line": 256
             },
             {
               "name": "maxJsonResponseBytes",
               "kind": "property",
-              "line": 241
+              "line": 257
             },
             {
               "name": "maxBinaryResponseBytes",
               "kind": "property",
-              "line": 242
+              "line": 258
             },
             {
               "name": "bodyTimeout",
               "kind": "property",
-              "line": 247
+              "line": 263
             },
             {
               "name": "bodyTimeoutExplicit",
               "kind": "property",
-              "line": 253
+              "line": 269
             },
             {
               "name": "root",
               "kind": "property",
-              "line": 261
+              "line": 277
             },
             {
               "name": "fetchOverride",
               "kind": "property",
-              "line": 262
+              "line": 278
             },
             {
               "name": "dnsLookup",
               "kind": "property",
-              "line": 263
+              "line": 279
             },
             {
               "name": "onSchemaMismatch",
               "kind": "property",
-              "line": 264
+              "line": 280
             },
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 266
+              "line": 282
             },
             {
               "name": "getRetryDelay",
               "kind": "method",
-              "line": 345
+              "line": 361
             },
             {
               "name": "parseRetryAfterMs",
               "kind": "method",
-              "line": 370
+              "line": 386
             },
             {
               "name": "assertNotRedirect",
               "kind": "method",
-              "line": 412
+              "line": 428
             },
             {
               "name": "checkRateLimit",
               "kind": "method",
-              "line": 455
+              "line": 471
             },
             {
               "name": "spawnTimeoutView",
               "kind": "method",
-              "line": 514
+              "line": 530
             },
             {
               "name": "clearCache",
               "kind": "method",
-              "line": 533
+              "line": 549
             },
             {
               "name": "trackOperation",
               "kind": "method",
-              "line": 554
+              "line": 570
             },
             {
               "name": "destroy",
               "kind": "method",
-              "line": 574
+              "line": 590
             },
             {
               "name": "request",
               "kind": "method",
-              "line": 625
+              "line": 641
             },
             {
               "name": "requestAccepted",
               "kind": "method",
-              "line": 632
+              "line": 651
             },
             {
               "name": "cacheInvalidationHook",
               "kind": "method",
-              "line": 740
+              "line": 759
             },
             {
               "name": "executeText",
               "kind": "method",
-              "line": 756
+              "line": 775
             },
             {
               "name": "executeBinary",
               "kind": "method",
-              "line": 789
+              "line": 808
             },
             {
               "name": "buildPipelineBody",
               "kind": "method",
-              "line": 821
+              "line": 840
             },
             {
               "name": "executePipeline",
               "kind": "method",
-              "line": 836
+              "line": 855
             },
             {
               "name": "raceAttemptDeadline",
               "kind": "method",
-              "line": 1113
+              "line": 1132
             },
             {
               "name": "cancelUnusedBody",
               "kind": "method",
-              "line": 1132
+              "line": 1151
             },
             {
               "name": "awaitDnsValidation",
               "kind": "method",
-              "line": 1157
+              "line": 1176
             },
             {
               "name": "parse",
               "kind": "method",
-              "line": 1202
+              "line": 1221
             },
             {
               "name": "parseAdvisory",
               "kind": "method",
-              "line": 1214
+              "line": 1233
             }
           ]
         }
@@ -8348,219 +8378,247 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "signature": "export const MAX_PAGINATION_CURSOR_LENGTH = 2048"
         },
         {
+          "name": "MAX_CONTINUATION_LINK_LENGTH",
+          "kind": "const",
+          "line": 80,
+          "exported": true,
+          "signature": "export const MAX_CONTINUATION_LINK_LENGTH = 8192"
+        },
+        {
+          "name": "PAGINATION_CURSOR_PATTERN",
+          "kind": "const",
+          "line": 83,
+          "exported": true,
+          "signature": "export const PAGINATION_CURSOR_PATTERN = /^[\\x21-\\x7e]+$/"
+        },
+        {
+          "name": "MIN_UPDATED_AFTER_SECONDS",
+          "kind": "const",
+          "line": 89,
+          "exported": true,
+          "signature": "export const MIN_UPDATED_AFTER_SECONDS = 500_000_000"
+        },
+        {
+          "name": "MAX_UPDATED_AFTER_SECONDS",
+          "kind": "const",
+          "line": 90,
+          "exported": true,
+          "signature": "export const MAX_UPDATED_AFTER_SECONDS = 2_000_000_000"
+        },
+        {
+          "name": "UNTESTED_STATUS_ID",
+          "kind": "const",
+          "line": 93,
+          "exported": true,
+          "signature": "export const UNTESTED_STATUS_ID = 3"
+        },
+        {
           "name": "FIELD_NAME_PATTERN",
           "kind": "const",
-          "line": 79,
+          "line": 99,
           "exported": true,
           "signature": "export const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/"
         },
         {
-          "name": "MAX_REFUSAL_REASON_CHARS",
-          "kind": "const",
-          "line": 86,
-          "exported": true,
-          "signature": "export const MAX_REFUSAL_REASON_CHARS = 200"
-        },
-        {
           "name": "DEFAULT_MAX_PAGES",
           "kind": "const",
-          "line": 89,
+          "line": 102,
           "exported": true,
           "signature": "export const DEFAULT_MAX_PAGES = 100"
         },
         {
           "name": "DEFAULT_MAX_ITEMS",
           "kind": "const",
-          "line": 90,
+          "line": 103,
           "exported": true,
           "signature": "export const DEFAULT_MAX_ITEMS = 25_000"
         },
         {
           "name": "DEFAULT_MAX_PAGINATION_DURATION_MS",
           "kind": "const",
-          "line": 91,
+          "line": 104,
           "exported": true,
           "signature": "export const DEFAULT_MAX_PAGINATION_DURATION_MS = MAX_TIMEOUT_MS"
         },
         {
           "name": "DEFAULT_MAX_PAGINATION_BYTES",
           "kind": "const",
-          "line": 92,
+          "line": 105,
           "exported": true,
           "signature": "export const DEFAULT_MAX_PAGINATION_BYTES = 100 * 1024 * 1024"
         },
         {
           "name": "MAX_PAGINATION_BYTES",
           "kind": "const",
-          "line": 93,
+          "line": 106,
           "exported": true,
           "signature": "export const MAX_PAGINATION_BYTES = 1024 * 1024 * 1024"
         },
         {
           "name": "DEFAULT_MAX_JSON_RESPONSE_BYTES",
           "kind": "const",
-          "line": 119,
+          "line": 132,
           "exported": true,
           "signature": "export const DEFAULT_MAX_JSON_RESPONSE_BYTES = 10 * 1024 * 1024"
         },
         {
           "name": "DEFAULT_MAX_BINARY_RESPONSE_BYTES",
           "kind": "const",
-          "line": 120,
+          "line": 133,
           "exported": true,
           "signature": "export const DEFAULT_MAX_BINARY_RESPONSE_BYTES = 100 * 1024 * 1024"
         },
         {
           "name": "MAX_RESPONSE_BYTES_LIMIT",
           "kind": "const",
-          "line": 121,
+          "line": 134,
           "exported": true,
           "signature": "export const MAX_RESPONSE_BYTES_LIMIT = 1024 * 1024 * 1024"
         },
         {
           "name": "MAX_DATA_FILE_BYTES",
           "kind": "const",
-          "line": 131,
+          "line": 144,
           "exported": true,
           "signature": "export const MAX_DATA_FILE_BYTES = 1_048_576"
         },
         {
           "name": "MAX_STDIN_BYTES",
           "kind": "const",
-          "line": 145,
+          "line": 158,
           "exported": true,
           "signature": "export const MAX_STDIN_BYTES = 1024 * 1024"
         },
         {
           "name": "MAX_CLI_SCHEMA_MISMATCH_WARNINGS",
           "kind": "const",
-          "line": 148,
+          "line": 161,
           "exported": true,
           "signature": "export const MAX_CLI_SCHEMA_MISMATCH_WARNINGS = 10"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_INPUT_BYTES",
           "kind": "const",
-          "line": 151,
+          "line": 164,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_INPUT_BYTES = 64 * 1024"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_OUTPUT_BYTES",
           "kind": "const",
-          "line": 152,
+          "line": 165,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_OUTPUT_BYTES = 16 * 1024"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_CREDENTIAL_CHARS",
           "kind": "const",
-          "line": 153,
+          "line": 166,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_CREDENTIAL_CHARS = 4096"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_MESSAGE_CHARS",
           "kind": "const",
-          "line": 154,
+          "line": 167,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_MESSAGE_CHARS = 2048"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_NODES",
           "kind": "const",
-          "line": 155,
+          "line": 168,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_NODES = 128"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_DEPTH",
           "kind": "const",
-          "line": 156,
+          "line": 169,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_DEPTH = 6"
         },
         {
           "name": "MAX_CLI_DIAGNOSTIC_DECODE_PASSES",
           "kind": "const",
-          "line": 157,
+          "line": 170,
           "exported": true,
           "signature": "export const MAX_CLI_DIAGNOSTIC_DECODE_PASSES = 3"
         },
         {
           "name": "CLI_DIAGNOSTIC_FILE_MODE",
           "kind": "const",
-          "line": 158,
+          "line": 171,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_FILE_MODE = 0o600"
         },
         {
           "name": "CLI_DIAGNOSTIC_DIRECTORY_MODE",
           "kind": "const",
-          "line": 159,
+          "line": 172,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_DIRECTORY_MODE = 0o700"
         },
         {
           "name": "CLI_DIAGNOSTIC_PERMISSION_MASK",
           "kind": "const",
-          "line": 160,
+          "line": 173,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_PERMISSION_MASK = 0o777"
         },
         {
           "name": "CLI_DIAGNOSTIC_ACL_TIMEOUT_MS",
           "kind": "const",
-          "line": 162,
+          "line": 175,
           "exported": true,
           "signature": "export const CLI_DIAGNOSTIC_ACL_TIMEOUT_MS = 1000"
         },
         {
           "name": "MULTIPART_FIELD_NAME",
           "kind": "const",
-          "line": 174,
+          "line": 187,
           "exported": true,
           "signature": "export const MULTIPART_FIELD_NAME = 'attachment'"
         },
         {
           "name": "MAX_STDIN_UPLOAD_BYTES",
           "kind": "const",
-          "line": 192,
+          "line": 205,
           "exported": true,
           "signature": "export const MAX_STDIN_UPLOAD_BYTES = 100 * 1024 * 1024"
         },
         {
           "name": "STDIN_READ_TIMEOUT_MS",
           "kind": "const",
-          "line": 207,
+          "line": 220,
           "exported": true,
           "signature": "export const STDIN_READ_TIMEOUT_MS = 30000"
         },
         {
           "name": "STDIN_FD",
           "kind": "const",
-          "line": 210,
+          "line": 223,
           "exported": true,
           "signature": "export const STDIN_FD = 0"
         },
         {
           "name": "STDIN_RETRY_INTERVAL_MS",
           "kind": "const",
-          "line": 217,
+          "line": 230,
           "exported": true,
           "signature": "export const STDIN_RETRY_INTERVAL_MS = 10"
         },
         {
           "name": "YAML_INDENT_SPACES",
           "kind": "const",
-          "line": 225,
+          "line": 238,
           "exported": true,
           "signature": "export const YAML_INDENT_SPACES = 2"
         },
         {
           "name": "DEFAULT_TRANSPORT_IDLE_TIMEOUT_MS",
           "kind": "const",
-          "line": 228,
+          "line": 241,
           "exported": true,
           "signature": "export const DEFAULT_TRANSPORT_IDLE_TIMEOUT_MS = 5_000"
         }
@@ -8847,135 +8905,135 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "BULK_DELETE_OUTCOME_SCHEMA",
           "kind": "const",
-          "line": 73,
+          "line": 77,
           "exported": false,
           "signature": "const BULK_DELETE_OUTCOME_SCHEMA = z.union([ DeleteAttachmentsResponseSchema, z.object({ error: z.string() }).passthrough(), ])"
         },
         {
           "name": "AttachmentPaginationArgs",
           "kind": "type",
-          "line": 78,
+          "line": 82,
           "exported": false,
           "signature": "type AttachmentPaginationArgs = | { readonly operation: 'get_attachments_for_case'; readonly caseId: number } | { readonly operation: 'get_attachments_for_run'; readonly runId: number } | { readonly o…"
         },
         {
           "name": "ATTACHMENTS_PAGINATION",
           "kind": "const",
-          "line": 84,
+          "line": 88,
           "exported": true,
           "signature": "export const ATTACHMENTS_PAGINATION = createPaginatedListExecutor< AttachmentPaginationArgs, GetCursorAttachmentsOptions, GetAllAttachmentsOptions, Attachment >({ operations: [ 'get_attachments_for_ca…"
         },
         {
           "name": "AttachmentModule",
           "kind": "class",
-          "line": 119,
+          "line": 123,
           "exported": true,
           "signature": "export class AttachmentModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 120
+              "line": 124
             },
             {
               "name": "getAttachmentsForCase",
               "kind": "method",
-              "line": 123
+              "line": 127
             },
             {
               "name": "getAttachmentsForCasePage",
               "kind": "method",
-              "line": 128
+              "line": 132
             },
             {
               "name": "getAllAttachmentsForCase",
               "kind": "method",
-              "line": 133
+              "line": 137
             },
             {
               "name": "getAttachmentsForRun",
               "kind": "method",
-              "line": 138
+              "line": 142
             },
             {
               "name": "getAttachmentsForRunPage",
               "kind": "method",
-              "line": 143
+              "line": 147
             },
             {
               "name": "getAllAttachmentsForRun",
               "kind": "method",
-              "line": 148
+              "line": 152
             },
             {
               "name": "getAttachmentsForTest",
               "kind": "method",
-              "line": 153
+              "line": 157
             },
             {
               "name": "getAttachmentsForPlan",
               "kind": "method",
-              "line": 163
+              "line": 167
             },
             {
               "name": "getAttachmentsForPlanPage",
               "kind": "method",
-              "line": 168
+              "line": 172
             },
             {
               "name": "getAllAttachmentsForPlan",
               "kind": "method",
-              "line": 173
+              "line": 177
             },
             {
               "name": "getAttachmentsForPlanEntry",
               "kind": "method",
-              "line": 188
+              "line": 192
             },
             {
               "name": "getAttachment",
               "kind": "method",
-              "line": 202
+              "line": 206
             },
             {
               "name": "addAttachmentToCase",
               "kind": "method",
-              "line": 212
+              "line": 216
             },
             {
               "name": "addAttachmentToResult",
               "kind": "method",
-              "line": 224
+              "line": 228
             },
             {
               "name": "addAttachmentToRun",
               "kind": "method",
-              "line": 236
+              "line": 240
             },
             {
               "name": "addAttachmentToPlan",
               "kind": "method",
-              "line": 248
+              "line": 252
             },
             {
               "name": "addAttachmentToPlanEntry",
               "kind": "method",
-              "line": 265
+              "line": 269
             },
             {
               "name": "deleteAttachment",
               "kind": "method",
-              "line": 283
+              "line": 287
             },
             {
               "name": "deleteAttachmentsForRun",
               "kind": "method",
-              "line": 299
+              "line": 303
             },
             {
               "name": "deleteAttachmentsForPlan",
               "kind": "method",
-              "line": 319
+              "line": 323
             }
           ]
         }
@@ -9102,223 +9160,253 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "GetHistoryForCaseOptions",
           "kind": "interface",
-          "line": 33,
+          "line": 43,
           "exported": true,
           "signature": "export interface GetHistoryForCaseOptions extends CursorPaginationOptions { limit?: number; offset?: number; }"
         },
         {
           "name": "GetAllCasesOptions",
           "kind": "interface",
-          "line": 40,
+          "line": 50,
           "exported": true,
           "signature": "export interface GetAllCasesOptions extends Omit<GetCasesOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}"
         },
         {
           "name": "GetCasesCountOptions",
           "kind": "type",
-          "line": 43,
+          "line": 53,
           "exported": true,
           "signature": "export type GetCasesCountOptions = Omit< GetCasesOptions, 'limit' | 'offset' | 'view' | 'fields' | keyof CursorPaginationOptions >"
         },
         {
           "name": "GetAllHistoryForCaseOptions",
           "kind": "type",
-          "line": 48,
+          "line": 58,
           "exported": true,
           "signature": "export type GetAllHistoryForCaseOptions = PaginatedRequestOptions & CursorPaginationOptions"
         },
         {
           "name": "CASES_PAGINATION",
           "kind": "const",
-          "line": 50,
+          "line": 60,
           "exported": true,
-          "signature": "export const CASES_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetCasesOptions, GetAllCasesOptions, Case >({ operations: ['get_cases'], collectionKey: 'cases', itemSchema…"
+          "signature": "export const CASES_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetCasesOptions & ListViewOptions & FieldSelectionOptions, GetAllCasesOptions & ListViewOptions & FieldSele…"
         },
         {
           "name": "casesFilterQuery",
           "kind": "function",
-          "line": 76,
+          "line": 86,
           "exported": false,
           "signature": "function casesFilterQuery(options: GetCasesCountOptions | undefined): Readonly<Record<string, PaginatedQueryValue>>"
         },
         {
           "name": "CASE_HISTORY_PAGINATION",
           "kind": "const",
-          "line": 124,
+          "line": 134,
           "exported": true,
           "signature": "export const CASE_HISTORY_PAGINATION = createPaginatedListExecutor< { readonly caseId: number }, GetHistoryForCaseOptions, GetAllHistoryForCaseOptions, HistoryEntry >({ operations: ['get_history_for_c…"
         },
         {
           "name": "CaseModule",
           "kind": "class",
-          "line": 142,
+          "line": 152,
           "exported": true,
           "signature": "export class CaseModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 143
+              "line": 153
             },
             {
               "name": "getCase",
               "kind": "method",
-              "line": 146
+              "line": 156
             },
             {
               "name": "getCaseTitles",
               "kind": "method",
-              "line": 156
+              "line": 166
             },
             {
               "name": "getCases",
-              "kind": "method",
-              "line": 170
-            },
-            {
-              "name": "getCases",
-              "kind": "method",
-              "line": 171
-            },
-            {
-              "name": "getCases",
-              "kind": "method",
-              "line": 172
-            },
-            {
-              "name": "getCases",
-              "kind": "method",
-              "line": 173
-            },
-            {
-              "name": "getCasesPage",
-              "kind": "method",
-              "line": 178
-            },
-            {
-              "name": "getCasesPage",
-              "kind": "method",
-              "line": 179
-            },
-            {
-              "name": "getCasesPage",
               "kind": "method",
               "line": 180
             },
             {
-              "name": "getCasesPage",
+              "name": "getCases",
               "kind": "method",
               "line": 181
             },
             {
-              "name": "getAllCases",
+              "name": "getCases",
+              "kind": "method",
+              "line": 182
+            },
+            {
+              "name": "getCases",
+              "kind": "method",
+              "line": 183
+            },
+            {
+              "name": "getCases",
+              "kind": "method",
+              "line": 188
+            },
+            {
+              "name": "getCases",
               "kind": "method",
               "line": 189
             },
             {
-              "name": "getAllCases",
+              "name": "getCasesPage",
               "kind": "method",
-              "line": 190
+              "line": 197
             },
             {
-              "name": "getAllCases",
+              "name": "getCasesPage",
               "kind": "method",
-              "line": 191
+              "line": 198
             },
             {
-              "name": "getAllCases",
+              "name": "getCasesPage",
               "kind": "method",
-              "line": 192
+              "line": 199
             },
             {
-              "name": "getCasesCount",
+              "name": "getCasesPage",
+              "kind": "method",
+              "line": 200
+            },
+            {
+              "name": "getCasesPage",
               "kind": "method",
               "line": 205
             },
             {
-              "name": "addCase",
+              "name": "getCasesPage",
+              "kind": "method",
+              "line": 206
+            },
+            {
+              "name": "getAllCases",
+              "kind": "method",
+              "line": 214
+            },
+            {
+              "name": "getAllCases",
               "kind": "method",
               "line": 215
             },
             {
-              "name": "addCases",
+              "name": "getAllCases",
+              "kind": "method",
+              "line": 216
+            },
+            {
+              "name": "getAllCases",
+              "kind": "method",
+              "line": 217
+            },
+            {
+              "name": "getAllCases",
+              "kind": "method",
+              "line": 222
+            },
+            {
+              "name": "getAllCases",
+              "kind": "method",
+              "line": 223
+            },
+            {
+              "name": "getCasesCount",
               "kind": "method",
               "line": 236
             },
             {
+              "name": "addCase",
+              "kind": "method",
+              "line": 246
+            },
+            {
+              "name": "addCases",
+              "kind": "method",
+              "line": 267
+            },
+            {
               "name": "updateCase",
               "kind": "method",
-              "line": 270
+              "line": 301
             },
             {
               "name": "deleteCase",
               "kind": "method",
-              "line": 289
+              "line": 320
             },
             {
               "name": "deleteCase",
               "kind": "method",
-              "line": 290
+              "line": 321
             },
             {
               "name": "deleteCase",
               "kind": "method",
-              "line": 296
+              "line": 327
             },
             {
               "name": "deleteCase",
-              "kind": "method",
-              "line": 297
-            },
-            {
-              "name": "updateCases",
               "kind": "method",
               "line": 328
             },
             {
-              "name": "deleteCases",
+              "name": "updateCases",
               "kind": "method",
-              "line": 363
+              "line": 359
             },
             {
               "name": "deleteCases",
               "kind": "method",
-              "line": 369
+              "line": 394
             },
             {
               "name": "deleteCases",
               "kind": "method",
-              "line": 376
+              "line": 400
             },
             {
               "name": "deleteCases",
               "kind": "method",
-              "line": 382
+              "line": 407
             },
             {
-              "name": "copyCasesToSection",
+              "name": "deleteCases",
               "kind": "method",
               "line": 413
             },
             {
+              "name": "copyCasesToSection",
+              "kind": "method",
+              "line": 444
+            },
+            {
               "name": "moveCasesToSection",
               "kind": "method",
-              "line": 430
+              "line": 461
             },
             {
               "name": "getHistoryForCase",
               "kind": "method",
-              "line": 441
+              "line": 472
             },
             {
               "name": "getHistoryForCasePage",
               "kind": "method",
-              "line": 446
+              "line": 477
             },
             {
               "name": "getAllHistoryForCase",
               "kind": "method",
-              "line": 451
+              "line": 482
             }
           ]
         }
@@ -9619,70 +9707,70 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "envelopeOf",
           "kind": "const",
-          "line": 76,
+          "line": 83,
           "exported": false,
           "signature": "const envelopeOf = <T extends z.ZodTypeAny>(key: string, item: T) => { const collection = { [key]: z.array(item).nullable() }; const paginated = paginatedEnvelopeOf(key, item); const wrapperOnly = z .…"
         },
         {
           "name": "listOf",
           "kind": "const",
-          "line": 138,
+          "line": 145,
           "exported": true,
           "signature": "export const listOf = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), envelopeOf(key, item)])"
         },
         {
           "name": "pageOf",
           "kind": "const",
-          "line": 148,
+          "line": 155,
           "exported": true,
           "signature": "export const pageOf = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), paginatedEnvelopeOf(key, item)])"
         },
         {
           "name": "cursorPageOf",
           "kind": "const",
-          "line": 158,
+          "line": 165,
           "exported": true,
           "signature": "export const cursorPageOf = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), paginatedEnvelopeOf(key, item), paginatedEnvelopeOf(key, item, false)])"
         },
         {
           "name": "unwrapList",
           "kind": "const",
-          "line": 171,
+          "line": 178,
           "exported": true,
           "signature": "export const unwrapList = <T>(key: string, raw: unknown): T[] => { if (Array.isArray(raw)) return raw as T[]; if (typeof raw !== 'object' || raw === null) { throw malformedListResponse(raw); } const v…"
         },
         {
           "name": "listOfNested",
           "kind": "const",
-          "line": 195,
+          "line": 202,
           "exported": true,
           "signature": "export const listOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => z.union([z.array(item), envelopeOf(key, item), z.tuple([envelopeOf(key, item)])])"
         },
         {
           "name": "pageOfNested",
           "kind": "const",
-          "line": 199,
+          "line": 206,
           "exported": true,
           "signature": "export const pageOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => { const envelope = paginatedEnvelopeOf(key, item); return z.union([z.array(item), envelope, z.tuple([envelope])]); }"
         },
         {
           "name": "cursorPageOfNested",
           "kind": "const",
-          "line": 205,
+          "line": 212,
           "exported": true,
           "signature": "export const cursorPageOfNested = <T extends z.ZodTypeAny>(key: string, item: T) => { const envelope = paginatedEnvelopeOf(key, item); const cursorEnvelope = paginatedEnvelopeOf(key, item, false); ret…"
         },
         {
           "name": "pageSchemaFor",
           "kind": "const",
-          "line": 212,
+          "line": 219,
           "exported": true,
           "signature": "export const pageSchemaFor = <T extends z.ZodTypeAny>( key: string, item: T, response: 'envelope' | 'nested-envelope', mode: PaginationMode, ) => { if (response === 'nested-envelope') { return mode ==…"
         },
         {
           "name": "unwrapNestedList",
           "kind": "const",
-          "line": 230,
+          "line": 237,
           "exported": true,
           "signature": "export const unwrapNestedList = <T>(key: string, raw: unknown): T[] => { if (Array.isArray(raw)) { const envelopes = raw.filter( (value) => typeof value === 'object' && value !== null && !Array.isArra…"
         }
@@ -9851,34 +9939,24 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 11,
           "exported": true,
-          "signature": "export const MILESTONES_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetMilestonesOptions, GetAllMilestonesOptions, Milestone >({ operations: ['get_milestones'], collectio…"
+          "signature": "export const MILESTONES_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetMilestonesOptions & ListViewOptions, GetAllMilestonesOptions & ListViewOptions, Milestone >({ opera…"
         },
         {
           "name": "MilestoneModule",
           "kind": "class",
-          "line": 48,
+          "line": 50,
           "exported": true,
           "signature": "export class MilestoneModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 49
+              "line": 51
             },
             {
               "name": "getMilestone",
               "kind": "method",
-              "line": 52
-            },
-            {
-              "name": "getMilestones",
-              "kind": "method",
-              "line": 62
-            },
-            {
-              "name": "getMilestones",
-              "kind": "method",
-              "line": 63
+              "line": 54
             },
             {
               "name": "getMilestones",
@@ -9886,49 +9964,89 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
               "line": 64
             },
             {
-              "name": "getMilestonesPage",
+              "name": "getMilestones",
               "kind": "method",
-              "line": 69
+              "line": 65
+            },
+            {
+              "name": "getMilestones",
+              "kind": "method",
+              "line": 66
+            },
+            {
+              "name": "getMilestones",
+              "kind": "method",
+              "line": 71
+            },
+            {
+              "name": "getMilestones",
+              "kind": "method",
+              "line": 72
             },
             {
               "name": "getMilestonesPage",
               "kind": "method",
-              "line": 73
+              "line": 80
             },
             {
               "name": "getMilestonesPage",
               "kind": "method",
-              "line": 74
+              "line": 84
+            },
+            {
+              "name": "getMilestonesPage",
+              "kind": "method",
+              "line": 85
+            },
+            {
+              "name": "getMilestonesPage",
+              "kind": "method",
+              "line": 90
+            },
+            {
+              "name": "getMilestonesPage",
+              "kind": "method",
+              "line": 91
             },
             {
               "name": "getAllMilestones",
               "kind": "method",
-              "line": 82
+              "line": 99
             },
             {
               "name": "getAllMilestones",
               "kind": "method",
-              "line": 86
+              "line": 103
             },
             {
               "name": "getAllMilestones",
               "kind": "method",
-              "line": 87
+              "line": 104
+            },
+            {
+              "name": "getAllMilestones",
+              "kind": "method",
+              "line": 109
+            },
+            {
+              "name": "getAllMilestones",
+              "kind": "method",
+              "line": 110
             },
             {
               "name": "addMilestone",
               "kind": "method",
-              "line": 95
+              "line": 118
             },
             {
               "name": "updateMilestone",
               "kind": "method",
-              "line": 106
+              "line": 129
             },
             {
               "name": "deleteMilestone",
               "kind": "method",
-              "line": 117
+              "line": 140
             }
           ]
         }
@@ -9952,161 +10070,161 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "QueryPrimitive",
           "kind": "type",
-          "line": 24,
+          "line": 25,
           "exported": false,
           "signature": "type QueryPrimitive = string | number"
         },
         {
           "name": "PaginatedQueryValue",
           "kind": "type",
-          "line": 27,
+          "line": 28,
           "exported": true,
           "signature": "export type PaginatedQueryValue = QueryPrimitive | readonly QueryPrimitive[] | undefined"
         },
         {
           "name": "DirectPaginationOptions",
           "kind": "interface",
-          "line": 29,
+          "line": 30,
           "exported": false,
           "signature": "interface DirectPaginationOptions { readonly limit?: number; readonly offset?: number; readonly useCursor?: boolean; readonly cursor?: string; }"
         },
         {
           "name": "DirectPaginationValues",
           "kind": "interface",
-          "line": 36,
+          "line": 37,
           "exported": false,
           "signature": "interface DirectPaginationValues { readonly limit: number | undefined; readonly offset: number | undefined; readonly cursor?: string | undefined; readonly useCursor?: boolean | undefined; }"
         },
         {
           "name": "PaginatedProjection",
           "kind": "type",
-          "line": 50,
+          "line": 51,
           "exported": true,
           "signature": "export type PaginatedProjection = 'full' | 'compact' | 'fields'"
         },
         {
-          "name": "FIELD_SELECTED_ROW_SCHEMA",
-          "kind": "const",
-          "line": 53,
+          "name": "fieldSelectedRowSchema",
+          "kind": "function",
+          "line": 57,
           "exported": false,
-          "signature": "const FIELD_SELECTED_ROW_SCHEMA = z.object({}).passthrough()"
+          "signature": "function fieldSelectedRowSchema(itemSchema: z.ZodType): z.ZodType"
         },
         {
           "name": "PreparedProjection",
           "kind": "interface",
-          "line": 56,
+          "line": 62,
           "exported": true,
           "signature": "export interface PreparedProjection { readonly query: { readonly view?: 'compact' | 'full'; readonly fields?: string }; readonly projection: PaginatedProjection; }"
         },
         {
           "name": "prepareProjection",
           "kind": "function",
-          "line": 67,
+          "line": 73,
           "exported": true,
           "signature": "export function prepareProjection( options: { readonly view?: unknown; readonly fields?: unknown } | undefined, supported: { readonly view?: boolean; readonly fields?: boolean }, ): PreparedProjection"
         },
         {
           "name": "EndpointOptions",
           "kind": "type",
-          "line": 90,
+          "line": 98,
           "exported": false,
           "signature": "type EndpointOptions<Options extends DirectPaginationOptions> = Omit<Options, keyof DirectPaginationOptions>"
         },
         {
           "name": "PaginatedOperationDeclaration",
           "kind": "type",
-          "line": 92,
+          "line": 100,
           "exported": true,
           "signature": "export type PaginatedOperationDeclaration = | string | { readonly operation: string; readonly registered: false; }"
         },
         {
           "name": "PreparedPaginatedRequest",
           "kind": "interface",
-          "line": 106,
+          "line": 114,
           "exported": true,
           "signature": "export interface PreparedPaginatedRequest { readonly operation: string; readonly pathParameters?: readonly number[]; readonly query?: Readonly<Record<string, PaginatedQueryValue>>; readonly projection…"
         },
         {
           "name": "PreparedRequestSnapshot",
           "kind": "type",
-          "line": 115,
+          "line": 123,
           "exported": false,
           "signature": "type PreparedRequestSnapshot = Required<PreparedPaginatedRequest>"
         },
         {
           "name": "PaginationRegistration",
           "kind": "interface",
-          "line": 117,
+          "line": 125,
           "exported": true,
           "signature": "export interface PaginationRegistration { readonly operation: string; readonly response: 'envelope' | 'nested-envelope'; readonly requestControls: boolean; readonly collectionKey: string; readonly cur…"
         },
         {
           "name": "PaginatedListDescriptor",
           "kind": "interface",
-          "line": 125,
+          "line": 133,
           "exported": false,
           "signature": "interface PaginatedListDescriptor<Args, ReadOptions extends DirectPaginationOptions, Item> { readonly operations: readonly [PaginatedOperationDeclaration, ...PaginatedOperationDeclaration[]]; readonly…"
         },
         {
           "name": "PaginatedListExecutor",
           "kind": "interface",
-          "line": 146,
+          "line": 154,
           "exported": true,
           "signature": "export interface PaginatedListExecutor< Args, ReadOptions extends DirectPaginationOptions, AllOptions extends ReadOptions & PaginationSafetyOptions, Item, > { readonly registrations: readonly Paginati…"
         },
         {
           "name": "PaginationTransport",
           "kind": "type",
-          "line": 158,
+          "line": 166,
           "exported": false,
           "signature": "type PaginationTransport = Partial<Pick<PaginationRequest, 'intent' | 'deadlineAt'>> & { readonly pageProjection?: boolean; }"
         },
         {
           "name": "isQueryArray",
           "kind": "function",
-          "line": 162,
+          "line": 170,
           "exported": false,
           "signature": "function isQueryArray(value: PaginatedQueryValue): value is readonly QueryPrimitive[]"
         },
         {
           "name": "ResolvedPaginatedOperation",
           "kind": "interface",
-          "line": 166,
+          "line": 174,
           "exported": false,
           "signature": "interface ResolvedPaginatedOperation { readonly operation: string; readonly registered: boolean; }"
         },
         {
           "name": "resolveOperation",
           "kind": "function",
-          "line": 171,
+          "line": 179,
           "exported": false,
           "signature": "function resolveOperation(declaration: PaginatedOperationDeclaration): ResolvedPaginatedOperation"
         },
         {
           "name": "endpointOptions",
           "kind": "function",
-          "line": 177,
+          "line": 185,
           "exported": false,
           "signature": "function endpointOptions<Options extends DirectPaginationOptions>( options: Options | undefined, ): EndpointOptions<Options> | undefined"
         },
         {
           "name": "snapshotPreparedRequest",
           "kind": "function",
-          "line": 186,
+          "line": 194,
           "exported": false,
           "signature": "function snapshotPreparedRequest( request: PreparedPaginatedRequest, allowedOperations: ReadonlySet<string>, compactSupported: boolean, ): PreparedRequestSnapshot"
         },
         {
           "name": "buildOperationPath",
           "kind": "function",
-          "line": 209,
+          "line": 217,
           "exported": false,
           "signature": "function buildOperationPath(request: PreparedRequestSnapshot): string"
         },
         {
           "name": "createPaginatedListExecutor",
           "kind": "function",
-          "line": 218,
+          "line": 226,
           "exported": true,
           "signature": "export function createPaginatedListExecutor< Args, ReadOptions extends DirectPaginationOptions, AllOptions extends ReadOptions & PaginationSafetyOptions, Item, >( descriptor: PaginatedListDescriptor<A…"
         }
@@ -10188,29 +10306,24 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 24,
           "exported": true,
-          "signature": "export const PLANS_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetPlansOptions, GetAllPlansOptions, Plan >({ operations: ['get_plans'], collectionKey: 'plans', itemSchema…"
+          "signature": "export const PLANS_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetPlansOptions & ListViewOptions, GetAllPlansOptions & ListViewOptions, Plan >({ operations: ['get_plans']…"
         },
         {
           "name": "PlanModule",
           "kind": "class",
-          "line": 67,
+          "line": 68,
           "exported": true,
           "signature": "export class PlanModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 68
+              "line": 69
             },
             {
               "name": "getPlan",
               "kind": "method",
-              "line": 71
-            },
-            {
-              "name": "getPlans",
-              "kind": "method",
-              "line": 77
+              "line": 72
             },
             {
               "name": "getPlans",
@@ -10223,89 +10336,124 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
               "line": 79
             },
             {
-              "name": "getPlansPage",
+              "name": "getPlans",
               "kind": "method",
-              "line": 84
+              "line": 80
+            },
+            {
+              "name": "getPlans",
+              "kind": "method",
+              "line": 82
+            },
+            {
+              "name": "getPlans",
+              "kind": "method",
+              "line": 83
             },
             {
               "name": "getPlansPage",
               "kind": "method",
-              "line": 85
+              "line": 88
             },
             {
               "name": "getPlansPage",
               "kind": "method",
-              "line": 86
+              "line": 89
+            },
+            {
+              "name": "getPlansPage",
+              "kind": "method",
+              "line": 90
+            },
+            {
+              "name": "getPlansPage",
+              "kind": "method",
+              "line": 95
+            },
+            {
+              "name": "getPlansPage",
+              "kind": "method",
+              "line": 96
             },
             {
               "name": "getAllPlans",
               "kind": "method",
-              "line": 91
+              "line": 104
             },
             {
               "name": "getAllPlans",
               "kind": "method",
-              "line": 92
+              "line": 105
             },
             {
               "name": "getAllPlans",
               "kind": "method",
-              "line": 93
+              "line": 106
+            },
+            {
+              "name": "getAllPlans",
+              "kind": "method",
+              "line": 111
+            },
+            {
+              "name": "getAllPlans",
+              "kind": "method",
+              "line": 112
             },
             {
               "name": "addPlan",
               "kind": "method",
-              "line": 98
+              "line": 120
             },
             {
               "name": "updatePlan",
               "kind": "method",
-              "line": 109
+              "line": 131
             },
             {
               "name": "rerunPlan",
               "kind": "method",
-              "line": 125
+              "line": 147
             },
             {
               "name": "closePlan",
               "kind": "method",
-              "line": 136
+              "line": 163
             },
             {
               "name": "deletePlan",
               "kind": "method",
-              "line": 146
+              "line": 173
             },
             {
               "name": "addPlanEntry",
               "kind": "method",
-              "line": 152
+              "line": 179
             },
             {
               "name": "updatePlanEntry",
               "kind": "method",
-              "line": 163
+              "line": 190
             },
             {
               "name": "deletePlanEntry",
               "kind": "method",
-              "line": 175
+              "line": 202
             },
             {
               "name": "addRunToPlanEntry",
               "kind": "method",
-              "line": 185
+              "line": 212
             },
             {
               "name": "updateRunInPlanEntry",
               "kind": "method",
-              "line": 197
+              "line": 224
             },
             {
               "name": "deleteRunFromPlanEntry",
               "kind": "method",
-              "line": 208
+              "line": 235
             }
           ]
         }
@@ -10477,279 +10625,369 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "GetAllResultsOptions",
           "kind": "interface",
-          "line": 19,
+          "line": 28,
           "exported": true,
           "signature": "export interface GetAllResultsOptions extends Omit<GetResultsOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}"
         },
         {
           "name": "GetAllResultsForRunOptions",
           "kind": "interface",
-          "line": 21,
+          "line": 30,
           "exported": true,
           "signature": "export interface GetAllResultsForRunOptions extends Omit<GetResultsForRunOptions, 'limit' | 'offset'>, PaginatedRequestOptions {}"
         },
         {
           "name": "GetTestStatesForRunOptions",
           "kind": "interface",
-          "line": 25,
+          "line": 34,
           "exported": true,
           "signature": "export interface GetTestStatesForRunOptions extends CursorPaginationOptions { limit?: number; offset?: number; }"
         },
         {
           "name": "GetAllTestStatesForRunOptions",
           "kind": "type",
-          "line": 32,
+          "line": 41,
           "exported": true,
           "signature": "export type GetAllTestStatesForRunOptions = Omit<GetTestStatesForRunOptions, 'limit' | 'offset'> & PaginatedRequestOptions"
         },
         {
           "name": "ResultsPaginationArgs",
           "kind": "interface",
-          "line": 35,
+          "line": 44,
           "exported": false,
           "signature": "interface ResultsPaginationArgs { readonly operation: 'get_results'; readonly testId: number; }"
         },
         {
           "name": "ResultsForCasePaginationArgs",
           "kind": "interface",
-          "line": 40,
+          "line": 49,
           "exported": false,
           "signature": "interface ResultsForCasePaginationArgs { readonly operation: 'get_results_for_case'; readonly runId: number; readonly caseId: number; }"
         },
         {
           "name": "ResultsForRunPaginationArgs",
           "kind": "interface",
-          "line": 46,
+          "line": 55,
           "exported": false,
           "signature": "interface ResultsForRunPaginationArgs { readonly operation: 'get_results_for_run'; readonly runId: number; }"
         },
         {
           "name": "ResultPaginationArgs",
           "kind": "type",
-          "line": 51,
+          "line": 60,
           "exported": false,
           "signature": "type ResultPaginationArgs = ResultsPaginationArgs | ResultsForCasePaginationArgs | ResultsForRunPaginationArgs"
         },
         {
           "name": "RESULTS_PAGINATION",
           "kind": "const",
-          "line": 53,
+          "line": 62,
           "exported": true,
-          "signature": "export const RESULTS_PAGINATION = createPaginatedListExecutor< ResultPaginationArgs, GetResultsForRunOptions, GetAllResultsForRunOptions, Result >({ operations: ['get_results', 'get_results_for_case',…"
+          "signature": "export const RESULTS_PAGINATION = createPaginatedListExecutor< ResultPaginationArgs, GetResultsForRunOptions & ListViewOptions & FieldSelectionOptions, GetAllResultsForRunOptions & ListViewOptions & F…"
         },
         {
           "name": "TEST_STATES_PAGINATION",
           "kind": "const",
-          "line": 118,
+          "line": 128,
           "exported": true,
           "signature": "export const TEST_STATES_PAGINATION = createPaginatedListExecutor< { readonly runId: number }, GetTestStatesForRunOptions, GetAllTestStatesForRunOptions, Result >({ operations: ['get_test_states_for_r…"
         },
         {
           "name": "ResultModule",
           "kind": "class",
-          "line": 136,
+          "line": 146,
           "exported": true,
           "signature": "export class ResultModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 137
-            },
-            {
-              "name": "getResults",
-              "kind": "method",
-              "line": 140
-            },
-            {
-              "name": "getResults",
-              "kind": "method",
-              "line": 141
-            },
-            {
-              "name": "getResults",
-              "kind": "method",
-              "line": 142
-            },
-            {
-              "name": "getResultsPage",
-              "kind": "method",
               "line": 147
             },
             {
-              "name": "getResultsPage",
+              "name": "getResults",
               "kind": "method",
-              "line": 148
+              "line": 150
             },
             {
-              "name": "getResultsPage",
+              "name": "getResults",
               "kind": "method",
-              "line": 149
+              "line": 151
             },
             {
-              "name": "getAllResults",
+              "name": "getResults",
+              "kind": "method",
+              "line": 152
+            },
+            {
+              "name": "getResults",
               "kind": "method",
               "line": 154
             },
             {
-              "name": "getAllResults",
+              "name": "getResults",
               "kind": "method",
               "line": 155
             },
             {
+              "name": "getResultsPage",
+              "kind": "method",
+              "line": 163
+            },
+            {
+              "name": "getResultsPage",
+              "kind": "method",
+              "line": 164
+            },
+            {
+              "name": "getResultsPage",
+              "kind": "method",
+              "line": 165
+            },
+            {
+              "name": "getResultsPage",
+              "kind": "method",
+              "line": 170
+            },
+            {
+              "name": "getResultsPage",
+              "kind": "method",
+              "line": 171
+            },
+            {
               "name": "getAllResults",
               "kind": "method",
-              "line": 156
+              "line": 179
             },
             {
-              "name": "getResultsForCase",
+              "name": "getAllResults",
               "kind": "method",
-              "line": 161
+              "line": 180
             },
             {
-              "name": "getResultsForCase",
-              "kind": "method",
-              "line": 166
-            },
-            {
-              "name": "getResultsForCase",
-              "kind": "method",
-              "line": 167
-            },
-            {
-              "name": "getResultsForCasePage",
-              "kind": "method",
-              "line": 176
-            },
-            {
-              "name": "getResultsForCasePage",
+              "name": "getAllResults",
               "kind": "method",
               "line": 181
             },
             {
+              "name": "getAllResults",
+              "kind": "method",
+              "line": 186
+            },
+            {
+              "name": "getAllResults",
+              "kind": "method",
+              "line": 187
+            },
+            {
+              "name": "getResultsForCase",
+              "kind": "method",
+              "line": 195
+            },
+            {
+              "name": "getResultsForCase",
+              "kind": "method",
+              "line": 200
+            },
+            {
+              "name": "getResultsForCase",
+              "kind": "method",
+              "line": 201
+            },
+            {
+              "name": "getResultsForCase",
+              "kind": "method",
+              "line": 207
+            },
+            {
+              "name": "getResultsForCase",
+              "kind": "method",
+              "line": 208
+            },
+            {
               "name": "getResultsForCasePage",
               "kind": "method",
-              "line": 182
+              "line": 217
+            },
+            {
+              "name": "getResultsForCasePage",
+              "kind": "method",
+              "line": 222
+            },
+            {
+              "name": "getResultsForCasePage",
+              "kind": "method",
+              "line": 227
+            },
+            {
+              "name": "getResultsForCasePage",
+              "kind": "method",
+              "line": 233
+            },
+            {
+              "name": "getResultsForCasePage",
+              "kind": "method",
+              "line": 234
             },
             {
               "name": "getAllResultsForCase",
               "kind": "method",
-              "line": 191
+              "line": 243
             },
             {
               "name": "getAllResultsForCase",
               "kind": "method",
-              "line": 196
+              "line": 248
             },
             {
               "name": "getAllResultsForCase",
               "kind": "method",
-              "line": 197
+              "line": 253
+            },
+            {
+              "name": "getAllResultsForCase",
+              "kind": "method",
+              "line": 259
+            },
+            {
+              "name": "getAllResultsForCase",
+              "kind": "method",
+              "line": 260
             },
             {
               "name": "getResultsForRun",
               "kind": "method",
-              "line": 206
+              "line": 269
             },
             {
               "name": "getResultsForRun",
-              "kind": "method",
-              "line": 210
-            },
-            {
-              "name": "getResultsForRun",
-              "kind": "method",
-              "line": 211
-            },
-            {
-              "name": "getResultsForRun",
-              "kind": "method",
-              "line": 212
-            },
-            {
-              "name": "getResultsForRunPage",
-              "kind": "method",
-              "line": 220
-            },
-            {
-              "name": "getResultsForRunPage",
-              "kind": "method",
-              "line": 224
-            },
-            {
-              "name": "getResultsForRunPage",
-              "kind": "method",
-              "line": 228
-            },
-            {
-              "name": "getResultsForRunPage",
-              "kind": "method",
-              "line": 229
-            },
-            {
-              "name": "getAllResultsForRun",
-              "kind": "method",
-              "line": 237
-            },
-            {
-              "name": "getAllResultsForRun",
-              "kind": "method",
-              "line": 241
-            },
-            {
-              "name": "getAllResultsForRun",
-              "kind": "method",
-              "line": 245
-            },
-            {
-              "name": "getAllResultsForRun",
-              "kind": "method",
-              "line": 246
-            },
-            {
-              "name": "getTestStatesForRun",
-              "kind": "method",
-              "line": 258
-            },
-            {
-              "name": "getTestStatesForRunPage",
-              "kind": "method",
-              "line": 263
-            },
-            {
-              "name": "getAllTestStatesForRun",
-              "kind": "method",
-              "line": 268
-            },
-            {
-              "name": "addResult",
               "kind": "method",
               "line": 273
             },
             {
-              "name": "addResultForCase",
+              "name": "getResultsForRun",
               "kind": "method",
-              "line": 284
+              "line": 274
             },
             {
-              "name": "addResultsForCases",
+              "name": "getResultsForRun",
               "kind": "method",
-              "line": 296
+              "line": 275
             },
             {
-              "name": "addResults",
+              "name": "getResultsForRun",
               "kind": "method",
-              "line": 307
+              "line": 280
             },
             {
-              "name": "editResult",
+              "name": "getResultsForRun",
+              "kind": "method",
+              "line": 281
+            },
+            {
+              "name": "getResultsForRunPage",
+              "kind": "method",
+              "line": 289
+            },
+            {
+              "name": "getResultsForRunPage",
+              "kind": "method",
+              "line": 293
+            },
+            {
+              "name": "getResultsForRunPage",
+              "kind": "method",
+              "line": 297
+            },
+            {
+              "name": "getResultsForRunPage",
+              "kind": "method",
+              "line": 298
+            },
+            {
+              "name": "getResultsForRunPage",
+              "kind": "method",
+              "line": 303
+            },
+            {
+              "name": "getResultsForRunPage",
+              "kind": "method",
+              "line": 304
+            },
+            {
+              "name": "getAllResultsForRun",
+              "kind": "method",
+              "line": 312
+            },
+            {
+              "name": "getAllResultsForRun",
+              "kind": "method",
+              "line": 316
+            },
+            {
+              "name": "getAllResultsForRun",
+              "kind": "method",
+              "line": 320
+            },
+            {
+              "name": "getAllResultsForRun",
               "kind": "method",
               "line": 321
             },
             {
+              "name": "getAllResultsForRun",
+              "kind": "method",
+              "line": 326
+            },
+            {
+              "name": "getAllResultsForRun",
+              "kind": "method",
+              "line": 327
+            },
+            {
+              "name": "getTestStatesForRun",
+              "kind": "method",
+              "line": 339
+            },
+            {
+              "name": "getTestStatesForRunPage",
+              "kind": "method",
+              "line": 344
+            },
+            {
+              "name": "getAllTestStatesForRun",
+              "kind": "method",
+              "line": 349
+            },
+            {
+              "name": "addResult",
+              "kind": "method",
+              "line": 354
+            },
+            {
+              "name": "addResultForCase",
+              "kind": "method",
+              "line": 365
+            },
+            {
+              "name": "addResultsForCases",
+              "kind": "method",
+              "line": 377
+            },
+            {
+              "name": "addResults",
+              "kind": "method",
+              "line": 388
+            },
+            {
+              "name": "editResult",
+              "kind": "method",
+              "line": 402
+            },
+            {
               "name": "updateResults",
               "kind": "method",
-              "line": 351
+              "line": 436
             }
           ]
         }
@@ -10772,138 +11010,168 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "GetAllRunsOptions",
           "kind": "type",
-          "line": 17,
+          "line": 26,
           "exported": true,
           "signature": "export type GetAllRunsOptions = Omit<GetRunsOptions, 'limit' | 'offset'> & PaginatedRequestOptions"
         },
         {
           "name": "RUNS_PAGINATION",
           "kind": "const",
-          "line": 19,
+          "line": 28,
           "exported": true,
-          "signature": "export const RUNS_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetRunsOptions, GetAllRunsOptions, Run >({ operations: ['get_runs'], collectionKey: 'runs', itemSchema: RunS…"
+          "signature": "export const RUNS_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetRunsOptions & ListViewOptions & FieldSelectionOptions, GetAllRunsOptions & ListViewOptions & FieldSelecti…"
         },
         {
           "name": "RunModule",
           "kind": "class",
-          "line": 75,
+          "line": 84,
           "exported": true,
           "signature": "export class RunModule",
           "members": [
             {
               "name": "constructor",
               "kind": "constructor",
-              "line": 76
+              "line": 85
             },
             {
               "name": "getRun",
               "kind": "method",
-              "line": 79
-            },
-            {
-              "name": "getRuns",
-              "kind": "method",
-              "line": 85
-            },
-            {
-              "name": "getRuns",
-              "kind": "method",
-              "line": 86
-            },
-            {
-              "name": "getRuns",
-              "kind": "method",
-              "line": 87
-            },
-            {
-              "name": "getRuns",
-              "kind": "method",
               "line": 88
             },
             {
-              "name": "getRunsPage",
-              "kind": "method",
-              "line": 93
-            },
-            {
-              "name": "getRunsPage",
+              "name": "getRuns",
               "kind": "method",
               "line": 94
             },
             {
-              "name": "getRunsPage",
+              "name": "getRuns",
               "kind": "method",
               "line": 95
             },
             {
-              "name": "getRunsPage",
+              "name": "getRuns",
               "kind": "method",
               "line": 96
             },
             {
-              "name": "getAllRuns",
+              "name": "getRuns",
               "kind": "method",
-              "line": 101
+              "line": 97
             },
             {
-              "name": "getAllRuns",
+              "name": "getRuns",
               "kind": "method",
               "line": 102
             },
             {
-              "name": "getAllRuns",
+              "name": "getRuns",
               "kind": "method",
               "line": 103
             },
             {
-              "name": "getAllRuns",
+              "name": "getRunsPage",
               "kind": "method",
-              "line": 104
+              "line": 111
             },
             {
-              "name": "addRun",
+              "name": "getRunsPage",
               "kind": "method",
-              "line": 109
+              "line": 112
             },
             {
-              "name": "updateRun",
+              "name": "getRunsPage",
+              "kind": "method",
+              "line": 113
+            },
+            {
+              "name": "getRunsPage",
+              "kind": "method",
+              "line": 114
+            },
+            {
+              "name": "getRunsPage",
+              "kind": "method",
+              "line": 119
+            },
+            {
+              "name": "getRunsPage",
               "kind": "method",
               "line": 120
             },
             {
-              "name": "rerunRun",
+              "name": "getAllRuns",
               "kind": "method",
-              "line": 138
+              "line": 128
             },
             {
-              "name": "addCasesToRun",
+              "name": "getAllRuns",
+              "kind": "method",
+              "line": 129
+            },
+            {
+              "name": "getAllRuns",
+              "kind": "method",
+              "line": 130
+            },
+            {
+              "name": "getAllRuns",
+              "kind": "method",
+              "line": 131
+            },
+            {
+              "name": "getAllRuns",
+              "kind": "method",
+              "line": 136
+            },
+            {
+              "name": "getAllRuns",
+              "kind": "method",
+              "line": 137
+            },
+            {
+              "name": "addRun",
+              "kind": "method",
+              "line": 145
+            },
+            {
+              "name": "updateRun",
               "kind": "method",
               "line": 156
             },
             {
+              "name": "rerunRun",
+              "kind": "method",
+              "line": 174
+            },
+            {
+              "name": "addCasesToRun",
+              "kind": "method",
+              "line": 198
+            },
+            {
               "name": "closeRun",
               "kind": "method",
-              "line": 168
+              "line": 210
             },
             {
               "name": "deleteRun",
               "kind": "method",
-              "line": 186
+              "line": 228
             },
             {
               "name": "deleteRun",
               "kind": "method",
-              "line": 187
+              "line": 229
             },
             {
               "name": "deleteRun",
               "kind": "method",
-              "line": 190
+              "line": 232
             },
             {
               "name": "deleteRun",
               "kind": "method",
-              "line": 191
+              "line": 233
             }
           ]
         }
@@ -10927,7 +11195,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "interface",
           "line": 10,
           "exported": true,
-          "signature": "export interface GetSectionsOptions extends ListViewOptions, CursorPaginationOptions { suiteId?: number; limit?: number; offset?: number; }"
+          "signature": "export interface GetSectionsOptions extends CursorPaginationOptions { suiteId?: number; limit?: number; offset?: number; }"
         },
         {
           "name": "GetAllSectionsOptions",
@@ -10941,7 +11209,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 18,
           "exported": true,
-          "signature": "export const SECTIONS_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetSectionsOptions, GetAllSectionsOptions, Section >({ operations: ['get_sections'], collectionKey: 'sec…"
+          "signature": "export const SECTIONS_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetSectionsOptions & ListViewOptions, GetAllSectionsOptions & ListViewOptions, Section >({ operations: […"
         },
         {
           "name": "SectionModule",
@@ -10976,69 +11244,99 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
               "line": 61
             },
             {
-              "name": "getSectionsPage",
+              "name": "getSections",
               "kind": "method",
               "line": 66
             },
             {
-              "name": "getSectionsPage",
+              "name": "getSections",
               "kind": "method",
               "line": 67
             },
             {
               "name": "getSectionsPage",
               "kind": "method",
-              "line": 68
-            },
-            {
-              "name": "getAllSections",
-              "kind": "method",
-              "line": 73
-            },
-            {
-              "name": "getAllSections",
-              "kind": "method",
-              "line": 74
-            },
-            {
-              "name": "getAllSections",
-              "kind": "method",
               "line": 75
             },
             {
-              "name": "addSection",
+              "name": "getSectionsPage",
               "kind": "method",
-              "line": 80
+              "line": 76
             },
             {
-              "name": "updateSection",
+              "name": "getSectionsPage",
+              "kind": "method",
+              "line": 77
+            },
+            {
+              "name": "getSectionsPage",
+              "kind": "method",
+              "line": 82
+            },
+            {
+              "name": "getSectionsPage",
+              "kind": "method",
+              "line": 83
+            },
+            {
+              "name": "getAllSections",
               "kind": "method",
               "line": 91
             },
             {
-              "name": "deleteSection",
+              "name": "getAllSections",
               "kind": "method",
-              "line": 110
+              "line": 92
+            },
+            {
+              "name": "getAllSections",
+              "kind": "method",
+              "line": 93
+            },
+            {
+              "name": "getAllSections",
+              "kind": "method",
+              "line": 98
+            },
+            {
+              "name": "getAllSections",
+              "kind": "method",
+              "line": 99
+            },
+            {
+              "name": "addSection",
+              "kind": "method",
+              "line": 107
+            },
+            {
+              "name": "updateSection",
+              "kind": "method",
+              "line": 118
             },
             {
               "name": "deleteSection",
               "kind": "method",
-              "line": 111
+              "line": 137
             },
             {
               "name": "deleteSection",
               "kind": "method",
-              "line": 113
+              "line": 138
             },
             {
               "name": "deleteSection",
               "kind": "method",
-              "line": 114
+              "line": 140
+            },
+            {
+              "name": "deleteSection",
+              "kind": "method",
+              "line": 141
             },
             {
               "name": "moveSection",
               "kind": "method",
-              "line": 143
+              "line": 170
             }
           ]
         }
@@ -11189,7 +11487,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "interface",
           "line": 10,
           "exported": true,
-          "signature": "export interface GetSuitesOptions extends ListViewOptions, CursorPaginationOptions { limit?: number; offset?: number; }"
+          "signature": "export interface GetSuitesOptions extends CursorPaginationOptions { limit?: number; offset?: number; }"
         },
         {
           "name": "GetAllSuitesOptions",
@@ -11203,7 +11501,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 17,
           "exported": true,
-          "signature": "export const SUITES_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetSuitesOptions, GetAllSuitesOptions, Suite >({ operations: ['get_suites'], collectionKey: 'suites', item…"
+          "signature": "export const SUITES_PAGINATION = createPaginatedListExecutor< { readonly projectId: number }, GetSuitesOptions & ListViewOptions, GetAllSuitesOptions & ListViewOptions, Suite >({ operations: ['get_sui…"
         },
         {
           "name": "SuiteModule",
@@ -11238,64 +11536,94 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
               "line": 63
             },
             {
-              "name": "getSuitesPage",
+              "name": "getSuites",
               "kind": "method",
-              "line": 68
+              "line": 65
+            },
+            {
+              "name": "getSuites",
+              "kind": "method",
+              "line": 66
             },
             {
               "name": "getSuitesPage",
               "kind": "method",
-              "line": 69
+              "line": 74
             },
             {
               "name": "getSuitesPage",
-              "kind": "method",
-              "line": 70
-            },
-            {
-              "name": "getAllSuites",
               "kind": "method",
               "line": 75
             },
             {
-              "name": "getAllSuites",
+              "name": "getSuitesPage",
               "kind": "method",
               "line": 76
             },
             {
+              "name": "getSuitesPage",
+              "kind": "method",
+              "line": 81
+            },
+            {
+              "name": "getSuitesPage",
+              "kind": "method",
+              "line": 82
+            },
+            {
               "name": "getAllSuites",
               "kind": "method",
-              "line": 77
+              "line": 90
+            },
+            {
+              "name": "getAllSuites",
+              "kind": "method",
+              "line": 91
+            },
+            {
+              "name": "getAllSuites",
+              "kind": "method",
+              "line": 92
+            },
+            {
+              "name": "getAllSuites",
+              "kind": "method",
+              "line": 97
+            },
+            {
+              "name": "getAllSuites",
+              "kind": "method",
+              "line": 98
             },
             {
               "name": "addSuite",
               "kind": "method",
-              "line": 87
+              "line": 111
             },
             {
               "name": "updateSuite",
-              "kind": "method",
-              "line": 103
-            },
-            {
-              "name": "deleteSuite",
-              "kind": "method",
-              "line": 124
-            },
-            {
-              "name": "deleteSuite",
-              "kind": "method",
-              "line": 125
-            },
-            {
-              "name": "deleteSuite",
               "kind": "method",
               "line": 127
             },
             {
               "name": "deleteSuite",
               "kind": "method",
-              "line": 128
+              "line": 148
+            },
+            {
+              "name": "deleteSuite",
+              "kind": "method",
+              "line": 149
+            },
+            {
+              "name": "deleteSuite",
+              "kind": "method",
+              "line": 151
+            },
+            {
+              "name": "deleteSuite",
+              "kind": "method",
+              "line": 152
             }
           ]
         }
@@ -11773,280 +12101,294 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "PageLinks",
           "kind": "interface",
-          "line": 15,
+          "line": 17,
           "exported": true,
           "signature": "export interface PageLinks { next: string | null; prev: string | null; }"
         },
         {
           "name": "Page",
           "kind": "type",
-          "line": 27,
+          "line": 29,
           "exported": true,
-          "signature": "export type Page<T> = | { kind: 'envelope'; items: T[]; offset: number; limit: number; size: number; _links: PageLinks; } | { kind: 'cursor'; items: T[]; limit: number; size: number; _links: PageLinks…"
+          "signature": "export type Page<T> = | { kind: 'envelope'; items: T[]; offset: number; limit: number; size: number; _links: PageLinks; } | { kind: 'cursor'; items: T[]; limit: number; size: number; _links: { next: s…"
         },
         {
           "name": "PaginationMode",
           "kind": "type",
-          "line": 51,
+          "line": 54,
           "exported": true,
           "signature": "export type PaginationMode = 'offset' | 'cursor'"
         },
         {
           "name": "PaginationErrorReason",
           "kind": "type",
-          "line": 53,
+          "line": 56,
           "exported": true,
           "signature": "export type PaginationErrorReason = 'max_pages' | 'max_items' | 'max_duration' | 'max_bytes' | 'invalid_page' | 'invalid_continuation' | 'non_progress'"
         },
         {
           "name": "PaginationSafetyOptions",
           "kind": "interface",
-          "line": 57,
+          "line": 60,
           "exported": true,
           "signature": "export interface PaginationSafetyOptions { maxPages?: number; maxItems?: number; maxDurationMs?: number; maxBytes?: number; }"
         },
         {
           "name": "PaginatedRequestOptions",
           "kind": "interface",
-          "line": 65,
+          "line": 68,
           "exported": true,
           "signature": "export interface PaginatedRequestOptions extends PaginationSafetyOptions { pageSize?: number; startOffset?: number; }"
         },
         {
           "name": "CursorPaginationOptions",
           "kind": "interface",
-          "line": 81,
+          "line": 84,
           "exported": true,
           "signature": "export interface CursorPaginationOptions { useCursor?: boolean; cursor?: string; }"
         },
         {
           "name": "PaginationRequest",
           "kind": "interface",
-          "line": 87,
+          "line": 90,
           "exported": true,
           "signature": "export interface PaginationRequest { readonly offset: number | undefined; readonly limit: number | undefined; readonly cursor?: string | undefined; readonly useCursor?: boolean; readonly intent: 'fres…"
         },
         {
           "name": "PaginationContinuation",
           "kind": "interface",
-          "line": 103,
+          "line": 106,
           "exported": true,
           "signature": "export interface PaginationContinuation { readonly offset: number; readonly limit: number | undefined; }"
         },
         {
           "name": "CollectionStats",
           "kind": "interface",
-          "line": 108,
+          "line": 111,
           "exported": false,
           "signature": "interface CollectionStats { readonly pagesFetched: number; readonly itemsFetched: number; }"
         },
         {
           "name": "ControlledCollectionOptions",
           "kind": "interface",
-          "line": 113,
+          "line": 116,
           "exported": false,
           "signature": "interface ControlledCollectionOptions<T> extends PaginatedRequestOptions, CursorPaginationOptions { readonly requestControls?: true; readonly fetchPage: (request: PaginationRequest) => Promise<Page<T>…"
         },
         {
           "name": "EnvelopeOnlyCollectionOptions",
           "kind": "interface",
-          "line": 120,
+          "line": 123,
           "exported": false,
           "signature": "interface EnvelopeOnlyCollectionOptions<T> extends PaginationSafetyOptions { readonly requestControls: false; readonly pageSize?: never; readonly startOffset?: never; readonly useCursor?: never; reado…"
         },
         {
           "name": "CollectAllPagesOptions",
           "kind": "type",
-          "line": 131,
+          "line": 134,
           "exported": true,
           "signature": "export type CollectAllPagesOptions<T> = ControlledCollectionOptions<T> | EnvelopeOnlyCollectionOptions<T>"
         },
         {
           "name": "ResolvedCollectionOptions",
           "kind": "interface",
-          "line": 133,
+          "line": 136,
           "exported": false,
           "signature": "interface ResolvedCollectionOptions { readonly requestControls: boolean; readonly pageSize: number | undefined; readonly startOffset: number | undefined; readonly startCursor: string | null | undefine…"
         },
         {
           "name": "PAGINATION_METADATA_KEYS",
           "kind": "const",
-          "line": 145,
+          "line": 148,
           "exported": false,
           "signature": "const PAGINATION_METADATA_KEYS = ['offset', 'limit', 'size', '_links'] as const"
         },
         {
           "name": "isRecord",
           "kind": "function",
-          "line": 147,
+          "line": 150,
           "exported": false,
           "signature": "function isRecord(value: unknown): value is Record<string, unknown>"
         },
         {
           "name": "hasPaginationMetadataSignature",
           "kind": "function",
-          "line": 151,
+          "line": 154,
           "exported": false,
           "signature": "function hasPaginationMetadataSignature(value: unknown): boolean"
         },
         {
           "name": "isNonNegativeInteger",
           "kind": "function",
-          "line": 158,
+          "line": 161,
           "exported": false,
           "signature": "function isNonNegativeInteger(value: unknown): value is number"
         },
         {
           "name": "isPositiveInteger",
           "kind": "function",
-          "line": 162,
+          "line": 165,
           "exported": false,
           "signature": "function isPositiveInteger(value: unknown): value is number"
         },
         {
+          "name": "decoderErrors",
+          "kind": "const",
+          "line": 174,
+          "exported": false,
+          "signature": "const decoderErrors = new WeakSet<TestRailPaginationError>()"
+        },
+        {
+          "name": "decoderError",
+          "kind": "function",
+          "line": 176,
+          "exported": false,
+          "signature": "function decoderError(reason: 'invalid_page' | 'invalid_continuation', message: string, stats: CollectionStats): never"
+        },
+        {
           "name": "invalidPage",
           "kind": "function",
-          "line": 166,
+          "line": 182,
           "exported": false,
           "signature": "function invalidPage(message: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }): never"
         },
         {
-          "name": "CURSOR_TOKEN_PATTERN",
-          "kind": "const",
-          "line": 170,
-          "exported": false,
-          "signature": "const CURSOR_TOKEN_PATTERN = /^[\\x21-\\x7e]+$/"
-        },
-        {
           "name": "isCursorToken",
           "kind": "function",
-          "line": 173,
+          "line": 187,
           "exported": false,
           "signature": "function isCursorToken(value: unknown): value is string"
         },
         {
           "name": "validatePaginationCursor",
           "kind": "function",
-          "line": 183,
+          "line": 199,
           "exported": true,
           "signature": "export function validatePaginationCursor(cursor: unknown, name = 'cursor'): asserts cursor is string"
         },
         {
           "name": "decodeEnvelope",
           "kind": "function",
-          "line": 191,
+          "line": 207,
           "exported": false,
           "signature": "function decodeEnvelope<T>( key: string, raw: Record<string, unknown>, stats?: CollectionStats, mode: PaginationMode = 'offset', ): Page<T>"
         },
         {
           "name": "decodePage",
           "kind": "function",
-          "line": 264,
+          "line": 283,
           "exported": true,
           "signature": "export function decodePage<T>( key: string, raw: unknown, stats?: CollectionStats, mode: PaginationMode = 'offset', ): Page<T>"
         },
         {
           "name": "decodeNestedPage",
           "kind": "function",
-          "line": 287,
+          "line": 306,
           "exported": true,
           "signature": "export function decodeNestedPage<T>( key: string, raw: unknown, stats?: CollectionStats, mode: PaginationMode = 'offset', ): Page<T>"
         },
         {
           "name": "parseCanonicalInteger",
           "kind": "function",
-          "line": 319,
+          "line": 338,
           "exported": false,
           "signature": "function parseCanonicalInteger(values: string[], name: string, allowZero: boolean, stats: CollectionStats): number"
         },
         {
           "name": "invalidContinuation",
           "kind": "function",
-          "line": 350,
+          "line": 354,
           "exported": false,
           "signature": "function invalidContinuation(message: string, stats: CollectionStats): never"
         },
         {
           "name": "safeDecode",
           "kind": "function",
-          "line": 355,
+          "line": 359,
           "exported": false,
           "signature": "function safeDecode(text: string): string | undefined"
         },
         {
           "name": "continuationValues",
           "kind": "function",
-          "line": 370,
+          "line": 374,
           "exported": false,
           "signature": "function continuationValues(next: string, stats: CollectionStats): (name: string) => string[]"
         },
         {
           "name": "parsePaginationContinuation",
           "kind": "function",
-          "line": 413,
+          "line": 433,
           "exported": true,
           "signature": "export function parsePaginationContinuation( next: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }, ): PaginationContinuation"
         },
         {
           "name": "parseCursorContinuation",
           "kind": "function",
-          "line": 432,
+          "line": 452,
           "exported": true,
           "signature": "export function parseCursorContinuation( next: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }, ): string"
         },
         {
+          "name": "assertCursorHonored",
+          "kind": "function",
+          "line": 479,
+          "exported": true,
+          "signature": "export function assertCursorHonored<T>( page: Page<T>, sentCursor: string | undefined, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }, ): void"
+        },
+        {
           "name": "validatePositiveBound",
           "kind": "function",
-          "line": 454,
+          "line": 492,
           "exported": false,
           "signature": "function validatePositiveBound(value: number, name: string, maximum?: number): void"
         },
         {
           "name": "defaultWhenUndefined",
           "kind": "function",
-          "line": 461,
+          "line": 499,
           "exported": false,
           "signature": "function defaultWhenUndefined<T>(value: T | undefined, fallback: T): T"
         },
         {
           "name": "resolveCursorStart",
           "kind": "function",
-          "line": 472,
+          "line": 510,
           "exported": true,
           "signature": "export function resolveCursorStart( useCursor: unknown, cursor: unknown, offset: unknown, offsetName: string, ): string | null | undefined"
         },
         {
           "name": "resolveCollectionOptions",
           "kind": "function",
-          "line": 489,
+          "line": 530,
           "exported": false,
           "signature": "function resolveCollectionOptions<T>(options: CollectAllPagesOptions<T>): ResolvedCollectionOptions"
         },
         {
           "name": "serializedByteLength",
           "kind": "function",
-          "line": 514,
+          "line": 555,
           "exported": false,
           "signature": "function serializedByteLength(items: readonly unknown[], stats: CollectionStats): number"
         },
         {
           "name": "appendPageItems",
           "kind": "function",
-          "line": 522,
+          "line": 563,
           "exported": false,
           "signature": "function appendPageItems<T>(target: T[], pageItems: readonly T[]): void"
         },
         {
           "name": "policyError",
           "kind": "function",
-          "line": 526,
+          "line": 567,
           "exported": false,
           "signature": "function policyError( reason: PaginationErrorReason, message: string, stats: CollectionStats, context: Readonly<Record<string, string | number | boolean | null>> = {}, ): never"
         },
         {
           "name": "collectAllPages",
           "kind": "function",
-          "line": 541,
+          "line": 582,
           "exported": true,
           "signature": "export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Promise<T[]>"
         }
@@ -12453,7 +12795,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 83,
           "exported": true,
-          "signature": "export const DeleteAttachmentsResponseSchema = zObject({ deleted_count: z.number(), })"
+          "signature": "export const DeleteAttachmentsResponseSchema = zObject({ deleted_count: z.number().int().nonnegative(), })"
         },
         {
           "name": "DeleteAttachmentsResponse",
@@ -12671,98 +13013,105 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "zObject",
           "kind": "const",
-          "line": 12,
+          "line": 14,
           "exported": true,
           "signature": "export const zObject = <T extends z.ZodRawShape>(shape: T) => z.object(shape).passthrough()"
         },
         {
           "name": "ShallowKnownObject",
           "kind": "type",
-          "line": 14,
+          "line": 16,
           "exported": false,
           "signature": "type ShallowKnownObject<TShape extends z.ZodRawShape> = z.output<z.ZodObject<TShape>>"
         },
         {
           "name": "OptionalObjectKeys",
           "kind": "type",
-          "line": 16,
+          "line": 18,
           "exported": false,
           "signature": "type OptionalObjectKeys<TShape extends z.ZodRawShape> = { [TKey in keyof ShallowKnownObject<TShape>]-?: object extends Pick<ShallowKnownObject<TShape>, TKey> ? TKey : never; }[keyof ShallowKnownObject…"
         },
         {
           "name": "KnownObject",
           "kind": "type",
-          "line": 20,
+          "line": 22,
           "exported": false,
           "signature": "type KnownObject<TShape extends z.ZodRawShape> = { [TKey in Exclude<keyof TShape, OptionalObjectKeys<TShape>>]: KnownResponseValue<TShape[TKey]>; } & { [TKey in Extract<keyof TShape, OptionalObjectKey…"
         },
         {
           "name": "KnownRecord",
           "kind": "type",
-          "line": 26,
+          "line": 28,
           "exported": false,
           "signature": "type KnownRecord<TOutput, TValue extends z.core.SomeType> = { [TKey in keyof TOutput]: KnownResponseValue<TValue>; }"
         },
         {
           "name": "KnownResponseValue",
           "kind": "type",
-          "line": 31,
+          "line": 33,
           "exported": false,
           "signature": "type KnownResponseValue<TSchema extends z.core.SomeType> = TSchema extends z.ZodOptional<infer TInner> ? KnownResponseValue<TInner> | undefined : TSchema extends z.ZodNullable<infer TInner> ? KnownRes…"
         },
         {
           "name": "KnownResponse",
           "kind": "type",
-          "line": 53,
+          "line": 55,
           "exported": true,
           "signature": "export type KnownResponse<TSchema extends z.ZodObject> = KnownObject<TSchema['shape']>"
         },
         {
           "name": "PaginationRequestSchema",
           "kind": "const",
-          "line": 70,
+          "line": 75,
           "exported": true,
-          "signature": "export const PaginationRequestSchema = zObject({ limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT).optional(), offset: z.number().int().nonnegative().optional(), })"
+          "signature": "export const PaginationRequestSchema = zObject({ limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT).optional(), offset: z.number().int().nonnegative().optional(), useCursor: z.boolean().opti…"
+        },
+        {
+          "name": "CursorPaginationRequestSchema",
+          "kind": "const",
+          "line": 87,
+          "exported": true,
+          "signature": "export const CursorPaginationRequestSchema = PaginationRequestSchema.refine( (value) => value.offset === undefined || (value.useCursor !== true && value.cursor === undefined), { message: 'offset canno…"
         },
         {
           "name": "PaginationSchema",
           "kind": "const",
-          "line": 82,
+          "line": 102,
           "exported": true,
           "signature": "export const PaginationSchema = zObject({ limit: z.number().optional(), offset: z.number().optional(), })"
         },
         {
           "name": "ListCountSchema",
           "kind": "const",
-          "line": 92,
+          "line": 112,
           "exported": true,
           "signature": "export const ListCountSchema = zObject({ count: z.number(), pages: z.number().nullish(), requests: z.number().nullish(), })"
         },
         {
           "name": "ListCount",
           "kind": "type",
-          "line": 98,
+          "line": 118,
           "exported": true,
           "signature": "export type ListCount = KnownResponse<typeof ListCountSchema>"
         },
         {
           "name": "TestRailConfigSchemaShape",
           "kind": "type",
-          "line": 109,
+          "line": 129,
           "exported": false,
           "signature": "type TestRailConfigSchemaShape = { [TKey in keyof TestRailConfig]-?: z.ZodType<TestRailConfig[TKey]>; }"
         },
         {
           "name": "testRailConfigShape",
           "kind": "const",
-          "line": 113,
+          "line": 133,
           "exported": false,
           "signature": "const testRailConfigShape = { baseUrl: z.string().url(), email: z.string().regex(TESTRAIL_CONFIG_EMAIL_PATTERN), apiKey: z.string().min(1), timeout: z.number().positive().max(MAX_TIMEOUT_MS).optional(…"
         },
         {
           "name": "TestRailConfigSchema",
           "kind": "const",
-          "line": 150,
+          "line": 170,
           "exported": true,
           "signature": "export const TestRailConfigSchema = zObject(testRailConfigShape)"
         }
@@ -13407,7 +13756,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 228,
           "exported": true,
-          "signature": "export const RerunPlanPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_assignees: z.boolean…"
+          "signature": "export const RerunPlanPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().int().positive().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_ass…"
         },
         {
           "name": "RerunPlanPayload",
@@ -13532,6 +13881,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     {
       "path": "src/schemas/results.ts",
       "imports": [
+        "../constants.js",
         "./common.js",
         "zod"
       ],
@@ -13540,147 +13890,154 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "ResultSchema",
           "kind": "const",
-          "line": 13,
+          "line": 14,
           "exported": true,
           "signature": "export const ResultSchema = zObject({ id: z.number(), test_id: z.number(), status_id: z.number().nullable(), comment: z.string().nullish(), version: z.string().nullish(), elapsed: z.string().nullish()…"
         },
         {
           "name": "ResultCompactSchema",
           "kind": "const",
-          "line": 60,
+          "line": 61,
           "exported": true,
           "signature": "export const ResultCompactSchema = zObject({ id: z.number(), test_id: z.number(), case_id: z.number().nullish(), status_id: z.number().nullish(), created_on: z.number().nullish(), })"
         },
         {
           "name": "ResultCompact",
           "kind": "type",
-          "line": 69,
+          "line": 70,
           "exported": true,
           "signature": "export type ResultCompact = KnownResponse<typeof ResultCompactSchema>"
         },
         {
           "name": "RESULT_CONTENT_MESSAGE",
           "kind": "const",
-          "line": 82,
+          "line": 83,
           "exported": false,
           "signature": "const RESULT_CONTENT_MESSAGE = 'At least one of status_id, comment or assignedto_id is required'"
         },
         {
           "name": "hasResultContent",
           "kind": "function",
-          "line": 84,
+          "line": 85,
           "exported": false,
           "signature": "function hasResultContent(result: { readonly status_id?: unknown; readonly comment?: unknown; readonly assignedto_id?: unknown; }): boolean"
         },
         {
           "name": "AddResultPayloadSchema",
           "kind": "const",
-          "line": 107,
+          "line": 108,
           "exported": true,
           "signature": "export const AddResultPayloadSchema = zObject({ status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().optional(), defects: z.string().op…"
         },
         {
           "name": "AddResultPayload",
           "kind": "type",
-          "line": 117,
+          "line": 118,
           "exported": true,
           "signature": "export type AddResultPayload = z.infer<typeof AddResultPayloadSchema>"
         },
         {
+          "name": "resultEditFields",
+          "kind": "const",
+          "line": 129,
+          "exported": false,
+          "signature": "const resultEditFields = { status_id: z.number().int().positive().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().optional(), defects: z.string().option…"
+        },
+        {
           "name": "EditResultPayloadSchema",
           "kind": "const",
-          "line": 126,
+          "line": 139,
           "exported": true,
-          "signature": "export const EditResultPayloadSchema = zObject({ status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().optional(), defects: z.string().o…"
+          "signature": "export const EditResultPayloadSchema = zObject(resultEditFields).refine( (payload) => Object.values(payload).some((value) => value !== undefined), { message: 'At least one result field is required', }…"
         },
         {
           "name": "EditResultPayload",
           "kind": "type",
-          "line": 138,
+          "line": 146,
           "exported": true,
           "signature": "export type EditResultPayload = z.infer<typeof EditResultPayloadSchema>"
         },
         {
           "name": "AddResultForCasePayloadSchema",
           "kind": "const",
-          "line": 143,
+          "line": 151,
           "exported": true,
           "signature": "export const AddResultForCasePayloadSchema = zObject({ case_id: z.number(), status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().option…"
         },
         {
           "name": "AddResultForCasePayload",
           "kind": "type",
-          "line": 154,
+          "line": 162,
           "exported": true,
           "signature": "export type AddResultForCasePayload = z.infer<typeof AddResultForCasePayloadSchema>"
         },
         {
           "name": "AddResultsForCasesPayloadSchema",
           "kind": "const",
-          "line": 156,
+          "line": 164,
           "exported": true,
           "signature": "export const AddResultsForCasesPayloadSchema = zObject({ results: z.array(AddResultForCasePayloadSchema), })"
         },
         {
           "name": "AddResultsForCasesPayload",
           "kind": "type",
-          "line": 160,
+          "line": 168,
           "exported": true,
           "signature": "export type AddResultsForCasesPayload = z.infer<typeof AddResultsForCasesPayloadSchema>"
         },
         {
           "name": "AddResultForTestPayloadSchema",
           "kind": "const",
-          "line": 166,
+          "line": 174,
           "exported": true,
           "signature": "export const AddResultForTestPayloadSchema = zObject({ test_id: z.number(), status_id: z.number().optional(), comment: z.string().optional(), version: z.string().optional(), elapsed: z.string().option…"
         },
         {
           "name": "AddResultForTestPayload",
           "kind": "type",
-          "line": 177,
+          "line": 185,
           "exported": true,
           "signature": "export type AddResultForTestPayload = z.infer<typeof AddResultForTestPayloadSchema>"
         },
         {
           "name": "AddResultsPayloadSchema",
           "kind": "const",
-          "line": 179,
+          "line": 187,
           "exported": true,
           "signature": "export const AddResultsPayloadSchema = zObject({ results: z.array(AddResultForTestPayloadSchema), })"
         },
         {
           "name": "AddResultsPayload",
           "kind": "type",
-          "line": 183,
+          "line": 191,
           "exported": true,
           "signature": "export type AddResultsPayload = z.infer<typeof AddResultsPayloadSchema>"
         },
         {
           "name": "UpdateResultsEntryPayloadSchema",
           "kind": "const",
-          "line": 190,
+          "line": 199,
           "exported": true,
-          "signature": "export const UpdateResultsEntryPayloadSchema = zObject({ result_id: z.number().int().positive(), status_id: z.number().optional(), comment: z.string().optional(), elapsed: z.string().optional(), versi…"
+          "signature": "export const UpdateResultsEntryPayloadSchema = zObject({ result_id: z.number().int().positive(), ...resultEditFields, }) .refine((entry) => Object.entries(entry).some(([key, value]) => key !== 'result…"
         },
         {
           "name": "UpdateResultsEntryPayload",
           "kind": "type",
-          "line": 200,
+          "line": 211,
           "exported": true,
           "signature": "export type UpdateResultsEntryPayload = z.infer<typeof UpdateResultsEntryPayloadSchema>"
         },
         {
           "name": "UpdateResultsPayloadSchema",
           "kind": "const",
-          "line": 205,
+          "line": 216,
           "exported": true,
           "signature": "export const UpdateResultsPayloadSchema = zObject({ results: z.array(UpdateResultsEntryPayloadSchema).min(1), })"
         },
         {
           "name": "UpdateResultsPayload",
           "kind": "type",
-          "line": 209,
+          "line": 220,
           "exported": true,
           "signature": "export type UpdateResultsPayload = z.infer<typeof UpdateResultsPayloadSchema>"
         }
@@ -13749,7 +14106,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "kind": "const",
           "line": 131,
           "exported": true,
-          "signature": "export const RerunRunPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().nullable().optional(), status_ids: z.array(z.number().int().positive()).optional(), copy_assignees:…"
+          "signature": "export const RerunRunPayloadSchema = zObject({ name: z.string().optional(), milestone_id: z.number().int().positive().nullable().optional(), status_ids: z.array(z.number().int().positive()).optional()…"
         },
         {
           "name": "RerunRunPayload",
@@ -14395,163 +14752,170 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
           "signature": "export type CompactView = { readonly view: 'compact' }"
         },
         {
+          "name": "FullRows",
+          "kind": "type",
+          "line": 441,
+          "exported": true,
+          "signature": "export type FullRows = { readonly view?: 'full'; readonly fields?: never }"
+        },
+        {
           "name": "GetCasesOptions",
           "kind": "interface",
-          "line": 439,
+          "line": 447,
           "exported": true,
-          "signature": "export interface GetCasesOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions { suiteId?: number; sectionId?: number; typeId?: number | readonly number[]; priorityId?: numbe…"
+          "signature": "export interface GetCasesOptions extends CursorPaginationOptions { suiteId?: number; sectionId?: number; typeId?: number | readonly number[]; priorityId?: number | readonly number[]; templateId?: numb…"
         },
         {
           "name": "GetRunsOptions",
           "kind": "interface",
-          "line": 495,
+          "line": 503,
           "exported": true,
-          "signature": "export interface GetRunsOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; include…"
+          "signature": "export interface GetRunsOptions extends CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; includePlanRuns?: boolean; isCompleted?: boolea…"
         },
         {
           "name": "ResultFieldConfig",
           "kind": "type",
-          "line": 534,
+          "line": 542,
           "exported": true,
           "signature": "export type ResultFieldConfig = KnownResponse<typeof ResultFieldConfigSchema>"
         },
         {
           "name": "ResultField",
           "kind": "type",
-          "line": 536,
+          "line": 544,
           "exported": true,
           "signature": "export type ResultField = KnownResponse<typeof ResultFieldSchema>"
         },
         {
           "name": "CaseFieldConfig",
           "kind": "type",
-          "line": 541,
+          "line": 549,
           "exported": true,
           "signature": "export type CaseFieldConfig = KnownResponse<typeof CaseFieldConfigSchema>"
         },
         {
           "name": "CaseField",
           "kind": "type",
-          "line": 544,
+          "line": 552,
           "exported": true,
           "signature": "export type CaseField = KnownResponse<typeof CaseFieldSchema>"
         },
         {
           "name": "CaseType",
           "kind": "type",
-          "line": 547,
+          "line": 555,
           "exported": true,
           "signature": "export type CaseType = KnownResponse<typeof CaseTypeSchema>"
         },
         {
           "name": "Template",
           "kind": "type",
-          "line": 552,
+          "line": 560,
           "exported": true,
           "signature": "export type Template = KnownResponse<typeof TemplateSchema>"
         },
         {
           "name": "Configuration",
           "kind": "type",
-          "line": 557,
+          "line": 565,
           "exported": true,
           "signature": "export type Configuration = KnownResponse<typeof ConfigurationSchema>"
         },
         {
           "name": "ConfigurationGroup",
           "kind": "type",
-          "line": 560,
+          "line": 568,
           "exported": true,
           "signature": "export type ConfigurationGroup = KnownResponse<typeof ConfigurationGroupSchema>"
         },
         {
           "name": "CacheEntry",
           "kind": "interface",
-          "line": 567,
+          "line": 575,
           "exported": true,
           "signature": "export interface CacheEntry<T> { data: T; expiry: number; }"
         },
         {
           "name": "RateLimiterConfig",
           "kind": "interface",
-          "line": 572,
+          "line": 580,
           "exported": true,
           "signature": "export interface RateLimiterConfig { maxRequests: number; windowMs: number; }"
         },
         {
           "name": "GetPlansOptions",
           "kind": "interface",
-          "line": 584,
+          "line": 592,
           "exported": true,
-          "signature": "export interface GetPlansOptions extends ListViewOptions, CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; isCompleted?: boolean; milest…"
+          "signature": "export interface GetPlansOptions extends CursorPaginationOptions { createdAfter?: number; createdBefore?: number; createdBy?: number | readonly number[]; isCompleted?: boolean; milestoneId?: number | …"
         },
         {
           "name": "GetTestsOptions",
           "kind": "interface",
-          "line": 621,
+          "line": 629,
           "exported": true,
           "signature": "export interface GetTestsOptions extends CursorPaginationOptions { statusId?: number | readonly number[]; labelId?: number | readonly number[]; limit?: number; offset?: number; status_id?: number | re…"
         },
         {
           "name": "GetResultsOptions",
           "kind": "interface",
-          "line": 637,
+          "line": 645,
           "exported": true,
-          "signature": "export interface GetResultsOptions extends FieldSelectionOptions, CursorPaginationOptions { statusId?: number | readonly number[]; defectsFilter?: string; assignedtoId?: number | readonly number[]; cr…"
+          "signature": "export interface GetResultsOptions extends CursorPaginationOptions { statusId?: number | readonly number[]; defectsFilter?: string; assignedtoId?: number | readonly number[]; createdBy?: number | read…"
         },
         {
           "name": "GetResultsForRunOptions",
           "kind": "interface",
-          "line": 669,
+          "line": 677,
           "exported": true,
-          "signature": "export interface GetResultsForRunOptions extends GetResultsOptions, ListViewOptions { createdAfter?: number; createdBefore?: number; created_after?: number; created_before?: number; created_by?: numbe…"
+          "signature": "export interface GetResultsForRunOptions extends GetResultsOptions { createdAfter?: number; createdBefore?: number; created_after?: number; created_before?: number; created_by?: number | readonly numb…"
         },
         {
           "name": "GetMilestonesOptions",
           "kind": "interface",
-          "line": 685,
+          "line": 693,
           "exported": true,
-          "signature": "export interface GetMilestonesOptions extends ListViewOptions, CursorPaginationOptions { isCompleted?: boolean; isStarted?: boolean; updatedAfter?: number; updatedBy?: number; limit?: number; offset?:…"
+          "signature": "export interface GetMilestonesOptions extends CursorPaginationOptions { isCompleted?: boolean; isStarted?: boolean; updatedAfter?: number; updatedBy?: number; limit?: number; offset?: number; is_compl…"
         },
         {
           "name": "Role",
           "kind": "type",
-          "line": 707,
+          "line": 715,
           "exported": true,
           "signature": "export type Role = KnownResponse<typeof RoleSchema>"
         },
         {
           "name": "Attachment",
           "kind": "type",
-          "line": 735,
+          "line": 743,
           "exported": true,
           "signature": "export type Attachment = KnownResponse<typeof AttachmentSchema>"
         },
         {
           "name": "TestWithData",
           "kind": "type",
-          "line": 738,
+          "line": 746,
           "exported": true,
           "signature": "export type TestWithData = Test & { results: Result[]; attachments: Attachment[]; }"
         },
         {
           "name": "Report",
           "kind": "type",
-          "line": 773,
+          "line": 781,
           "exported": true,
           "signature": "export type Report = KnownResponse<typeof ReportSchema>"
         },
         {
           "name": "CrossProjectReport",
           "kind": "type",
-          "line": 776,
+          "line": 784,
           "exported": true,
           "signature": "export type CrossProjectReport = KnownResponse<typeof CrossProjectReportSchema>"
         },
         {
           "name": "ReportResult",
           "kind": "type",
-          "line": 787,
+          "line": 795,
           "exported": true,
           "signature": "export type ReportResult = KnownResponse<typeof ReportResultSchema>"
         }
@@ -14841,56 +15205,63 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
         {
           "name": "ENTRY_ID_RE",
           "kind": "const",
-          "line": 12,
+          "line": 17,
           "exported": true,
           "signature": "export const ENTRY_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
         },
         {
           "name": "validateTimeout",
           "kind": "function",
-          "line": 25,
+          "line": 30,
           "exported": true,
           "signature": "export function validateTimeout(ms: number): void"
         },
         {
           "name": "validateId",
           "kind": "function",
-          "line": 35,
+          "line": 40,
           "exported": true,
           "signature": "export function validateId(id: number, name: string): void"
         },
         {
           "name": "validateIdList",
           "kind": "function",
-          "line": 45,
+          "line": 50,
           "exported": true,
           "signature": "export function validateIdList(ids: readonly number[], name: string): void"
         },
         {
           "name": "validateTimestamp",
           "kind": "function",
-          "line": 59,
+          "line": 65,
           "exported": true,
-          "signature": "export function validateTimestamp(value: number | null | undefined, name: string): void"
+          "signature": "export function validateTimestamp( value: number | null | undefined, name: string, range?: { readonly min: number; readonly max: number }, ): void"
+        },
+        {
+          "name": "UPDATED_AFTER_RANGE",
+          "kind": "const",
+          "line": 82,
+          "exported": true,
+          "signature": "export const UPDATED_AFTER_RANGE = { min: MIN_UPDATED_AFTER_SECONDS, max: MAX_UPDATED_AFTER_SECONDS } as const"
         },
         {
           "name": "validateEntryId",
           "kind": "function",
-          "line": 76,
+          "line": 91,
           "exported": true,
           "signature": "export function validateEntryId(entryId: string): void"
         },
         {
           "name": "validateAttachmentId",
           "kind": "function",
-          "line": 94,
+          "line": 109,
           "exported": true,
           "signature": "export function validateAttachmentId(id: number | string): void"
         },
         {
           "name": "validatePaginationParams",
           "kind": "function",
-          "line": 111,
+          "line": 126,
           "exported": true,
           "signature": "export function validatePaginationParams(limit?: number, offset?: number): void"
         }

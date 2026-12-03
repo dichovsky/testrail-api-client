@@ -130,7 +130,7 @@ export type UpdateRunPayload = z.infer<typeof UpdateRunPayloadSchema>;
 // creates the run without a milestone.
 export const RerunRunPayloadSchema = zObject({
     name: z.string().optional(),
-    milestone_id: z.number().nullable().optional(),
+    milestone_id: z.number().int().positive().nullable().optional(),
     status_ids: z.array(z.number().int().positive()).optional(),
     copy_assignees: z.boolean().optional(),
     copy_ai_priority: z.boolean().optional(),

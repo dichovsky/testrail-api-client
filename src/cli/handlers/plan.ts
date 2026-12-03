@@ -7,6 +7,7 @@ import {
     parseOptionalIdList,
     parseOptionalSingleRef,
     parseListView,
+    parseOptionalTimestamp,
 } from '../filters.js';
 
 export async function handlePlanGet(ctx: HandlerContext): Promise<void> {
@@ -22,7 +23,7 @@ export async function handlePlanList(ctx: HandlerContext): Promise<void> {
     const isCompleted = parseOptionalBoolean(ctx.args.isCompleted, '--is-completed');
     const milestoneId = parseOptionalIdList(ctx.args.milestoneId, '--milestone-id');
     const refs = parseOptionalSingleRef(ctx.args.refs);
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     const filters = {
         ...(createdAfter !== undefined && { createdAfter }),
         ...(createdBefore !== undefined && { createdBefore }),

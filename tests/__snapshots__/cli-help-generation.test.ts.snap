@@ -161,7 +161,7 @@ Write actions (body via --data | --data-file | stdin):
   result              edit <result_id> --data '{"comment":"Updated comment"}'
       Partially update an existing result (TestRail 10.4+)
   result              update-bulk <run_id> --data '{"results":[{"result_id":101,"status_id":1}]}'
-      Partially update many results of one run in one call; one invalid entry rejects the batch (TestRail 10.8+)
+      Partially update many results of one run in one call (TestRail 10.8+); after a failure, check the results before you retry
   plan                add <project_id> --data '{"name":"...","entries":[{"suite_id":1}]}'
       Create a new test plan in a project (optionally with nested entries)
   plan                update <plan_id> --data '{"name":"..."}'
@@ -386,7 +386,7 @@ Options:
   --created-by <ids>                [case, run, plan, and shared-step lists; case count; result list/list-for-test/list-for-case] Filter by comma-separated creator user IDs. result list-for-test and list-for-case require TestRail 10.8+.
   --updated-after <timestamp>       [case, run, plan, milestone, bdd, and shared-step lists; case and bdd count; result list/list-for-test/list-for-case] Return entities updated after this Unix timestamp. run and milestone lists require TestRail 10.9+; plan, bdd, and result lists follow the 10.8/10.9 release notes.
   --updated-before <timestamp>      [case and shared-step lists; case count] Return entities updated before this Unix timestamp.
-  --updated-by <ids>                [case, run, and milestone lists; case count] Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run and milestone lists require TestRail 10.8+.
+  --updated-by <ids>                [case, run, and milestone lists; case count] Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run list requires TestRail 10.8+; milestone list requires TestRail 10.9+.
   --label-id <ids>                  [case, bdd, and test list actions; case and bdd count] Filter by comma-separated label IDs.
   --assignedto-id <ids>             [case and run lists; case count; result list/list-for-test/list-for-case] Filter by comma-separated assignee user IDs. Requires TestRail 10.8+.
   --refs <refs>                     [case, bdd, run, plan, and shared-step list actions; case and bdd count] Filter by references. case and bdd lists accept comma-separated TestRail 10.7 refs; run, plan, and shared-step lists accept one reference.
@@ -434,8 +434,9 @@ Piped stdin is read until the producer closes it (on Linux and macOS,
 for at most 30 seconds).
 If stdin may stay open (some CI runners, docker run -i), pass --data or
 --data-file, or redirect </dev/null.
-'dataset update' alone may omit the body: no source, or empty piped stdin,
-sends an empty update.
+'dataset update', 'run rerun', and 'plan rerun' may omit the body: no
+source, or empty piped stdin, sends an empty object (an empty update, or a
+rerun with the TestRail defaults).
 The following write actions take NO body
 (explicit --data / --data-file is rejected): case delete, run close, run delete, plan close, plan delete, plan delete-entry, plan delete-run-from-entry, section delete, project delete, suite delete, milestone delete, shared-step delete, attachment delete, attachment delete-for-run, attachment delete-for-plan, variable delete, group delete, dataset delete, configuration-group delete, configuration delete, label delete — they accept only positional id(s) (one for most
 actions; plan delete-entry and attachment add-to-plan-entry take two:

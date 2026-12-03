@@ -208,9 +208,16 @@ export function validateCliPagination(
         };
     }
 
-    // The cursor flags reach this point only on cursor-capable endpoints: the
-    // invocation contract admits them through the `pagination-cursor` capability.
+    // The invocation contract checks pagination flags before its capability
+    // loop, so the cursor flags can reach this point on any paginated action.
     const cursorRequested = args.useCursor === true || args.cursor !== undefined;
+    if (cursorRequested && contract?.cursor !== true) {
+        const command = actionSpec === undefined ? 'this action' : `${actionSpec.resource} ${actionSpec.action}`;
+        return {
+            ok: false,
+            error: `${args.useCursor === true ? '--use-cursor' : '--cursor'} is not supported by ${command}.`,
+        };
+    }
     if (cursorRequested && mode === 'items') {
         return { ok: false, error: '--use-cursor and --cursor are only valid together with --page or --all.' };
     }
@@ -241,7 +248,7 @@ export function validateCliPagination(
     try {
         return { ok: true, parsed: parseCliPagination(args) };
     } catch (error) {
-        // Every throw in this block originates in parseCanonicalInteger().
+        // Every throw in this block originates in parseCanonicalInteger() or parseCursorFlag().
         return { ok: false, error: (error as Error).message };
     }
 }

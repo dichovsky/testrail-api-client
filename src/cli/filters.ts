@@ -6,6 +6,22 @@ export function parseOptionalId(raw: string | undefined, name: string): number |
     return raw === undefined ? undefined : parseId(raw, name);
 }
 
+/**
+ * Parse an optional Unix-timestamp filter in seconds: a canonical non-negative
+ * integer, so a watermark at the epoch is valid. The SDK applies the range
+ * that each endpoint documents.
+ */
+export function parseOptionalTimestamp(raw: string | undefined, name: string): number | undefined {
+    if (raw === undefined) return undefined;
+    const value = /^(?:0|[1-9]\d*)$/.test(raw) ? Number(raw) : Number.NaN;
+    if (!Number.isSafeInteger(value)) {
+        throw new IdParseError(
+            `${name} must be a non-negative integer Unix timestamp (got: ${raw === '' ? '(empty)' : raw})`,
+        );
+    }
+    return value;
+}
+
 /** Parse an optional comma-separated positive-integer list. */
 export function parseOptionalIdList(raw: string | undefined, name: string): number[] | undefined {
     return parseIdList(raw, name);

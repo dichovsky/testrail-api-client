@@ -1,6 +1,15 @@
 import { TestRailClientCore } from '../client-core.js';
 import { serializeIdFilter } from '../utils.js';
-import type { Run, GetRunsOptions, SoftDeleteOptions, FieldSelection, CompactView } from '../types.js';
+import type {
+    Run,
+    GetRunsOptions,
+    SoftDeleteOptions,
+    FieldSelection,
+    CompactView,
+    FullRows,
+    ListViewOptions,
+    FieldSelectionOptions,
+} from '../types.js';
 import type {
     AddCasesToRunPayload,
     AddRunPayload,
@@ -9,7 +18,7 @@ import type {
     SoftDeletePreview,
 } from '../schemas.js';
 import { RunCompactSchema, RunSchema, SoftDeletePreviewSchema, type RunCompact } from '../schemas.js';
-import { validateId, validateIdList, validateTimestamp } from '../validation.js';
+import { UPDATED_AFTER_RANGE, validateId, validateIdList, validateTimestamp } from '../validation.js';
 import { buildEndpoint } from '../url.js';
 import type { Page, PaginatedRequestOptions } from '../pagination.js';
 import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
@@ -18,8 +27,8 @@ export type GetAllRunsOptions = Omit<GetRunsOptions, 'limit' | 'offset'> & Pagin
 
 export const RUNS_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
-    GetRunsOptions,
-    GetAllRunsOptions,
+    GetRunsOptions & ListViewOptions & FieldSelectionOptions,
+    GetAllRunsOptions & ListViewOptions & FieldSelectionOptions,
     Run
 >({
     operations: ['get_runs'],
@@ -48,7 +57,7 @@ export const RUNS_PAGINATION = createPaginatedListExecutor<
         } = options ?? {};
         validateTimestamp(createdAfter, 'createdAfter');
         validateTimestamp(createdBefore, 'createdBefore');
-        validateTimestamp(updatedAfter, 'updatedAfter');
+        validateTimestamp(updatedAfter, 'updatedAfter', UPDATED_AFTER_RANGE);
         return {
             operation: 'get_runs',
             pathParameters: [projectId],
@@ -84,24 +93,51 @@ export class RunModule {
     /** @testrail GET get_runs/{project_id} */
     async getRuns(projectId: number, options: GetRunsOptions & FieldSelection): Promise<Partial<Run>[]>;
     async getRuns(projectId: number, options: GetRunsOptions & CompactView): Promise<RunCompact[]>;
+    async getRuns(projectId: number, options?: GetRunsOptions & FullRows): Promise<Run[]>;
+    async getRuns(
+        projectId: number,
+        options: GetRunsOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Partial<Run>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getRuns(projectId: number, options?: GetRunsOptions): Promise<Run[]>;
-    async getRuns(projectId: number, options?: GetRunsOptions): Promise<Run[] | RunCompact[] | Partial<Run>[]> {
+    async getRuns(
+        projectId: number,
+        options?: GetRunsOptions & ListViewOptions & FieldSelectionOptions,
+    ): Promise<Run[] | RunCompact[] | Partial<Run>[]> {
         return RUNS_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Get one response page. When TestRail sends pagination metadata, the method keeps it. */
     async getRunsPage(projectId: number, options: GetRunsOptions & FieldSelection): Promise<Page<Partial<Run>>>;
     async getRunsPage(projectId: number, options: GetRunsOptions & CompactView): Promise<Page<RunCompact>>;
+    async getRunsPage(projectId: number, options?: GetRunsOptions & FullRows): Promise<Page<Run>>;
+    async getRunsPage(
+        projectId: number,
+        options: GetRunsOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Page<Partial<Run>>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getRunsPage(projectId: number, options?: GetRunsOptions): Promise<Page<Run>>;
-    async getRunsPage(projectId: number, options?: GetRunsOptions): Promise<Page<Run | RunCompact | Partial<Run>>> {
+    async getRunsPage(
+        projectId: number,
+        options?: GetRunsOptions & ListViewOptions & FieldSelectionOptions,
+    ): Promise<Page<Run | RunCompact | Partial<Run>>> {
         return RUNS_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Get all runs. The configured pagination safety limits apply. */
     async getAllRuns(projectId: number, options: GetAllRunsOptions & FieldSelection): Promise<Partial<Run>[]>;
     async getAllRuns(projectId: number, options: GetAllRunsOptions & CompactView): Promise<RunCompact[]>;
+    async getAllRuns(projectId: number, options?: GetAllRunsOptions & FullRows): Promise<Run[]>;
+    async getAllRuns(
+        projectId: number,
+        options: GetAllRunsOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Partial<Run>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllRuns(projectId: number, options?: GetAllRunsOptions): Promise<Run[]>;
-    async getAllRuns(projectId: number, options?: GetAllRunsOptions): Promise<Run[] | RunCompact[] | Partial<Run>[]> {
+    async getAllRuns(
+        projectId: number,
+        options?: GetAllRunsOptions & ListViewOptions & FieldSelectionOptions,
+    ): Promise<Run[] | RunCompact[] | Partial<Run>[]> {
         return RUNS_PAGINATION.all(this.client, { projectId }, options);
     }
 
@@ -137,6 +173,12 @@ export class RunModule {
      */
     async rerunRun(runId: number, payload: RerunRunPayload = {}): Promise<Run> {
         validateId(runId, 'runId');
+        const { milestone_id: milestoneId, status_ids: statusIds } = payload ?? {};
+        // `null` is the documented "no milestone" value.
+        if (milestoneId !== undefined && milestoneId !== null) validateId(milestoneId, 'milestoneId');
+        if (statusIds !== undefined && !(Array.isArray(statusIds) && statusIds.length === 0)) {
+            validateIdList(statusIds, 'statusIds');
+        }
         return this.client.request<Run>({
             method: 'POST',
             endpoint: `rerun_run/${runId}`,

@@ -382,7 +382,8 @@ outside this live check.
 This update adds the TestRail 10.8, 10.9, and 10.10 API changes to the client.
 The sources were the release notes through 10.10.3 and the Results, Runs, Plans, Cases, Attachments, BDDs, and Milestones reference articles.
 They also included the "Introduction to the TestRail API" article.
-TestRail 10.10.2 and 10.10.3 are hotfix releases. Their release notes contain no REST API changes.
+On TestRail Cloud, 10.10.2 and 10.10.3 are hotfix releases. Their release notes contain no REST API changes.
+On TestRail Server, the 10.10 API changes (500-row pages, cursor pagination, and compact responses) arrive with 10.10.2 (`10.10.2.1002`), as its Server release notes state.
 
 ### Added
 
@@ -412,7 +413,8 @@ TestRail 10.10.2 and 10.10.3 are hotfix releases. Their release notes contain no
 
 - `update_results`: the reference shows no path parameter, names the array `result` in its table, and documents a partial-success `{ updated, failed }` response.
   The checked 10.10.2 instance contradicts all three. It requires `run_id` in the path, rejects `result` and requires `results`, and returns the updated results as a list.
-  It also rejects the whole batch with HTTP 400 when one entry is invalid. The client follows the server: `updateResults(runId, payload)` returns `Result[]`.
+  It also rejected the whole batch with HTTP 400 for an unknown or foreign result ID and for an Untested status. The client follows the server: `updateResults(runId, payload)` returns `Result[]`.
+  The client does not promise atomicity: other errors or servers can apply part of a batch, so callers read the affected results before they retry.
   A successful response that is not a list causes an indeterminate-outcome `TestRailApiError`, as for `add_cases`.
 - Attachment deletes: on a closed run without `delete_attachments_from_closed`, the checked instance answers `delete_attachment` and `delete_attachments_for_run` with HTTP 200 and an `error` body, and deletes nothing.
   The reference does not document this response. The three delete methods throw `TestRailApiError` for it.

@@ -201,7 +201,7 @@ Do not pass values to boolean flags. Use `--strict-responses`, not `--strict-res
 | `--created-by <ids>` | case, run, plan, and shared-step lists; case count; result list/list-for-test/list-for-case | Filter by comma-separated creator user IDs. result list-for-test and list-for-case require TestRail 10.8+. |
 | `--updated-after <timestamp>` | case, run, plan, milestone, bdd, and shared-step lists; case and bdd count; result list/list-for-test/list-for-case | Return entities updated after this Unix timestamp. run and milestone lists require TestRail 10.9+; plan, bdd, and result lists follow the 10.8/10.9 release notes. |
 | `--updated-before <timestamp>` | case and shared-step lists; case count | Return entities updated before this Unix timestamp. |
-| `--updated-by <ids>` | case, run, and milestone lists; case count | Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run and milestone lists require TestRail 10.8+. |
+| `--updated-by <ids>` | case, run, and milestone lists; case count | Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run list requires TestRail 10.8+; milestone list requires TestRail 10.9+. |
 | `--label-id <ids>` | case, bdd, and test list actions; case and bdd count | Filter by comma-separated label IDs. |
 | `--assignedto-id <ids>` | case and run lists; case count; result list/list-for-test/list-for-case | Filter by comma-separated assignee user IDs. Requires TestRail 10.8+. |
 | `--refs <refs>` | case, bdd, run, plan, and shared-step list actions; case and bdd count | Filter by references. case and bdd lists accept comma-separated TestRail 10.7 refs; run, plan, and shared-step lists accept one reference. |

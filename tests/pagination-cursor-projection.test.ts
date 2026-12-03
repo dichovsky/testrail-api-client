@@ -1,13 +1,27 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { TestRailPaginationError, TestRailValidationError, type TestRailClient } from '../src/client.js';
-import { MAX_PAGINATION_CURSOR_LENGTH } from '../src/constants.js';
+import { MAX_CONTINUATION_LINK_LENGTH, MAX_PAGINATION_CURSOR_LENGTH } from '../src/constants.js';
 import {
     decodePage,
     parseCursorContinuation,
     parsePaginationContinuation,
     validatePaginationCursor,
 } from '../src/pagination.js';
-import type { Case, CaseCompact, RunCompact } from '../src/index.js';
+import type {
+    Case,
+    CaseCompact,
+    FieldSelectionOptions,
+    GetCasesOptions,
+    GetPlansOptions,
+    GetResultsForRunOptions,
+    GetRunsOptions,
+    ListViewOptions,
+    Plan,
+    PlanCompact,
+    Result,
+    Run,
+    RunCompact,
+} from '../src/index.js';
 import type { SchemaMismatch } from '../src/types.js';
 import { createClient, mockOk, MOCK_CASE, MOCK_RUN } from './helpers.js';
 
@@ -91,6 +105,15 @@ describe('cursor decoding and continuation', () => {
         );
     });
 
+    // `new URL` percent-encodes an inner space, so an echoed filter keeps working.
+    it('accepts an inner space in an echoed filter', () => {
+        expect(parsePaginationContinuation('/api/v2/get_cases/1&filter=login page&limit=250&offset=250')).toEqual({
+            offset: 250,
+            limit: 250,
+        });
+        expect(parseCursorContinuation(`/api/v2/get_runs/1&filter=a b&cursor=${CURSOR_B}`)).toBe(CURSOR_B);
+    });
+
     it('accepts a query-style cursor link', () => {
         expect(parseCursorContinuation(`https://other.invalid/x?cursor=${CURSOR_B}&limit=2`)).toBe(CURSOR_B);
     });
@@ -103,10 +126,25 @@ describe('cursor decoding and continuation', () => {
         ['an empty cursor', '/api/v2/get_runs/1&cursor='],
         ['an oversized cursor', `/api/v2/get_runs/1&cursor=${'a'.repeat(MAX_PAGINATION_CURSOR_LENGTH + 1)}`],
         ['an empty link', ''],
+        // `new URL` would silently drop the tab and trim the space.
+        ['a raw tab inside the cursor', '/api/v2/get_runs/1&cursor=a\tb'],
+        ['a trailing space after the cursor', `/api/v2/get_runs/1&cursor=${CURSOR_B} `],
+        ['an oversized link', `/api/v2/get_runs/1&cursor=${CURSOR_B}&f=${'a'.repeat(MAX_CONTINUATION_LINK_LENGTH)}`],
     ])('rejects a cursor link with %s', (_name, link) => {
         expect(() => parseCursorContinuation(link)).toThrow(
             expect.objectContaining({ reason: 'invalid_continuation' }) as Error,
         );
+    });
+
+    it('rejects a cursor page with a previous link, because cursor pages are forward-only', () => {
+        expect(() =>
+            decodePage(
+                'runs',
+                { ...cursorPage('runs', [], null), _links: { next: null, prev: '/x' } },
+                undefined,
+                'cursor',
+            ),
+        ).toThrow(expect.objectContaining({ reason: 'invalid_page' }) as Error);
     });
 
     it('rejects a cursor page whose next link has no cursor', () => {
@@ -150,7 +188,8 @@ describe('cursor pagination through the SDK', () => {
     it('sends a supplied cursor instead of use_cursor, and returns items in default mode', async () => {
         mockFetch.mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], null)));
         await expect(client.cases.getCases(1, { cursor: CURSOR_B, useCursor: true })).resolves.toEqual([MOCK_CASE]);
-        expect(sentEndpoint()).toBe(`get_cases/1&cursor=${CURSOR_B}`);
+        // A cursor read always sends a page size; see the next test.
+        expect(sentEndpoint()).toBe(`get_cases/1&limit=250&cursor=${CURSOR_B}`);
         expect(mismatches).toEqual([]);
     });
 
@@ -164,6 +203,14 @@ describe('cursor pagination through the SDK', () => {
             (c: TestRailClient) => c.runs.getAllRuns(1, { useCursor: true, startOffset: 0 }),
         ],
         ['a malformed aggregate cursor', (c: TestRailClient) => c.runs.getAllRuns(1, { cursor: '' })],
+        [
+            'a cursor with useCursor: false',
+            (c: TestRailClient) => c.runs.getRuns(1, { useCursor: false, cursor: CURSOR_A }),
+        ],
+        [
+            'an aggregate cursor with useCursor: false',
+            (c: TestRailClient) => c.runs.getAllRuns(1, { useCursor: false, cursor: CURSOR_A }),
+        ],
     ])('rejects %s before any request', async (_name, call) => {
         await expect(call(client)).rejects.toThrow(TestRailValidationError);
         expect(mockFetch).not.toHaveBeenCalled();
@@ -179,6 +226,14 @@ describe('cursor pagination through the SDK', () => {
         expect(sentEndpoint(0)).toBe('get_runs/1&is_completed=0&limit=1&use_cursor=1');
         expect(sentEndpoint(1)).toBe(`get_runs/1&is_completed=0&limit=1&cursor=${CURSOR_A}`);
         expect(sentEndpoint(2)).toBe(`get_runs/1&is_completed=0&limit=1&cursor=${CURSOR_B}`);
+    });
+
+    // A TestRail Server with API pagination disabled returns every row when
+    // the request has no limit, which a cursor page cannot hold.
+    it('sends the default page size on a cursor page read without a limit', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk(cursorPage('cases', [], null)));
+        await client.cases.getCasesPage(1, { useCursor: true });
+        expect(sentEndpoint()).toBe('get_cases/1&limit=250&use_cursor=1');
     });
 
     it('starts an aggregate from a supplied cursor', async () => {
@@ -238,6 +293,38 @@ describe('cursor pagination through the SDK', () => {
         await expect(client.cases.getAllCases(1, { useCursor: true })).resolves.toEqual([MOCK_CASE]);
     });
 
+    // A server that ignores the cursor answers with rows from the start.
+    it('rejects a bare array for a direct read that sent a cursor token', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk([MOCK_CASE])).mockResolvedValueOnce(mockOk([MOCK_CASE]));
+        await expect(client.cases.getCasesPage(1, { cursor: CURSOR_A })).rejects.toMatchObject({
+            reason: 'invalid_page',
+        });
+        await expect(client.cases.getCases(1, { cursor: CURSOR_A })).rejects.toMatchObject({ reason: 'invalid_page' });
+
+        // The first useCursor page can still fall back to a bare list.
+        mockFetch.mockResolvedValueOnce(mockOk([MOCK_CASE]));
+        await expect(client.cases.getCasesPage(1, { useCursor: true })).resolves.toMatchObject({
+            kind: 'legacy-array',
+        });
+    });
+
+    it('rejects a bare array for a request that sent a cursor token', async () => {
+        mockFetch.mockResolvedValueOnce(mockOk([MOCK_CASE]));
+        await expect(client.cases.getAllCases(1, { cursor: CURSOR_A })).rejects.toMatchObject({
+            reason: 'invalid_page',
+            pagesFetched: 1,
+        });
+
+        mockFetch.mockReset();
+        mockFetch
+            .mockResolvedValueOnce(mockOk(cursorPage('cases', [MOCK_CASE], `/x&cursor=${CURSOR_B}`)))
+            .mockResolvedValueOnce(mockOk([MOCK_CASE]));
+        await expect(client.cases.getAllCases(1, { useCursor: true })).rejects.toMatchObject({
+            reason: 'invalid_page',
+            pagesFetched: 2,
+        });
+    });
+
     it('does not send cursor controls to endpoints without documented cursor pagination', async () => {
         mockFetch.mockImplementation(() => Promise.resolve(mockOk({ ...offsetPage('labels', []) })));
         await client.labels.getLabels(1, { useCursor: true } as never);
@@ -288,6 +375,18 @@ describe('compact view and field selection', () => {
         expect(mismatches).toEqual([]);
     });
 
+    it('keeps the entity type of each returned field in a field selection', async () => {
+        mockFetch
+            .mockResolvedValueOnce(mockOk(offsetPage('cases', [{ id: 'wrong' }])))
+            .mockResolvedValueOnce(mockOk(offsetPage('cases', [{ id: 1 }])));
+        await client.cases.getCases(1, { fields: ['id'] });
+        expect(mismatches).toHaveLength(1);
+        // The mismatched response did not enter the cache.
+        await expect(client.cases.getCases(1, { fields: ['id'] })).resolves.toEqual([{ id: 1 }]);
+        expect(mockFetch).toHaveBeenCalledTimes(2);
+        expect(mismatches).toHaveLength(1);
+    });
+
     it('sends view=full with the full schema, and omits an empty field list', async () => {
         mockFetch.mockImplementation(() => Promise.resolve(mockOk(offsetPage('runs', [{ id: 1 }]))));
         await client.runs.getRuns(1, { view: 'full' });
@@ -331,6 +430,14 @@ describe('compact view and field selection', () => {
         ['a non-array field list', (c: TestRailClient) => c.runs.getRuns(1, { fields: 'id' as never })],
         ['a field name with a comma', (c: TestRailClient) => c.runs.getRuns(1, { fields: ['id,name'] })],
         ['an empty field name', (c: TestRailClient) => c.results.getResults(1, { fields: [''] })],
+        [
+            'a sparse field list',
+            (c: TestRailClient) => {
+                const fields: string[] = [];
+                fields[1] = 'id';
+                return c.runs.getRuns(1, { fields });
+            },
+        ],
     ])('rejects %s before any request', async (_name, call) => {
         await expect(call(client)).rejects.toThrow(TestRailValidationError);
         expect(mockFetch).not.toHaveBeenCalled();
@@ -349,6 +456,34 @@ describe('compact view and field selection', () => {
         expectTypeOf<Awaited<ReturnType<typeof filtered>>>().toEqualTypeOf<Case[]>();
         expectTypeOf<Awaited<ReturnType<typeof compactRuns>>>().toEqualTypeOf<RunCompact[]>();
         expectTypeOf<Awaited<ReturnType<typeof compactPage>>['items']>().toEqualTypeOf<RunCompact[]>();
+    });
+
+    // A variable type can hide a projection. Its rows must not type as full rows.
+    it('types the rows conservatively when the options come from a wide variable', () => {
+        const legacy: GetCasesOptions = { suiteId: 2 };
+        const selectable: GetCasesOptions & FieldSelectionOptions = { fields: ['id'] };
+        const viewable: GetPlansOptions & ListViewOptions = { view: 'compact' };
+        const fromLegacy = (c: TestRailClient) => c.cases.getCases(1, legacy);
+        const fromSelectable = (c: TestRailClient) => c.cases.getAllCases(1, selectable);
+        const fromViewable = (c: TestRailClient) => c.plans.getPlansPage(1, viewable);
+        // One-sided intersections must reach the conservative overload too.
+        const caseView: GetCasesOptions & ListViewOptions = { view: 'compact' };
+        const fromCaseFields = (c: TestRailClient) => c.cases.getCases(1, selectable);
+        const fromCaseView = (c: TestRailClient) => c.cases.getCasesPage(1, caseView);
+        const runFields: GetRunsOptions & FieldSelectionOptions = { fields: ['id'] };
+        const fromRunFields = (c: TestRailClient) => c.runs.getRuns(1, runFields);
+        const resultView: GetResultsForRunOptions & ListViewOptions = { view: 'compact' };
+        const fromResultView = (c: TestRailClient) => c.results.getResultsForRun(1, resultView);
+        expectTypeOf<Awaited<ReturnType<typeof fromCaseFields>>>().toEqualTypeOf<Partial<Case>[]>();
+        expectTypeOf<Awaited<ReturnType<typeof fromCaseView>>['items']>().toEqualTypeOf<Partial<Case>[]>();
+        expectTypeOf<Awaited<ReturnType<typeof fromRunFields>>>().toEqualTypeOf<Partial<Run>[]>();
+        expectTypeOf<Awaited<ReturnType<typeof fromResultView>>>().toEqualTypeOf<Partial<Result>[]>();
+        expectTypeOf<Awaited<ReturnType<typeof fromLegacy>>>().toEqualTypeOf<Case[]>();
+        expectTypeOf<Awaited<ReturnType<typeof fromSelectable>>>().toEqualTypeOf<Partial<Case>[]>();
+        expectTypeOf<Awaited<ReturnType<typeof fromViewable>>['items']>().toEqualTypeOf<(Plan | PlanCompact)[]>();
+        // The 10.1.0 signature stays last for Parameters<> and ReturnType<>.
+        expectTypeOf<Parameters<TestRailClient['cases']['getCases']>[1]>().toEqualTypeOf<GetCasesOptions | undefined>();
+        expectTypeOf<Awaited<ReturnType<TestRailClient['cases']['getCases']>>>().toEqualTypeOf<Case[]>();
     });
 });
 
@@ -373,6 +508,7 @@ describe('cursor page cache admission', () => {
         ],
         ['a negative offset', { ...cursorPage('cases', [MOCK_CASE], null), offset: -1 }],
         ['a null offset', { ...cursorPage('cases', [MOCK_CASE], null), offset: null }],
+        ['a previous link', { ...cursorPage('cases', [MOCK_CASE], null), _links: { next: null, prev: '/x' } }],
     ])('does not cache a cursor page with %s', async (_name, malformed) => {
         mockFetch
             .mockResolvedValueOnce(mockOk(malformed))

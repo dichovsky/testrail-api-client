@@ -362,7 +362,7 @@ export const CLI_OPTION_DOCUMENTATION: Readonly<Record<CliOptionName, CliOptionD
         value: '<ids>',
         scope: 'case, run, and milestone lists; case count',
         description:
-            'Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run and milestone lists require TestRail 10.8+.',
+            'Filter by updater user IDs. milestone list accepts one ID; other actions accept a comma-separated list. run list requires TestRail 10.8+; milestone list requires TestRail 10.9+.',
     },
     'label-id': {
         value: '<ids>',

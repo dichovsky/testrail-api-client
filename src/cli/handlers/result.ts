@@ -1,7 +1,13 @@
 import type { HandlerContext } from '../handler-context.js';
 import type { GetResultsForRunOptions, GetResultsOptions } from '../../types.js';
 import { parseId, parseIdList } from '../ids.js';
-import { parseOptionalId, parseOptionalIdList, parseListFields, parseListProjection } from '../filters.js';
+import {
+    parseOptionalId,
+    parseOptionalIdList,
+    parseListFields,
+    parseListProjection,
+    parseOptionalTimestamp,
+} from '../filters.js';
 import { getPageRequestOptions, getPaginatedRequestOptions, outputPaginated } from '../pagination.js';
 
 export async function handleResultList(ctx: HandlerContext): Promise<void> {
@@ -27,7 +33,7 @@ function buildSharedResultFilters(
 ): Pick<GetResultsOptions, 'assignedtoId' | 'createdBy' | 'updatedAfter'> {
     const assignedtoId = parseOptionalIdList(ctx.args.assignedtoId, '--assignedto-id');
     const createdBy = parseOptionalIdList(ctx.args.createdBy, '--created-by');
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     return {
         ...(assignedtoId !== undefined && { assignedtoId }),
         ...(createdBy !== undefined && { createdBy }),

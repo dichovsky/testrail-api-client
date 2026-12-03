@@ -223,6 +223,26 @@ describe('CLI pagination modes', () => {
         });
     });
 
+    it('rejects the cursor flags on a paginated endpoint without cursor support', () => {
+        const labels: ActionSpec = { ...specFor('GET get_labels/{project_id}'), resource: 'label', action: 'list' };
+        expect(validateCliPagination(labels, { page: true, useCursor: true })).toEqual({
+            ok: false,
+            error: '--use-cursor is not supported by label list.',
+        });
+        expect(validateCliPagination(labels, { useCursor: true })).toEqual({
+            ok: false,
+            error: '--use-cursor is not supported by label list.',
+        });
+        expect(validateCliPagination(labels, { page: true, cursor: 'AAAB9Gcq' })).toEqual({
+            ok: false,
+            error: '--cursor is not supported by label list.',
+        });
+        expect(validateCliPagination(undefined, { page: true, useCursor: true })).toEqual({
+            ok: false,
+            error: '--page is not supported by this action.',
+        });
+    });
+
     it('rejects a --cursor flag without a string value', () => {
         expect(() => parseCliPagination({ page: true, cursor: true })).toThrow('--cursor requires a value.');
     });

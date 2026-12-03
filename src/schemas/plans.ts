@@ -227,7 +227,7 @@ export type UpdatePlanPayload = z.infer<typeof UpdatePlanPayloadSchema>;
 // `milestone_id` only as an integer, with no `null` to remove the milestone.
 export const RerunPlanPayloadSchema = zObject({
     name: z.string().optional(),
-    milestone_id: z.number().optional(),
+    milestone_id: z.number().int().positive().optional(),
     status_ids: z.array(z.number().int().positive()).optional(),
     copy_assignees: z.boolean().optional(),
     copy_ai_priority: z.boolean().optional(),

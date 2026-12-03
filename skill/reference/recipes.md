@@ -2905,7 +2905,8 @@ const run = await client.runs.addCasesToRun(42, { case_ids: [201, 202, 203] });
 
 `result update-bulk` requires TestRail 10.8 or later. `result test-states` requires TestRail 10.9 or later.
 `result update-bulk` changes only the supplied fields of each result, like `result edit`.
-All results must belong to the run that you give. The batch is atomic: one invalid entry rejects all entries, and TestRail applies no update.
+All results must belong to the run that you give.
+On a checked 10.10.2 server, an unknown or foreign result ID rejected the whole batch. The TestRail reference documents partial success, so after a failed or uncertain batch, read the affected results before you retry.
 The command prints the updated results.
 `result test-states` returns only the latest result of each test in a run, not the full history.
 
@@ -3005,9 +3006,9 @@ testrail case list --project-id 1 --suite-id 3 --updated-after 1716249600 --view
 # Only the IDs, names, and update times of active runs
 testrail run list --project-id 1 --is-completed false --fields id,name,updated_on --all
 
-# Read one cursor page, then continue from its nextCursor
-NEXT=$(testrail run list --project-id 1 --page --use-cursor --limit 500 | jq -r '.nextCursor')
-testrail run list --project-id 1 --page --cursor "$NEXT" --limit 500
+# Read one cursor page, then continue from its nextCursor (null on the last page)
+NEXT=$(testrail run list --project-id 1 --page --use-cursor --limit 500 | jq -r '.nextCursor // empty')
+[ -n "$NEXT" ] && testrail run list --project-id 1 --page --cursor "$NEXT" --limit 500
 ```
 
 ```typescript

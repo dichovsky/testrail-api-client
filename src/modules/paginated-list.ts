@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { TestRailClientCore } from '../client-core.js';
 import {
+    assertCursorHonored,
     collectAllPages,
     decodeNestedPage,
     decodePage,
@@ -10,7 +11,7 @@ import {
     type PaginationRequest,
     type PaginationSafetyOptions,
 } from '../pagination.js';
-import { FIELD_NAME_PATTERN } from '../constants.js';
+import { DEFAULT_PAGE_SIZE, FIELD_NAME_PATTERN } from '../constants.js';
 import { buildEndpoint } from '../url.js';
 import { validatePaginationParams } from '../validation.js';
 import { TestRailValidationError } from '../errors.js';
@@ -49,8 +50,13 @@ interface DirectPaginationValues {
  */
 export type PaginatedProjection = 'full' | 'compact' | 'fields';
 
-/** A field-selected row has only the fields that the caller named. */
-const FIELD_SELECTED_ROW_SCHEMA = z.object({}).passthrough();
+/**
+ * A field-selected row has only the fields that the caller named. Every field
+ * of the entity schema becomes optional, but a returned field keeps its type.
+ */
+function fieldSelectedRowSchema(itemSchema: z.ZodType): z.ZodType {
+    return itemSchema instanceof z.ZodObject ? itemSchema.partial() : z.object({}).passthrough();
+}
 
 /** The `view` and `fields` query parameters of one list read, and the row shape that they select. */
 export interface PreparedProjection {
@@ -73,14 +79,16 @@ export function prepareProjection(
     if (view !== undefined && view !== 'compact' && view !== 'full') {
         throw new TestRailValidationError("view must be 'compact' or 'full'");
     }
+    // `Array.from` turns holes into `undefined`, which the check rejects;
+    // `every` alone skips them and would emit an empty name.
+    const names = Array.isArray(fields) ? Array.from(fields as readonly unknown[]) : undefined;
     if (
         fields !== undefined &&
-        (!Array.isArray(fields) ||
-            !(fields as readonly unknown[]).every((name) => typeof name === 'string' && FIELD_NAME_PATTERN.test(name)))
+        (names === undefined || !names.every((name) => typeof name === 'string' && FIELD_NAME_PATTERN.test(name)))
     ) {
         throw new TestRailValidationError('fields must be a list of field names (letters, digits, and underscores)');
     }
-    const fieldList = fields === undefined || fields.length === 0 ? undefined : (fields as readonly string[]).join(',');
+    const fieldList = names === undefined || names.length === 0 ? undefined : names.join(',');
     return {
         query: { ...(view !== undefined && { view }), ...(fieldList !== undefined && { fields: fieldList }) },
         projection: fieldList !== undefined ? 'fields' : view === 'compact' ? 'compact' : 'full',
@@ -227,7 +235,7 @@ export function createPaginatedListExecutor<
     const rowSchemas: Readonly<Record<PaginatedProjection, z.ZodType>> = {
         full: descriptor.itemSchema,
         compact: descriptor.compactItemSchema ?? descriptor.itemSchema,
-        fields: FIELD_SELECTED_ROW_SCHEMA,
+        fields: fieldSelectedRowSchema(descriptor.itemSchema),
     };
     const nested = descriptor.response === 'nested-envelope';
     // Build each schema once, on first use.
@@ -286,9 +294,11 @@ export function createPaginatedListExecutor<
         const offset = options?.offset;
         if (!cursorSupported) return { limit, offset };
         const start = resolveCursorStart(options?.useCursor, options?.cursor, offset, 'offset');
+        // A cursor read always sends a page size. A TestRail Server with API
+        // pagination disabled otherwise returns every row in one response.
         return start === undefined
             ? { limit, offset }
-            : { limit, offset, cursor: start ?? undefined, useCursor: start === null };
+            : { limit: limit ?? DEFAULT_PAGE_SIZE, offset, cursor: start ?? undefined, useCursor: start === null };
     };
 
     const request = async (
@@ -321,12 +331,17 @@ export function createPaginatedListExecutor<
         registrations,
         async items(client: TestRailClientCore, args: Args, options?: ReadOptions): Promise<Item[]> {
             const prepared = prepare(args, options);
-            return unwrap(await request(client, prepared, directControls(options)));
+            const controls = directControls(options);
+            const raw = await request(client, prepared, controls);
+            if (controls.cursor !== undefined) assertCursorHonored(decode(raw, 'cursor'), controls.cursor);
+            return unwrap(raw);
         },
         async page(client: TestRailClientCore, args: Args, options?: ReadOptions): Promise<Page<Item>> {
             const prepared = prepare(args, options);
             const controls = directControls(options);
-            return decode(await request(client, prepared, controls, { pageProjection: true }), modeOf(controls));
+            const page = decode(await request(client, prepared, controls, { pageProjection: true }), modeOf(controls));
+            assertCursorHonored(page, controls.cursor);
+            return page;
         },
         all(client: TestRailClientCore, args: Args, options?: AllOptions): Promise<Item[]> {
             const prepared = prepare(args, options);

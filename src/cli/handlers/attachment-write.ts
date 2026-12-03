@@ -75,8 +75,9 @@ export async function handleAttachmentDelete(ctx: HandlerContext): Promise<void>
 /**
  * The `deletedCount` output field of a bulk attachment delete. Advisory validation can
  * return any successful body, and the deletion has already happened, so a
- * malformed body omits the count instead of failing. The SDK throws for a
- * refusal body (`error`), so this function never receives one.
+ * body without a non-negative integer count omits the count instead of
+ * failing. The SDK throws for a refusal body (`error`), so this function never
+ * receives one.
  */
 function deletedCount(result: unknown): { deletedCount?: unknown } {
     const count =
@@ -84,7 +85,7 @@ function deletedCount(result: unknown): { deletedCount?: unknown } {
             ? (result as { deleted_count?: unknown }).deleted_count
             : undefined;
     // Omit the key, not only its value: table, csv, and yaml output list every own key.
-    return count === undefined ? {} : { deletedCount: count };
+    return typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 ? { deletedCount: count } : {};
 }
 
 /** Delete all attachments of a run, its tests, and its results (TestRail 10.9+). */

@@ -11,7 +11,16 @@ import type {
     UpdateResultsPayload,
 } from '../schemas.js';
 import { ResultCompactSchema, ResultSchema, type ResultCompact } from '../schemas.js';
-import type { GetResultsForRunOptions, GetResultsOptions, Result, FieldSelection, CompactView } from '../types.js';
+import type {
+    GetResultsForRunOptions,
+    GetResultsOptions,
+    Result,
+    FieldSelection,
+    CompactView,
+    FullRows,
+    ListViewOptions,
+    FieldSelectionOptions,
+} from '../types.js';
 import { serializeIdFilter } from '../utils.js';
 import { validateId, validateTimestamp } from '../validation.js';
 import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
@@ -52,8 +61,8 @@ type ResultPaginationArgs = ResultsPaginationArgs | ResultsForCasePaginationArgs
 
 export const RESULTS_PAGINATION = createPaginatedListExecutor<
     ResultPaginationArgs,
-    GetResultsForRunOptions,
-    GetAllResultsForRunOptions,
+    GetResultsForRunOptions & ListViewOptions & FieldSelectionOptions,
+    GetAllResultsForRunOptions & ListViewOptions & FieldSelectionOptions,
     Result
 >({
     operations: ['get_results', 'get_results_for_case', 'get_results_for_run'],
@@ -90,7 +99,8 @@ export const RESULTS_PAGINATION = createPaginatedListExecutor<
         const statusId = options?.statusId ?? options?.status_id;
         validateTimestamp(createdAfter, 'createdAfter');
         validateTimestamp(createdBefore, 'createdBefore');
-        validateTimestamp(options?.updatedAfter, 'updatedAfter');
+        const updatedAfter = options?.updatedAfter;
+        validateTimestamp(updatedAfter, 'updatedAfter');
         // TestRail documents the compact view only for `get_results_for_run`.
         const { query: projectionQuery, projection } = prepareProjection(options, {
             view: includeCreatedFilters,
@@ -107,7 +117,7 @@ export const RESULTS_PAGINATION = createPaginatedListExecutor<
                 status_id: serializeIdFilter(statusId, 'statusId'),
                 defects_filter: options?.defectsFilter ?? options?.defects_filter,
                 assignedto_id: serializeIdFilter(options?.assignedtoId, 'assignedtoId'),
-                updated_after: options?.updatedAfter,
+                updated_after: updatedAfter,
                 ...projectionQuery,
             },
             projection,
@@ -138,22 +148,46 @@ export class ResultModule {
 
     /** @testrail GET get_results/{test_id} */
     async getResults(testId: number, options: GetResultsOptions & FieldSelection): Promise<Partial<Result>[]>;
+    async getResults(testId: number, options?: GetResultsOptions & FullRows): Promise<Result[]>;
+    async getResults(testId: number, options: GetResultsOptions & FieldSelectionOptions): Promise<Partial<Result>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getResults(testId: number, options?: GetResultsOptions): Promise<Result[]>;
-    async getResults(testId: number, options?: GetResultsOptions): Promise<Result[] | Partial<Result>[]> {
+    async getResults(
+        testId: number,
+        options?: GetResultsOptions & FieldSelectionOptions,
+    ): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.items(this.client, { operation: 'get_results', testId }, options);
     }
 
     /** Fetch one normalized results-for-test page. */
     async getResultsPage(testId: number, options: GetResultsOptions & FieldSelection): Promise<Page<Partial<Result>>>;
+    async getResultsPage(testId: number, options?: GetResultsOptions & FullRows): Promise<Page<Result>>;
+    async getResultsPage(
+        testId: number,
+        options: GetResultsOptions & FieldSelectionOptions,
+    ): Promise<Page<Partial<Result>>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getResultsPage(testId: number, options?: GetResultsOptions): Promise<Page<Result>>;
-    async getResultsPage(testId: number, options?: GetResultsOptions): Promise<Page<Result | Partial<Result>>> {
+    async getResultsPage(
+        testId: number,
+        options?: GetResultsOptions & FieldSelectionOptions,
+    ): Promise<Page<Result | Partial<Result>>> {
         return RESULTS_PAGINATION.page(this.client, { operation: 'get_results', testId }, options);
     }
 
     /** Fetch all results-for-test pages. Explicit aggregate safety limits apply. */
     async getAllResults(testId: number, options: GetAllResultsOptions & FieldSelection): Promise<Partial<Result>[]>;
+    async getAllResults(testId: number, options?: GetAllResultsOptions & FullRows): Promise<Result[]>;
+    async getAllResults(
+        testId: number,
+        options: GetAllResultsOptions & FieldSelectionOptions,
+    ): Promise<Partial<Result>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllResults(testId: number, options?: GetAllResultsOptions): Promise<Result[]>;
-    async getAllResults(testId: number, options?: GetAllResultsOptions): Promise<Result[] | Partial<Result>[]> {
+    async getAllResults(
+        testId: number,
+        options?: GetAllResultsOptions & FieldSelectionOptions,
+    ): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.all(this.client, { operation: 'get_results', testId }, options);
     }
 
@@ -163,11 +197,18 @@ export class ResultModule {
         caseId: number,
         options: GetResultsOptions & FieldSelection,
     ): Promise<Partial<Result>[]>;
+    async getResultsForCase(runId: number, caseId: number, options?: GetResultsOptions & FullRows): Promise<Result[]>;
+    async getResultsForCase(
+        runId: number,
+        caseId: number,
+        options: GetResultsOptions & FieldSelectionOptions,
+    ): Promise<Partial<Result>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getResultsForCase(runId: number, caseId: number, options?: GetResultsOptions): Promise<Result[]>;
     async getResultsForCase(
         runId: number,
         caseId: number,
-        options?: GetResultsOptions,
+        options?: GetResultsOptions & FieldSelectionOptions,
     ): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.items(this.client, { operation: 'get_results_for_case', runId, caseId }, options);
     }
@@ -178,11 +219,22 @@ export class ResultModule {
         caseId: number,
         options: GetResultsOptions & FieldSelection,
     ): Promise<Page<Partial<Result>>>;
+    async getResultsForCasePage(
+        runId: number,
+        caseId: number,
+        options?: GetResultsOptions & FullRows,
+    ): Promise<Page<Result>>;
+    async getResultsForCasePage(
+        runId: number,
+        caseId: number,
+        options: GetResultsOptions & FieldSelectionOptions,
+    ): Promise<Page<Partial<Result>>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getResultsForCasePage(runId: number, caseId: number, options?: GetResultsOptions): Promise<Page<Result>>;
     async getResultsForCasePage(
         runId: number,
         caseId: number,
-        options?: GetResultsOptions,
+        options?: GetResultsOptions & FieldSelectionOptions,
     ): Promise<Page<Result | Partial<Result>>> {
         return RESULTS_PAGINATION.page(this.client, { operation: 'get_results_for_case', runId, caseId }, options);
     }
@@ -193,11 +245,22 @@ export class ResultModule {
         caseId: number,
         options: GetAllResultsOptions & FieldSelection,
     ): Promise<Partial<Result>[]>;
+    async getAllResultsForCase(
+        runId: number,
+        caseId: number,
+        options?: GetAllResultsOptions & FullRows,
+    ): Promise<Result[]>;
+    async getAllResultsForCase(
+        runId: number,
+        caseId: number,
+        options: GetAllResultsOptions & FieldSelectionOptions,
+    ): Promise<Partial<Result>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllResultsForCase(runId: number, caseId: number, options?: GetAllResultsOptions): Promise<Result[]>;
     async getAllResultsForCase(
         runId: number,
         caseId: number,
-        options?: GetAllResultsOptions,
+        options?: GetAllResultsOptions & FieldSelectionOptions,
     ): Promise<Result[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.all(this.client, { operation: 'get_results_for_case', runId, caseId }, options);
     }
@@ -208,10 +271,16 @@ export class ResultModule {
         options: GetResultsForRunOptions & FieldSelection,
     ): Promise<Partial<Result>[]>;
     async getResultsForRun(runId: number, options: GetResultsForRunOptions & CompactView): Promise<ResultCompact[]>;
+    async getResultsForRun(runId: number, options?: GetResultsForRunOptions & FullRows): Promise<Result[]>;
+    async getResultsForRun(
+        runId: number,
+        options: GetResultsForRunOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Partial<Result>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getResultsForRun(runId: number, options?: GetResultsForRunOptions): Promise<Result[]>;
     async getResultsForRun(
         runId: number,
-        options?: GetResultsForRunOptions,
+        options?: GetResultsForRunOptions & ListViewOptions & FieldSelectionOptions,
     ): Promise<Result[] | ResultCompact[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.items(this.client, { operation: 'get_results_for_run', runId }, options);
     }
@@ -225,10 +294,16 @@ export class ResultModule {
         runId: number,
         options: GetResultsForRunOptions & CompactView,
     ): Promise<Page<ResultCompact>>;
+    async getResultsForRunPage(runId: number, options?: GetResultsForRunOptions & FullRows): Promise<Page<Result>>;
+    async getResultsForRunPage(
+        runId: number,
+        options: GetResultsForRunOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Page<Partial<Result>>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getResultsForRunPage(runId: number, options?: GetResultsForRunOptions): Promise<Page<Result>>;
     async getResultsForRunPage(
         runId: number,
-        options?: GetResultsForRunOptions,
+        options?: GetResultsForRunOptions & ListViewOptions & FieldSelectionOptions,
     ): Promise<Page<Result | ResultCompact | Partial<Result>>> {
         return RESULTS_PAGINATION.page(this.client, { operation: 'get_results_for_run', runId }, options);
     }
@@ -242,10 +317,16 @@ export class ResultModule {
         runId: number,
         options: GetAllResultsForRunOptions & CompactView,
     ): Promise<ResultCompact[]>;
+    async getAllResultsForRun(runId: number, options?: GetAllResultsForRunOptions & FullRows): Promise<Result[]>;
+    async getAllResultsForRun(
+        runId: number,
+        options: GetAllResultsForRunOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Partial<Result>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllResultsForRun(runId: number, options?: GetAllResultsForRunOptions): Promise<Result[]>;
     async getAllResultsForRun(
         runId: number,
-        options?: GetAllResultsForRunOptions,
+        options?: GetAllResultsForRunOptions & ListViewOptions & FieldSelectionOptions,
     ): Promise<Result[] | ResultCompact[] | Partial<Result>[]> {
         return RESULTS_PAGINATION.all(this.client, { operation: 'get_results_for_run', runId }, options);
     }
@@ -333,10 +414,14 @@ export class ResultModule {
 
     /**
      * Update many existing results of one run in one request. Each entry
-     * changes only the supplied fields, like `editResult()`. The batch is
-     * atomic: TestRail rejects the whole request with HTTP 400 when any entry
-     * is invalid, for example a result of another run. Returns the updated
-     * results. Requires TestRail 10.8 or later.
+     * changes only the supplied fields, like `editResult()`. Returns the
+     * updated results. Requires TestRail 10.8 or later.
+     *
+     * The TestRail reference documents partial success. A checked 10.10.2
+     * server rejected the whole request with HTTP 400 for an unknown or
+     * foreign result ID or an Untested status. Other errors and other server
+     * versions can apply some entries, so read the affected results before
+     * you retry a failed or uncertain batch.
      *
      * The TestRail reference omits `run_id` and documents a partial-success
      * response. TestRail 10.10 requires `run_id` in the path and returns the

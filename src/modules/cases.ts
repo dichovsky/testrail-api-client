@@ -3,7 +3,17 @@ import { TestRailClientCore } from '../client-core.js';
 import { TestRailApiError, TestRailValidationError } from '../errors.js';
 import { validateId, validateIdList, validateTimestamp } from '../validation.js';
 import { buildEndpoint } from '../url.js';
-import type { Case, GetCasesOptions, HistoryEntry, SoftDeleteOptions, FieldSelection, CompactView } from '../types.js';
+import type {
+    Case,
+    GetCasesOptions,
+    HistoryEntry,
+    SoftDeleteOptions,
+    FieldSelection,
+    CompactView,
+    FullRows,
+    ListViewOptions,
+    FieldSelectionOptions,
+} from '../types.js';
 import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
 import type {
     AddCasePayload,
@@ -49,8 +59,8 @@ export type GetAllHistoryForCaseOptions = PaginatedRequestOptions & CursorPagina
 
 export const CASES_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
-    GetCasesOptions,
-    GetAllCasesOptions,
+    GetCasesOptions & ListViewOptions & FieldSelectionOptions,
+    GetAllCasesOptions & ListViewOptions & FieldSelectionOptions,
     Case
 >({
     operations: ['get_cases'],
@@ -169,18 +179,33 @@ export class CaseModule {
     /** @testrail GET get_cases/{project_id} */
     async getCases(projectId: number, options: GetCasesOptions & FieldSelection): Promise<Partial<Case>[]>;
     async getCases(projectId: number, options: GetCasesOptions & CompactView): Promise<CaseCompact[]>;
+    async getCases(projectId: number, options?: GetCasesOptions & FullRows): Promise<Case[]>;
+    async getCases(
+        projectId: number,
+        options: GetCasesOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Partial<Case>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getCases(projectId: number, options?: GetCasesOptions): Promise<Case[]>;
-    async getCases(projectId: number, options?: GetCasesOptions): Promise<Case[] | CaseCompact[] | Partial<Case>[]> {
+    async getCases(
+        projectId: number,
+        options?: GetCasesOptions & ListViewOptions & FieldSelectionOptions,
+    ): Promise<Case[] | CaseCompact[] | Partial<Case>[]> {
         return CASES_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Fetch one normalized cases page and keep the TestRail pagination metadata. */
     async getCasesPage(projectId: number, options: GetCasesOptions & FieldSelection): Promise<Page<Partial<Case>>>;
     async getCasesPage(projectId: number, options: GetCasesOptions & CompactView): Promise<Page<CaseCompact>>;
+    async getCasesPage(projectId: number, options?: GetCasesOptions & FullRows): Promise<Page<Case>>;
+    async getCasesPage(
+        projectId: number,
+        options: GetCasesOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Page<Partial<Case>>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getCasesPage(projectId: number, options?: GetCasesOptions): Promise<Page<Case>>;
     async getCasesPage(
         projectId: number,
-        options?: GetCasesOptions,
+        options?: GetCasesOptions & ListViewOptions & FieldSelectionOptions,
     ): Promise<Page<Case | CaseCompact | Partial<Case>>> {
         return CASES_PAGINATION.page(this.client, { projectId }, options);
     }
@@ -188,10 +213,16 @@ export class CaseModule {
     /** Fetch all cases pages. Explicit aggregate safety limits apply. */
     async getAllCases(projectId: number, options: GetAllCasesOptions & FieldSelection): Promise<Partial<Case>[]>;
     async getAllCases(projectId: number, options: GetAllCasesOptions & CompactView): Promise<CaseCompact[]>;
+    async getAllCases(projectId: number, options?: GetAllCasesOptions & FullRows): Promise<Case[]>;
+    async getAllCases(
+        projectId: number,
+        options: GetAllCasesOptions & (ListViewOptions | FieldSelectionOptions),
+    ): Promise<Partial<Case>[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllCases(projectId: number, options?: GetAllCasesOptions): Promise<Case[]>;
     async getAllCases(
         projectId: number,
-        options?: GetAllCasesOptions,
+        options?: GetAllCasesOptions & ListViewOptions & FieldSelectionOptions,
     ): Promise<Case[] | CaseCompact[] | Partial<Case>[]> {
         return CASES_PAGINATION.all(this.client, { projectId }, options);
     }

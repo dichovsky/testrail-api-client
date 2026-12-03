@@ -168,7 +168,7 @@ export const resultWriteActions = defineActions([
         resource: 'result',
         action: 'update-bulk',
         summary:
-            'Partially update many results of one run in one call; one invalid entry rejects the batch (TestRail 10.8+)',
+            'Partially update many results of one run in one call (TestRail 10.8+); after a failure, check the results before you retry',
         pathParams: [{ name: 'run_id', description: 'TestRail run ID' }],
         apiEndpoint: 'POST update_results/{run_id}',
         bodySchema: UpdateResultsPayloadSchema,

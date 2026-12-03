@@ -61,6 +61,13 @@ const paginatedEnvelopeOf = <T extends z.ZodTypeAny>(key: string, item: T, withO
                     message: 'A cursor pagination envelope must not contain an offset',
                 });
             }
+            if (value._links.prev !== null) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['_links', 'prev'],
+                    message: 'Pagination cursor envelope _links.prev must be null',
+                });
+            }
             const next = value._links.next;
             if (next !== null) {
                 try {

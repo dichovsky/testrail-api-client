@@ -1,5 +1,5 @@
 import type { HandlerContext } from '../handler-context.js';
-import { parseOptionalBoolean, parseOptionalId, parseListView } from '../filters.js';
+import { parseOptionalBoolean, parseOptionalId, parseListView, parseOptionalTimestamp } from '../filters.js';
 import { parseId } from '../ids.js';
 import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 
@@ -12,7 +12,7 @@ export async function handleMilestoneList(ctx: HandlerContext): Promise<void> {
     const pid = parseId(ctx.args.projectId, '--project-id');
     const isCompleted = parseOptionalBoolean(ctx.args.isCompleted, '--is-completed');
     const isStarted = parseOptionalBoolean(ctx.args.isStarted, '--is-started');
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     const updatedBy = parseOptionalId(ctx.args.updatedBy, '--updated-by');
     const filters = {
         ...(isCompleted !== undefined && { isCompleted }),

@@ -1,5 +1,5 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { ListViewOptions, Section, SoftDeleteOptions, CompactView } from '../types.js';
+import type { ListViewOptions, Section, SoftDeleteOptions, CompactView, FullRows } from '../types.js';
 import type { AddSectionPayload, MoveSectionPayload, SoftDeletePreview, UpdateSectionPayload } from '../schemas.js';
 import { SectionCompactSchema, SectionSchema, SoftDeletePreviewSchema, type SectionCompact } from '../schemas.js';
 import { validateId } from '../validation.js';
@@ -7,7 +7,7 @@ import { buildEndpoint } from '../url.js';
 import type { CursorPaginationOptions, Page, PaginatedRequestOptions } from '../pagination.js';
 import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
-export interface GetSectionsOptions extends ListViewOptions, CursorPaginationOptions {
+export interface GetSectionsOptions extends CursorPaginationOptions {
     suiteId?: number;
     limit?: number;
     offset?: number;
@@ -17,8 +17,8 @@ export type GetAllSectionsOptions = Omit<GetSectionsOptions, 'limit' | 'offset'>
 
 export const SECTIONS_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
-    GetSectionsOptions,
-    GetAllSectionsOptions,
+    GetSectionsOptions & ListViewOptions,
+    GetAllSectionsOptions & ListViewOptions,
     Section
 >({
     operations: ['get_sections'],
@@ -57,22 +57,49 @@ export class SectionModule {
 
     /** @testrail GET get_sections/{project_id} */
     async getSections(projectId: number, options: GetSectionsOptions & CompactView): Promise<SectionCompact[]>;
+    async getSections(projectId: number, options?: GetSectionsOptions & FullRows): Promise<Section[]>;
+    async getSections(
+        projectId: number,
+        options: GetSectionsOptions & ListViewOptions,
+    ): Promise<(Section | SectionCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getSections(projectId: number, options?: GetSectionsOptions): Promise<Section[]>;
-    async getSections(projectId: number, options?: GetSectionsOptions): Promise<Section[] | SectionCompact[]> {
+    async getSections(
+        projectId: number,
+        options?: GetSectionsOptions & ListViewOptions,
+    ): Promise<Section[] | SectionCompact[]> {
         return SECTIONS_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Get one response page. When TestRail sends pagination metadata, the method keeps it. */
     async getSectionsPage(projectId: number, options: GetSectionsOptions & CompactView): Promise<Page<SectionCompact>>;
+    async getSectionsPage(projectId: number, options?: GetSectionsOptions & FullRows): Promise<Page<Section>>;
+    async getSectionsPage(
+        projectId: number,
+        options: GetSectionsOptions & ListViewOptions,
+    ): Promise<Page<Section | SectionCompact>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getSectionsPage(projectId: number, options?: GetSectionsOptions): Promise<Page<Section>>;
-    async getSectionsPage(projectId: number, options?: GetSectionsOptions): Promise<Page<Section | SectionCompact>> {
+    async getSectionsPage(
+        projectId: number,
+        options?: GetSectionsOptions & ListViewOptions,
+    ): Promise<Page<Section | SectionCompact>> {
         return SECTIONS_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Get all sections. The configured pagination safety limits apply. */
     async getAllSections(projectId: number, options: GetAllSectionsOptions & CompactView): Promise<SectionCompact[]>;
+    async getAllSections(projectId: number, options?: GetAllSectionsOptions & FullRows): Promise<Section[]>;
+    async getAllSections(
+        projectId: number,
+        options: GetAllSectionsOptions & ListViewOptions,
+    ): Promise<(Section | SectionCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllSections(projectId: number, options?: GetAllSectionsOptions): Promise<Section[]>;
-    async getAllSections(projectId: number, options?: GetAllSectionsOptions): Promise<Section[] | SectionCompact[]> {
+    async getAllSections(
+        projectId: number,
+        options?: GetAllSectionsOptions & ListViewOptions,
+    ): Promise<Section[] | SectionCompact[]> {
         return SECTIONS_PAGINATION.all(this.client, { projectId }, options);
     }
 

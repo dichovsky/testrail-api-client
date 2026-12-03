@@ -118,8 +118,8 @@ describe('buildHelpText', () => {
         // `process.stdin.isTTY` is what switched the pipe to non-blocking mode.
         expect(help).not.toContain('process.stdin.isTTY');
         expect(help).toContain('Stdin is auto-detected when input is piped\n(stdin is not a terminal)');
-        // `dataset update` is the one body-bearing write whose body is optional.
-        expect(help).toContain("'dataset update' alone may omit the body");
+        // Every body-bearing write whose handler sets `allowEmptyBody` is listed.
+        expect(help).toContain("'dataset update', 'run rerun', and 'plan rerun' may omit the body");
     });
 
     it('describes the two-gate destructive model (--yes + TESTRAIL_ALLOW_DESTRUCTIVE)', () => {

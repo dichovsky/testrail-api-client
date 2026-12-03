@@ -447,7 +447,7 @@ export function renderDocument(
         '',
         '**Sources of truth.** [`docs/testrail-endpoints.json`](testrail-endpoints.json) defines the endpoint inventory. `@testrail` JSDoc tags in `src/modules/*.ts` bind client methods to endpoints. The `apiEndpoint` field on each `ACTIONS` entry in `src/cli/metadata.ts` binds CLI commands to endpoints.',
         '',
-        '**Version target.** This inventory tracks TestRail 10.7.0. Read [`docs/TESTRAIL-10.7.0-COMPATIBILITY.md`](TESTRAIL-10.7.0-COMPATIBILITY.md) for source documentation, version additions, resolved schema mismatches, and upstream documentation notes.',
+        '**Version target.** This inventory tracks TestRail 10.10. Its base is TestRail 10.7.0, and the TestRail 10.8, 10.9, and 10.10 additions name their minimum version in the method documentation. Read [`docs/TESTRAIL-10.7.0-COMPATIBILITY.md`](TESTRAIL-10.7.0-COMPATIBILITY.md) for source documentation, version additions, resolved schema mismatches, and upstream documentation notes.',
         '',
         '**Drift gates.** The generator runs these checks:',
         '',

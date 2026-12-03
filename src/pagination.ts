@@ -5,9 +5,11 @@ import {
     DEFAULT_MAX_PAGES,
     DEFAULT_PAGE_SIZE,
     MAX_PAGINATION_BYTES,
+    MAX_CONTINUATION_LINK_LENGTH,
     MAX_PAGINATION_CURSOR_LENGTH,
     MAX_PAGINATION_LIMIT,
     MAX_TIMEOUT_MS,
+    PAGINATION_CURSOR_PATTERN,
 } from './constants.js';
 import { isBudgetExpiry } from './request-budget.js';
 import { TestRailPaginationError, TestRailValidationError } from './errors.js';
@@ -38,7 +40,8 @@ export type Page<T> =
           items: T[];
           limit: number;
           size: number;
-          _links: PageLinks;
+          /** TestRail cursor pages are forward-only: `prev` is always `null`. */
+          _links: { next: string | null; prev: null };
           nextCursor: string | null;
       }
     | {
@@ -163,16 +166,29 @@ function isPositiveInteger(value: unknown): value is number {
     return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
-function invalidPage(message: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }): never {
-    throw new TestRailPaginationError('invalid_page', message, stats.pagesFetched, stats.itemsFetched);
+/**
+ * Errors that the decoders in this module raised. The collector restates only
+ * these with its progress counters; an error from a caller's schema hook
+ * passes through unchanged.
+ */
+const decoderErrors = new WeakSet<TestRailPaginationError>();
+
+function decoderError(reason: 'invalid_page' | 'invalid_continuation', message: string, stats: CollectionStats): never {
+    const error = new TestRailPaginationError(reason, message, stats.pagesFetched, stats.itemsFetched);
+    decoderErrors.add(error);
+    throw error;
 }
 
-const CURSOR_TOKEN_PATTERN = /^[\x21-\x7e]+$/;
+function invalidPage(message: string, stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 }): never {
+    return decoderError('invalid_page', message, stats);
+}
 
 /** True for a non-empty, bounded cursor of visible ASCII characters. */
 function isCursorToken(value: unknown): value is string {
     return (
-        typeof value === 'string' && value.length <= MAX_PAGINATION_CURSOR_LENGTH && CURSOR_TOKEN_PATTERN.test(value)
+        typeof value === 'string' &&
+        value.length <= MAX_PAGINATION_CURSOR_LENGTH &&
+        PAGINATION_CURSOR_PATTERN.test(value)
     );
 }
 
@@ -236,12 +252,15 @@ function decodeEnvelope<T>(
     }
 
     if (cursorShape) {
+        if (prev !== null) {
+            return invalidPage('Pagination cursor envelope _links.prev must be null', stats);
+        }
         return {
             kind: 'cursor',
             items: (collection ?? []) as T[],
             limit: raw['limit'],
             size: raw['size'],
-            _links: { next, prev },
+            _links: { next, prev: null },
             nextCursor: next === null ? null : parseCursorContinuation(next, stats),
         };
     }
@@ -318,37 +337,22 @@ export function decodeNestedPage<T>(
 
 function parseCanonicalInteger(values: string[], name: string, allowZero: boolean, stats: CollectionStats): number {
     if (values.length !== 1) {
-        throw new TestRailPaginationError(
-            'invalid_continuation',
-            `Pagination continuation must contain exactly one ${name} parameter`,
-            stats.pagesFetched,
-            stats.itemsFetched,
-        );
+        return invalidContinuation(`Pagination continuation must contain exactly one ${name} parameter`, stats);
     }
     const [raw] = values;
     const canonicalPattern = allowZero ? /^(?:0|[1-9]\d*)$/ : /^[1-9]\d*$/;
     if (raw === undefined || !canonicalPattern.test(raw)) {
-        throw new TestRailPaginationError(
-            'invalid_continuation',
-            `Pagination continuation ${name} must be a decimal integer`,
-            stats.pagesFetched,
-            stats.itemsFetched,
-        );
+        return invalidContinuation(`Pagination continuation ${name} must be a decimal integer`, stats);
     }
     const parsed = Number(raw);
     if (!Number.isSafeInteger(parsed) || parsed < (allowZero ? 0 : 1)) {
-        throw new TestRailPaginationError(
-            'invalid_continuation',
-            `Pagination continuation ${name} is outside the supported range`,
-            stats.pagesFetched,
-            stats.itemsFetched,
-        );
+        return invalidContinuation(`Pagination continuation ${name} is outside the supported range`, stats);
     }
     return parsed;
 }
 
 function invalidContinuation(message: string, stats: CollectionStats): never {
-    throw new TestRailPaginationError('invalid_continuation', message, stats.pagesFetched, stats.itemsFetched);
+    return decoderError('invalid_continuation', message, stats);
 }
 
 /** Percent-decodes `text`, or returns `undefined` for a malformed encoding. */
@@ -370,6 +374,22 @@ function safeDecode(text: string): string | undefined {
 function continuationValues(next: string, stats: CollectionStats): (name: string) => string[] {
     if (next.length === 0) {
         return invalidContinuation('Pagination continuation link must not be empty', stats);
+    }
+    // Splitting allocates per segment, so bound the input first.
+    if (next.length > MAX_CONTINUATION_LINK_LENGTH) {
+        return invalidContinuation(
+            `Pagination continuation link must not exceed ${MAX_CONTINUATION_LINK_LENGTH} characters`,
+            stats,
+        );
+    }
+    // `new URL` silently removes tabs and newlines and trims outer control
+    // characters and spaces, which would change an opaque cursor instead of
+    // rejecting it. It percent-encodes an inner space, so that one is kept.
+    if (/[\t\n\r]/.test(next) || next.charAt(0) <= ' ' || next.charAt(next.length - 1) <= ' ') {
+        return invalidContinuation(
+            'Pagination continuation link must not contain tabs or newlines, or start or end with a control character or space',
+            stats,
+        );
     }
 
     let url: URL;
@@ -451,6 +471,24 @@ export function parseCursorContinuation(
     return cursor;
 }
 
+/**
+ * A server that ignores a supplied cursor answers with a bare list of rows
+ * from the start. The first `useCursor` page can still fall back to one.
+ * @throws {TestRailPaginationError} With reason `invalid_page` when `sentCursor` is set and `page` is a bare list
+ */
+export function assertCursorHonored<T>(
+    page: Page<T>,
+    sentCursor: string | undefined,
+    stats: CollectionStats = { pagesFetched: 0, itemsFetched: 0 },
+): void {
+    if (sentCursor !== undefined && page.kind === 'legacy-array') {
+        invalidPage(
+            'TestRail returned a list without cursor metadata for a cursor request; the server ignored the cursor',
+            stats,
+        );
+    }
+}
+
 function validatePositiveBound(value: number, name: string, maximum?: number): void {
     if (!isPositiveInteger(value) || (maximum !== undefined && value > maximum)) {
         const suffix = maximum === undefined ? '' : ` not exceeding ${maximum}`;
@@ -479,6 +517,9 @@ export function resolveCursorStart(
         throw new TestRailValidationError('useCursor must be a boolean');
     }
     if (cursor !== undefined) validatePaginationCursor(cursor);
+    if (useCursor === false && cursor !== undefined) {
+        throw new TestRailValidationError('cursor cannot be combined with useCursor: false');
+    }
     if (useCursor !== true && cursor === undefined) return undefined;
     if (offset !== undefined) {
         throw new TestRailValidationError(`${offsetName} cannot be combined with useCursor or cursor`);
@@ -591,7 +632,7 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
             // page decodes) carries zero counters. Restate it with real ones.
             if (
                 error instanceof TestRailPaginationError &&
-                (error.reason === 'invalid_page' || error.reason === 'invalid_continuation') &&
+                decoderErrors.has(error) &&
                 (error.pagesFetched !== beforeStats.pagesFetched || error.itemsFetched !== beforeStats.itemsFetched)
             ) {
                 const validationPrefix = 'TestRail Validation Error: ';
@@ -618,6 +659,7 @@ export async function collectAllPages<T>(options: CollectAllPagesOptions<T>): Pr
             });
         }
 
+        assertCursorHonored(page, nextCursor, stats);
         if (cursorMode && page.kind === 'envelope') {
             return invalidPage(
                 'TestRail returned an offset page for a cursor request; the endpoint or server does not support cursor pagination (TestRail 10.10+)',

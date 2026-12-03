@@ -90,7 +90,12 @@ function extractAllSchemaBlocks(source: string): { name: string; body: string }[
  * rather than a TestRail response. They are legitimately strict: they guard a
  * trust boundary, so `.optional()` and format validators are correct on them.
  */
-const NON_RESPONSE_SCHEMAS = new Set(['TestRailConfigSchema', 'PaginationRequestSchema', 'PaginationSchema']);
+const NON_RESPONSE_SCHEMAS = new Set([
+    'TestRailConfigSchema',
+    'PaginationRequestSchema',
+    'CursorPaginationRequestSchema',
+    'PaginationSchema',
+]);
 
 /** Every schema that models a TestRail **response** body. */
 function isResponseSchema(name: string): boolean {

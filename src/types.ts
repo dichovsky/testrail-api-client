@@ -433,10 +433,18 @@ export type FieldSelection = { readonly fields: readonly string[] };
 export type CompactView = { readonly view: 'compact' };
 
 /**
+ * Options without a projection: the overloads of the list methods return full
+ * rows. The `Get*Options` types do not include `view` or `fields`; add
+ * {@link ListViewOptions} or {@link FieldSelectionOptions} to a variable type
+ * that can select a projection, and the overloads return partial rows.
+ */
+export type FullRows = { readonly view?: 'full'; readonly fields?: never };
+
+/**
  * Filter options for `getCases()`.
  * All date filters accept Unix timestamps (seconds since epoch).
  */
-export interface GetCasesOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions {
+export interface GetCasesOptions extends CursorPaginationOptions {
     /** Return only cases belonging to this suite */
     suiteId?: number;
     /** Return only cases in this section */
@@ -492,7 +500,7 @@ export interface GetCasesOptions extends ListViewOptions, FieldSelectionOptions,
 // UpdateMilestonePayload now live in `./schemas.ts` as Zod schemas (source of
 // truth for runtime validation + inferred TS types).
 
-export interface GetRunsOptions extends ListViewOptions, FieldSelectionOptions, CursorPaginationOptions {
+export interface GetRunsOptions extends CursorPaginationOptions {
     /** Return only runs created after this Unix timestamp */
     createdAfter?: number;
     /** Return only runs created before this Unix timestamp */
@@ -581,7 +589,7 @@ export interface RateLimiterConfig {
  * Filter options for `getPlans()`.
  * All date filters accept Unix timestamps (seconds).
  */
-export interface GetPlansOptions extends ListViewOptions, CursorPaginationOptions {
+export interface GetPlansOptions extends CursorPaginationOptions {
     /** Only return plans created after this Unix timestamp */
     createdAfter?: number;
     /** Only return plans created before this Unix timestamp */
@@ -634,7 +642,7 @@ export interface GetTestsOptions extends CursorPaginationOptions {
 }
 
 /** Filter options shared by `getResults()` and `getResultsForCase()`. */
-export interface GetResultsOptions extends FieldSelectionOptions, CursorPaginationOptions {
+export interface GetResultsOptions extends CursorPaginationOptions {
     /** Only return results with these status IDs */
     statusId?: number | readonly number[];
     /** Only return results whose `defects` field contains this string. */
@@ -666,7 +674,7 @@ export interface GetResultsOptions extends FieldSelectionOptions, CursorPaginati
  * Filter options for `getResultsForRun()`.
  * Date filters accept Unix timestamps (seconds).
  */
-export interface GetResultsForRunOptions extends GetResultsOptions, ListViewOptions {
+export interface GetResultsForRunOptions extends GetResultsOptions {
     /** Only return results created after this Unix timestamp */
     createdAfter?: number;
     /** Only return results created before this Unix timestamp */
@@ -682,7 +690,7 @@ export interface GetResultsForRunOptions extends GetResultsOptions, ListViewOpti
 /**
  * Filter options for `getMilestones()`.
  */
-export interface GetMilestonesOptions extends ListViewOptions, CursorPaginationOptions {
+export interface GetMilestonesOptions extends CursorPaginationOptions {
     /** `true` to return only completed milestones, `false` for active */
     isCompleted?: boolean;
     /** `true` to return only started milestones, `false` for not started */

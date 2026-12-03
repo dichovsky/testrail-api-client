@@ -7,6 +7,7 @@ import {
     parseOptionalIdList,
     parseOptionalSingleRef,
     parseListProjection,
+    parseOptionalTimestamp,
 } from '../filters.js';
 
 export async function handleRunGet(ctx: HandlerContext): Promise<void> {
@@ -24,7 +25,7 @@ export async function handleRunList(ctx: HandlerContext): Promise<void> {
     const refs = parseOptionalSingleRef(ctx.args.refs);
     const suiteId = parseOptionalIdList(ctx.args.suiteId, '--suite-id');
     const assignedtoId = parseOptionalIdList(ctx.args.assignedtoId, '--assignedto-id');
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     const updatedBy = parseOptionalIdList(ctx.args.updatedBy, '--updated-by');
     const filters = {
         ...(createdAfter !== undefined && { createdAfter }),

@@ -9,7 +9,11 @@ import {
 } from '../src/constants.js';
 import { validateTestRailConfig } from '../src/config-validation.js';
 import { TestRailValidationError } from '../src/errors.js';
-import { PaginationRequestSchema as PublicPaginationRequestSchema, TestRailClient } from '../src/index.js';
+import {
+    CursorPaginationRequestSchema,
+    PaginationRequestSchema as PublicPaginationRequestSchema,
+    TestRailClient,
+} from '../src/index.js';
 import { PaginationRequestSchema, PaginationSchema, TestRailConfigSchema } from '../src/schemas/common.js';
 import type { TestRailConfig } from '../src/types.js';
 
@@ -353,5 +357,28 @@ describe('PaginationRequestSchema', () => {
         expect(PaginationRequestSchema.safeParse({ limit: MAX_PAGINATION_LIMIT + 1 }).success).toBe(false);
         expect(PaginationRequestSchema.safeParse({ offset: -1 }).success).toBe(false);
         expect(PaginationRequestSchema.safeParse({ offset: 1.5 }).success).toBe(false);
+    });
+
+    it('validates the cursor control types, and stays a plain object schema', () => {
+        for (const bad of [{ cursor: 123 }, { cursor: '' }, { cursor: 'a b' }, { useCursor: 'yes' }]) {
+            expect(PaginationRequestSchema.safeParse(bad).success).toBe(false);
+        }
+        // Refinements would make these throw in Zod 4.
+        expect(() => PaginationRequestSchema.pick({ limit: true })).not.toThrow();
+        expect(() => PaginationRequestSchema.partial()).not.toThrow();
+    });
+
+    it('applies the cursor rules of the client methods in CursorPaginationRequestSchema', () => {
+        expect(CursorPaginationRequestSchema.safeParse({ useCursor: true, limit: 500 }).success).toBe(true);
+        expect(CursorPaginationRequestSchema.safeParse({ cursor: 'AAAB9Gcq' }).success).toBe(true);
+        expect(CursorPaginationRequestSchema.safeParse({ useCursor: false, offset: 0 }).success).toBe(true);
+        for (const bad of [
+            { useCursor: true, offset: 0 },
+            { cursor: 'AAAB9Gcq', offset: 5 },
+            { cursor: 123 },
+            { useCursor: false, cursor: 'AAAB9Gcq' },
+        ]) {
+            expect(CursorPaginationRequestSchema.safeParse(bad).success).toBe(false);
+        }
     });
 });

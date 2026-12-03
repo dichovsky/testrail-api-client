@@ -3,7 +3,7 @@ import type { GetBddsCountOptions } from '../../modules/bdd.js';
 import { parseId } from '../ids.js';
 import { outputDownload } from '../download.js';
 import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
-import { parseOptionalId, parseOptionalIdList, parseOptionalRefs } from '../filters.js';
+import { parseOptionalId, parseOptionalIdList, parseOptionalRefs, parseOptionalTimestamp } from '../filters.js';
 import { setupUpload, uploadPayload } from '../upload.js';
 
 /** Parse the `get_bdds` filters that `bdd list` and `bdd count` share. */
@@ -12,7 +12,7 @@ function parseBddFilters(ctx: HandlerContext): GetBddsCountOptions {
     const sectionId = parseOptionalId(ctx.args.sectionId, '--section-id');
     const labelId = parseOptionalIdList(ctx.args.labelId, '--label-id');
     const refs = parseOptionalRefs(ctx.args.refs);
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     return {
         ...(suiteId !== undefined && { suiteId }),
         ...(sectionId !== undefined && { sectionId }),

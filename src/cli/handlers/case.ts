@@ -1,7 +1,13 @@
 import type { HandlerContext } from '../handler-context.js';
 import type { GetCasesCountOptions } from '../../modules/cases.js';
 import { IdParseError, parseId, parseIdList } from '../ids.js';
-import { parseOptionalId, parseOptionalIdList, parseOptionalRefs, parseListProjection } from '../filters.js';
+import {
+    parseOptionalId,
+    parseOptionalIdList,
+    parseOptionalRefs,
+    parseListProjection,
+    parseOptionalTimestamp,
+} from '../filters.js';
 import { getPaginatedRequestOptions, outputPaginated, getPageRequestOptions } from '../pagination.js';
 
 export async function handleCaseGet(ctx: HandlerContext): Promise<void> {
@@ -20,7 +26,7 @@ function parseCaseFilters(ctx: HandlerContext): GetCasesCountOptions {
     const createdAfter = parseOptionalId(ctx.args.createdAfter, '--created-after');
     const createdBefore = parseOptionalId(ctx.args.createdBefore, '--created-before');
     const createdBy = parseOptionalIdList(ctx.args.createdBy, '--created-by');
-    const updatedAfter = parseOptionalId(ctx.args.updatedAfter, '--updated-after');
+    const updatedAfter = parseOptionalTimestamp(ctx.args.updatedAfter, '--updated-after');
     const updatedBefore = parseOptionalId(ctx.args.updatedBefore, '--updated-before');
     const updatedBy = parseOptionalIdList(ctx.args.updatedBy, '--updated-by');
     const labelId = parseOptionalIdList(ctx.args.labelId, '--label-id');

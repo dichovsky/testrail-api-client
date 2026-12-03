@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestRailApiError, TestRailValidationError, type TestRailClient } from '../src/client.js';
-import { MAX_REFUSAL_REASON_CHARS } from '../src/constants.js';
 import { handleZodError } from '../src/errors.js';
-import { CaseSchema, RunSchema } from '../src/schemas.js';
+import {
+    CaseSchema,
+    EditResultPayloadSchema,
+    RerunPlanPayloadSchema,
+    RerunRunPayloadSchema,
+    RunSchema,
+    UpdateResultsPayloadSchema,
+} from '../src/schemas.js';
 import { createClient, mockEmpty, mockOk, MOCK_CASE, MOCK_PLAN, MOCK_RESULT, MOCK_RUN } from './helpers.js';
 
 const mockFetch = vi.fn();
@@ -83,10 +89,10 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
                 .mockResolvedValueOnce(mockOk(envelope('milestones', [])));
             await client.plans.getPlans(1, { updatedAfter: 100 });
             await client.bdd.getBdds(1, { updatedAfter: 200 });
-            await client.milestones.getMilestones(1, { updatedAfter: 300, updatedBy: 9 });
+            await client.milestones.getMilestones(1, { updatedAfter: 1_700_000_000, updatedBy: 9 });
             expect(sentEndpoint(0)).toBe('get_plans/1&updated_after=100');
             expect(sentEndpoint(1)).toBe('get_bdds/1&updated_after=200');
-            expect(sentEndpoint(2)).toBe('get_milestones/1&updated_after=300&updated_by=9');
+            expect(sentEndpoint(2)).toBe('get_milestones/1&updated_after=1700000000&updated_by=9');
         });
 
         it('sends the shared 10.8 result filters on all three result routes', async () => {
@@ -155,6 +161,109 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             expect(error).toBeInstanceOf(TestRailApiError);
             expect((error as Error).message).toContain('write outcome is indeterminate');
         });
+
+        // The transport serializes the body after DNS and rate-limit awaits.
+        // A caller that reuses its batch after the call must not change what is sent.
+        it('sends the validated payload when the caller changes it after the call', async () => {
+            mockFetch.mockResolvedValueOnce(mockOk([MOCK_RESULT]));
+            const batch = { results: [{ result_id: 1, status_id: 1 }] };
+            const pending = client.results.updateResults(9, batch);
+            batch.results[0] = { result_id: 23, status_id: 5 };
+            await pending;
+            expect(sentRequest().body).toEqual({ results: [{ result_id: 1, status_id: 1 }] });
+        });
+
+        it('rejects a body that cannot be serialized as JSON before any request', async () => {
+            const payload = { results: [{ result_id: 1, comment: 1n }] };
+            await expect(client.results.updateResults(9, payload as never)).rejects.toThrow(
+                'Request body must be JSON-serializable',
+            );
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('write payload preflight', () => {
+        const bulk = (entry: Record<string, unknown>) => UpdateResultsPayloadSchema.safeParse({ results: [entry] });
+
+        it('applies the single-result edit rules to each bulk entry', () => {
+            expect(bulk({ result_id: 1, status_id: 5 }).success).toBe(true);
+            expect(bulk({ result_id: 1, custom_flag: true }).success).toBe(true);
+            expect(bulk({ result_id: 1, custom_step_results: [{ status_id: 1 }] }).success).toBe(true);
+            for (const bad of [
+                { result_id: 1 },
+                { result_id: 1, custom_step_results: 'invalid' },
+                { result_id: 1, status_id: 1.5 },
+                { result_id: 1, status_id: -2 },
+                { result_id: 1, assignedto_id: 0.5 },
+                // TestRail rejects the whole batch for an Untested status.
+                { result_id: 1, status_id: 3 },
+            ]) {
+                expect(bulk(bad).success).toBe(false);
+            }
+        });
+
+        it('rejects fractional IDs in a single-result edit', () => {
+            expect(EditResultPayloadSchema.safeParse({ status_id: 1.5 }).success).toBe(false);
+            expect(EditResultPayloadSchema.safeParse({ assignedto_id: -1 }).success).toBe(false);
+            expect(EditResultPayloadSchema.safeParse({ status_id: 7 }).success).toBe(true);
+        });
+
+        it('rejects fractional rerun IDs and keeps the null run milestone', () => {
+            expect(RerunRunPayloadSchema.safeParse({ milestone_id: null }).success).toBe(true);
+            expect(RerunRunPayloadSchema.safeParse({ milestone_id: 1.5 }).success).toBe(false);
+            expect(RerunPlanPayloadSchema.safeParse({ milestone_id: 1.5 }).success).toBe(false);
+            expect(RerunPlanPayloadSchema.safeParse({ milestone_id: null }).success).toBe(false);
+        });
+
+        it.each([
+            ['rerunRun milestone', (c: TestRailClient) => c.runs.rerunRun(1, { milestone_id: 1.5 })],
+            ['rerunRun status', (c: TestRailClient) => c.runs.rerunRun(1, { status_ids: [5, 0] })],
+            ['rerunRun non-list status', (c: TestRailClient) => c.runs.rerunRun(1, { status_ids: 5 as never })],
+            ['rerunPlan milestone', (c: TestRailClient) => c.plans.rerunPlan(1, { milestone_id: -1 })],
+            ['rerunPlan null milestone', (c: TestRailClient) => c.plans.rerunPlan(1, { milestone_id: null as never })],
+            ['rerunPlan status', (c: TestRailClient) => c.plans.rerunPlan(1, { status_ids: [2.5] })],
+        ])('rejects an invalid %s ID before any request', async (_name, call) => {
+            await expect(call(client)).rejects.toThrow(TestRailValidationError);
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+
+        it('sends a rerun with a null run milestone and an empty status list', async () => {
+            mockFetch.mockResolvedValueOnce(mockOk(MOCK_RUN));
+            await client.runs.rerunRun(1, { milestone_id: null, status_ids: [] });
+            expect(sentRequest().body).toEqual({ milestone_id: null, status_ids: [] });
+        });
+    });
+
+    describe('updated_after range on runs and milestones', () => {
+        it.each([500_000_000, 2_000_000_000])('accepts the boundary %s', async (updatedAfter) => {
+            mockFetch.mockImplementation(() => Promise.resolve(mockOk([])));
+            await client.runs.getRuns(1, { updatedAfter });
+            await client.milestones.getMilestones(1, { updatedAfter });
+            expect(sentEndpoint(0)).toBe(`get_runs/1&updated_after=${updatedAfter}`);
+            expect(sentEndpoint(1)).toBe(`get_milestones/1&updated_after=${updatedAfter}`);
+        });
+
+        it.each([499_999_999, 2_000_000_001, Date.now()])('rejects %s before any request', async (updatedAfter) => {
+            await expect(client.runs.getRuns(1, { updatedAfter })).rejects.toThrow(TestRailValidationError);
+            await expect(client.milestones.getAllMilestones(1, { updatedAfter })).rejects.toThrow(
+                TestRailValidationError,
+            );
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+
+        // A getter that changes between reads must not send an unvalidated value.
+        it('sends the milestone filters that passed validation', async () => {
+            mockFetch.mockResolvedValueOnce(mockOk([]));
+            let reads = 0;
+            const options = {
+                get updatedBy(): number {
+                    reads += 1;
+                    return reads === 1 ? 7 : -1;
+                },
+            };
+            await client.milestones.getMilestones(1, options);
+            expect(sentEndpoint()).toBe('get_milestones/1&updated_by=7');
+        });
     });
 
     describe('getTestStatesForRun', () => {
@@ -209,6 +318,15 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             mockFetch.mockResolvedValueOnce(mockOk(MOCK_RUN));
             await expect(client.runs.addCasesToRun(42, { case_ids: [201, 202] })).resolves.toEqual(MOCK_RUN);
             expect(sentEndpoint()).toBe('add_cases_to_run/42');
+            expect(sentRequest().body).toEqual({ case_ids: [201, 202] });
+        });
+
+        it('addCasesToRun sends the validated IDs when the caller changes them after the call', async () => {
+            mockFetch.mockResolvedValueOnce(mockOk(MOCK_RUN));
+            const caseIds = [201, 202];
+            const pending = client.runs.addCasesToRun(42, { case_ids: caseIds });
+            caseIds[0] = -1;
+            await pending;
             expect(sentRequest().body).toEqual({ case_ids: [201, 202] });
         });
 
@@ -297,7 +415,7 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             mockFetch.mockResolvedValueOnce(mockOk(refused));
             const error = await call(client).catch((e: unknown) => e);
             expect(error).toBeInstanceOf(TestRailApiError);
-            expect((error as TestRailApiError).message).toContain(`${operation} was refused: Attachment can`);
+            expect((error as TestRailApiError).message).toContain(`${operation} was refused by TestRail`);
             expect((error as TestRailApiError).response).toEqual(refused);
         });
 
@@ -327,20 +445,14 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
             expect((error as TestRailApiError).response).toEqual(detailed);
         });
 
-        it('caps the server reason in the message and keeps the full body in response', async () => {
-            const long = { error: 'x'.repeat(MAX_REFUSAL_REASON_CHARS + 50) };
-            mockFetch.mockResolvedValueOnce(mockOk(long));
+        // The CLI prints the message, and the server text can name instance data.
+        it('keeps the server reason out of the message and in response only', async () => {
+            const body = { error: 'Attachment 5 of user jane@example.test is locked' };
+            mockFetch.mockResolvedValueOnce(mockOk(body));
             const error = (await client.attachments.deleteAttachment(5).catch((e: unknown) => e)) as TestRailApiError;
-            expect(error.message).toContain(`was refused: ${'x'.repeat(MAX_REFUSAL_REASON_CHARS)}…`);
-            expect(error.message).not.toContain('x'.repeat(MAX_REFUSAL_REASON_CHARS + 1));
-            expect(error.response).toEqual(long);
-        });
-
-        it('keeps a reason of exactly the cap length without an ellipsis', async () => {
-            const exact = 'x'.repeat(MAX_REFUSAL_REASON_CHARS);
-            mockFetch.mockResolvedValueOnce(mockOk({ error: exact }));
-            const error = (await client.attachments.deleteAttachment(5).catch((e: unknown) => e)) as TestRailApiError;
-            expect(error.message.endsWith(`was refused: ${exact}`)).toBe(true);
+            expect(error.message).toContain('delete_attachment was refused by TestRail');
+            expect(error.message).not.toContain('jane');
+            expect(error.response).toEqual(body);
         });
 
         it('still reports a malformed bulk delete body to a strict hook', async () => {
@@ -350,8 +462,12 @@ describe('TestRail 10.8-10.10 SDK surface', () => {
                 },
             });
             try {
-                mockFetch.mockResolvedValueOnce(mockOk({ deleted: 'yes' }));
-                await expect(strict.attachments.deleteAttachmentsForRun(42)).rejects.toThrow(TestRailValidationError);
+                for (const body of [{ deleted: 'yes' }, { deleted_count: -1 }, { deleted_count: 1.5 }]) {
+                    mockFetch.mockResolvedValueOnce(mockOk(body));
+                    await expect(strict.attachments.deleteAttachmentsForRun(42)).rejects.toThrow(
+                        TestRailValidationError,
+                    );
+                }
             } finally {
                 strict.destroy();
             }

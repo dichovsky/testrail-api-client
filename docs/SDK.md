@@ -346,9 +346,10 @@ const ids = await client.runs.getRuns(1, { fields: ['id', 'name', 'updated_on'] 
 ```
 
 The return type follows the declared options: `CaseCompact[]` for `view: 'compact'`, and `Partial<Case>[]` for `fields`.
-Pass the options as an object literal to get the projected type. A variable of the wide `GetCasesOptions` type gives `Case[]`.
+The `Get*Options` types do not include `view` or `fields`, so a variable of type `GetCasesOptions` gives `Case[]`.
+A variable that can select a projection, such as `GetCasesOptions & FieldSelectionOptions` or `GetCasesOptions & ListViewOptions`, gives the conservative `Partial<Case>[]`.
 The client validates compact rows against the compact schemas, for example `CaseCompactSchema`.
-Field-selected rows are not compared with an entity schema, so a partial row causes no schema mismatch.
+It validates field-selected rows against the partial entity schema: a row can omit fields, but each returned field keeps its type.
 
 ### Counts
 

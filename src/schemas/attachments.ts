@@ -81,7 +81,7 @@ export const AttachmentSchema = zObject({
 
 // `delete_attachments_for_run` and `delete_attachments_for_plan` (TestRail 10.9+).
 export const DeleteAttachmentsResponseSchema = zObject({
-    deleted_count: z.number(),
+    deleted_count: z.number().int().nonnegative(),
 });
 
 export type DeleteAttachmentsResponse = KnownResponse<typeof DeleteAttachmentsResponseSchema>;

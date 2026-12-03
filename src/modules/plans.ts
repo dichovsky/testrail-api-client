@@ -1,5 +1,5 @@
 import { TestRailClientCore } from '../client-core.js';
-import type { Plan, PlanEntry, Run, GetPlansOptions, CompactView } from '../types.js';
+import type { Plan, PlanEntry, Run, GetPlansOptions, CompactView, FullRows, ListViewOptions } from '../types.js';
 import {
     PlanCompactSchema,
     type PlanCompact,
@@ -15,7 +15,7 @@ import {
     type RerunPlanPayload,
 } from '../schemas.js';
 import { serializeIdFilter } from '../utils.js';
-import { validateId, validateEntryId, validateTimestamp } from '../validation.js';
+import { validateId, validateEntryId, validateIdList, validateTimestamp } from '../validation.js';
 import type { Page, PaginatedRequestOptions } from '../pagination.js';
 import { createPaginatedListExecutor, prepareProjection } from './paginated-list.js';
 
@@ -23,8 +23,8 @@ export type GetAllPlansOptions = Omit<GetPlansOptions, 'limit' | 'offset'> & Pag
 
 export const PLANS_PAGINATION = createPaginatedListExecutor<
     { readonly projectId: number },
-    GetPlansOptions,
-    GetAllPlansOptions,
+    GetPlansOptions & ListViewOptions,
+    GetAllPlansOptions & ListViewOptions,
     Plan
 >({
     operations: ['get_plans'],
@@ -43,7 +43,8 @@ export const PLANS_PAGINATION = createPaginatedListExecutor<
         const milestoneId = options?.milestoneId ?? options?.milestone_id;
         validateTimestamp(createdAfter, 'createdAfter');
         validateTimestamp(createdBefore, 'createdBefore');
-        validateTimestamp(options?.updatedAfter, 'updatedAfter');
+        const updatedAfter = options?.updatedAfter;
+        validateTimestamp(updatedAfter, 'updatedAfter');
         const isCompleted =
             options?.isCompleted ?? (options?.is_completed !== undefined ? options.is_completed === 1 : undefined);
         return {
@@ -56,7 +57,7 @@ export const PLANS_PAGINATION = createPaginatedListExecutor<
                 is_completed: isCompleted !== undefined ? (isCompleted ? 1 : 0) : undefined,
                 milestone_id: serializeIdFilter(milestoneId, 'milestoneId'),
                 refs: options?.refs,
-                updated_after: options?.updatedAfter,
+                updated_after: updatedAfter,
                 ...projectionQuery,
             },
             projection,
@@ -75,22 +76,43 @@ export class PlanModule {
 
     /** @testrail GET get_plans/{project_id} */
     async getPlans(projectId: number, options: GetPlansOptions & CompactView): Promise<PlanCompact[]>;
+    async getPlans(projectId: number, options?: GetPlansOptions & FullRows): Promise<Plan[]>;
+    async getPlans(projectId: number, options: GetPlansOptions & ListViewOptions): Promise<(Plan | PlanCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getPlans(projectId: number, options?: GetPlansOptions): Promise<Plan[]>;
-    async getPlans(projectId: number, options?: GetPlansOptions): Promise<Plan[] | PlanCompact[]> {
+    async getPlans(projectId: number, options?: GetPlansOptions & ListViewOptions): Promise<Plan[] | PlanCompact[]> {
         return PLANS_PAGINATION.items(this.client, { projectId }, options);
     }
 
     /** Get one response page. When TestRail sends pagination metadata, the method keeps it. */
     async getPlansPage(projectId: number, options: GetPlansOptions & CompactView): Promise<Page<PlanCompact>>;
+    async getPlansPage(projectId: number, options?: GetPlansOptions & FullRows): Promise<Page<Plan>>;
+    async getPlansPage(
+        projectId: number,
+        options: GetPlansOptions & ListViewOptions,
+    ): Promise<Page<Plan | PlanCompact>>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getPlansPage(projectId: number, options?: GetPlansOptions): Promise<Page<Plan>>;
-    async getPlansPage(projectId: number, options?: GetPlansOptions): Promise<Page<Plan | PlanCompact>> {
+    async getPlansPage(
+        projectId: number,
+        options?: GetPlansOptions & ListViewOptions,
+    ): Promise<Page<Plan | PlanCompact>> {
         return PLANS_PAGINATION.page(this.client, { projectId }, options);
     }
 
     /** Get all plans. The configured pagination safety limits apply. */
     async getAllPlans(projectId: number, options: GetAllPlansOptions & CompactView): Promise<PlanCompact[]>;
+    async getAllPlans(projectId: number, options?: GetAllPlansOptions & FullRows): Promise<Plan[]>;
+    async getAllPlans(
+        projectId: number,
+        options: GetAllPlansOptions & ListViewOptions,
+    ): Promise<(Plan | PlanCompact)[]>;
+    // Keep the 10.1.0 signature last: TypeScript reads Parameters<> and ReturnType<> from the last overload.
     async getAllPlans(projectId: number, options?: GetAllPlansOptions): Promise<Plan[]>;
-    async getAllPlans(projectId: number, options?: GetAllPlansOptions): Promise<Plan[] | PlanCompact[]> {
+    async getAllPlans(
+        projectId: number,
+        options?: GetAllPlansOptions & ListViewOptions,
+    ): Promise<Plan[] | PlanCompact[]> {
         return PLANS_PAGINATION.all(this.client, { projectId }, options);
     }
 
@@ -124,6 +146,11 @@ export class PlanModule {
      */
     async rerunPlan(planId: number, payload: RerunPlanPayload = {}): Promise<Plan> {
         validateId(planId, 'planId');
+        const { milestone_id: milestoneId, status_ids: statusIds } = payload ?? {};
+        if (milestoneId !== undefined) validateId(milestoneId, 'milestoneId');
+        if (statusIds !== undefined && !(Array.isArray(statusIds) && statusIds.length === 0)) {
+            validateIdList(statusIds, 'statusIds');
+        }
         return this.client.request<Plan>({
             method: 'POST',
             endpoint: `rerun_plan/${planId}`,

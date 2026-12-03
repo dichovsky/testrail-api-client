@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
     MAX_NODE_TIMER_DELAY_MS,
+    MAX_PAGINATION_CURSOR_LENGTH,
     MAX_PAGINATION_LIMIT,
     MAX_RESPONSE_BYTES_LIMIT,
     MAX_RETRIES,
     MAX_TIMEOUT_MS,
+    PAGINATION_CURSOR_PATTERN,
     TESTRAIL_CONFIG_EMAIL_PATTERN,
 } from '../constants.js';
 import type { TestRailConfig } from '../types.js';
@@ -64,12 +66,30 @@ export type KnownResponse<TSchema extends z.ZodObject> = KnownObject<TSchema['sh
  * Caller-supplied controls for one TestRail list request.
  *
  * This schema is an input schema, not a response-envelope schema. It applies
- * the same rules as `validatePaginationParams`: TestRail 10.10 accepts a page
- * size in `[1, 500]` and a non-negative starting offset.
+ * the same per-field rules as the client methods: TestRail 10.10 accepts a
+ * page size in `[1, 500]`, a non-negative starting offset, a boolean
+ * `useCursor`, and a visible-ASCII `cursor`. It stays a plain object schema,
+ * so `.pick()`, `.omit()`, `.partial()`, and `.extend()` keep working. Use
+ * {@link CursorPaginationRequestSchema} to also check how the controls combine.
  */
 export const PaginationRequestSchema = zObject({
     limit: z.number().int().positive().max(MAX_PAGINATION_LIMIT).optional(),
     offset: z.number().int().nonnegative().optional(),
+    useCursor: z.boolean().optional(),
+    cursor: z.string().max(MAX_PAGINATION_CURSOR_LENGTH).regex(PAGINATION_CURSOR_PATTERN).optional(),
+});
+
+/**
+ * {@link PaginationRequestSchema} plus the cross-field rules of the client
+ * methods: the TestRail 10.10 cursor controls exclude an offset, and
+ * `useCursor: false` excludes a cursor.
+ */
+export const CursorPaginationRequestSchema = PaginationRequestSchema.refine(
+    (value) => value.offset === undefined || (value.useCursor !== true && value.cursor === undefined),
+    { message: 'offset cannot be combined with useCursor or cursor', path: ['offset'] },
+).refine((value) => value.useCursor !== false || value.cursor === undefined, {
+    message: 'cursor cannot be combined with useCursor: false',
+    path: ['cursor'],
 });
 
 /**
