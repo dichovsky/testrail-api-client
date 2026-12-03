@@ -182,7 +182,7 @@ export class ResultModule {
      */
     async editResult(resultId: number, payload: EditResultPayload): Promise<Result> {
         validateId(resultId, 'resultId');
-        if (!Object.values(payload).some((value) => value !== undefined)) {
+        if (!Object.values((payload as object | undefined) ?? {}).some((value) => value !== undefined)) {
             throw new TestRailValidationError('At least one result field is required');
         }
         return this.client.request<Result>({

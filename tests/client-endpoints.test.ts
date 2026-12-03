@@ -1667,6 +1667,24 @@ describe('TestRailClient', () => {
         });
     });
 
+    describe('Missing write payloads', () => {
+        // A JS caller can omit the payload. The method must reject it as invalid
+        // input before any request, not crash with a bare TypeError.
+        it.each([
+            ['cases.updateCases', (c: TestRailClient) => c.cases.updateCases(1, undefined as never)],
+            ['cases.deleteCases', (c: TestRailClient) => c.cases.deleteCases(1, 1, undefined as never)],
+            ['cases.copyCasesToSection', (c: TestRailClient) => c.cases.copyCasesToSection(1, undefined as never)],
+            ['cases.moveCasesToSection', (c: TestRailClient) => c.cases.moveCasesToSection(1, undefined as never)],
+            ['tests.updateTests', (c: TestRailClient) => c.tests.updateTests(undefined as never)],
+            ['labels.updateLabel', (c: TestRailClient) => c.labels.updateLabel(1, undefined as never)],
+            ['labels.deleteLabels', (c: TestRailClient) => c.labels.deleteLabels(undefined as never)],
+            ['results.editResult', (c: TestRailClient) => c.results.editResult(1, undefined as never)],
+        ])('%s rejects a missing payload before any request', async (_name, call) => {
+            await expect(call(client)).rejects.toThrow(TestRailValidationError);
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+    });
+
     describe('Plans', () => {
         it('should get plan by ID', async () => {
             const mockPlan: Plan = {

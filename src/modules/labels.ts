@@ -93,7 +93,7 @@ export class LabelModule {
     /** @testrail POST update_label/{label_id} */
     async updateLabel(labelId: number, payload: UpdateLabelPayload): Promise<Label> {
         validateId(labelId, 'labelId');
-        validateId(payload.project_id, 'projectId');
+        validateId((payload as { project_id?: number } | undefined)?.project_id as number, 'projectId');
         const response = await this.client.request<unknown>({
             method: 'POST',
             endpoint: `update_label/${labelId}`,
@@ -114,7 +114,7 @@ export class LabelModule {
 
     /** @testrail POST delete_labels */
     async deleteLabels(payload: DeleteLabelsPayload): Promise<void> {
-        validateIdList(payload.label_ids, 'labelIds');
+        validateIdList((payload as { label_ids?: number[] } | undefined)?.label_ids as number[], 'labelIds');
         await this.client.request<void>({
             method: 'POST',
             endpoint: 'delete_labels',

@@ -268,7 +268,7 @@ export class CaseModule {
      */
     async updateCases(suiteId: number, payload: UpdateCasesPayload): Promise<Case[]> {
         validateId(suiteId, 'suiteId');
-        validateIdList(payload.case_ids, 'caseIds');
+        validateIdList((payload as { case_ids?: number[] } | undefined)?.case_ids as number[], 'caseIds');
         // Wire shape (confirmed by live probe 2026-06-21): the success response wraps the
         // updated cases as `{ updated_cases: [...] }`, not a bare array. Routed through
         // `listOf`/`unwrapList` for the same reason as `addCases` above — on a bulk
@@ -328,7 +328,7 @@ export class CaseModule {
     ): Promise<void | SoftDeletePreview> {
         validateId(suiteId, 'suiteId');
         validateId(projectId, 'projectId');
-        validateIdList(payload.case_ids, 'caseIds');
+        validateIdList((payload as { case_ids?: number[] } | undefined)?.case_ids as number[], 'caseIds');
         const soft = options?.soft === true;
         const endpoint = buildEndpoint(`delete_cases/${suiteId}`, {
             project_id: projectId,
@@ -353,7 +353,7 @@ export class CaseModule {
      */
     async copyCasesToSection(sectionId: number, payload: CopyCasesToSectionPayload): Promise<void> {
         validateId(sectionId, 'sectionId');
-        validateIdList(payload.case_ids, 'caseIds');
+        validateIdList((payload as { case_ids?: number[] } | undefined)?.case_ids as number[], 'caseIds');
         await this.client.request<void>({
             method: 'POST',
             endpoint: `copy_cases_to_section/${sectionId}`,
@@ -370,7 +370,7 @@ export class CaseModule {
      */
     async moveCasesToSection(sectionId: number, payload: MoveCasesToSectionPayload): Promise<void> {
         validateId(sectionId, 'sectionId');
-        validateIdList(payload.case_ids, 'caseIds');
+        validateIdList((payload as { case_ids?: number[] } | undefined)?.case_ids as number[], 'caseIds');
         await this.client.request<void>({
             method: 'POST',
             endpoint: `move_cases_to_section/${sectionId}`,
