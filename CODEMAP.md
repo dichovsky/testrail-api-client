@@ -11,7 +11,7 @@ Schema: `codemap.v2`. This file contains no timestamps. The generator detects st
     "name": "@dichovsky/testrail-api-client",
     "version": "10.1.0"
   },
-  "sourceHash": "ad9319fcffb6439454535c353d80d221d73af9e7a5cd4f560945c4616fd5915a",
+  "sourceHash": "f075328ba3a0f4c1cd554e3654a337ab6e038bf2dfb4b8939463d0663f5c9a7c",
   "entrypoints": [
     "src/index.ts",
     "src/cli.ts"

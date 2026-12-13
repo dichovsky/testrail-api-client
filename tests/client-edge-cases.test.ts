@@ -700,7 +700,7 @@ describe('TestRailClient - Coverage Improvement', () => {
         it('should not start cleanup timer when cacheCleanupInterval is 0', () => {
             vi.useFakeTimers();
 
-            void new TestRailClient({
+            const client = new TestRailClient({
                 baseUrl: 'https://example.testrail.net',
                 email: 'test@example.com',
                 apiKey: 'test-key',
@@ -709,6 +709,7 @@ describe('TestRailClient - Coverage Improvement', () => {
 
             // Verify no interval is set
             expect(vi.getTimerCount()).toBe(0);
+            client.destroy();
 
             vi.useRealTimers();
         });

@@ -57,6 +57,7 @@ runCli({
         // producer that never closes the pipe ends in an error instead of a
         // hang that also defers SIGINT and SIGTERM indefinitely.
         read: (maxBytes) => {
+            // oxlint-disable-next-line typescript/no-meaningless-void-operator -- touches the lazy getter to switch fd 0 to non-blocking mode
             void process.stdin;
             return readBoundedStdin(maxBytes, STDIN_FD);
         },
