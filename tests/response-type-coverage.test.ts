@@ -73,17 +73,19 @@ describe('schema-derived public response types', () => {
         type InvalidGroupCustomField = Group['custom_owner'];
         // @ts-expect-error Misspelled prefixes must remain detectable on custom-field entities.
         type InvalidCaseTypo = Case['custmo_owner'];
-        void (null as unknown as [
-            InvalidPlanCustomField,
-            InvalidRunCustomField,
-            InvalidProjectCustomField,
-            InvalidSuiteCustomField,
-            InvalidSectionCustomField,
-            InvalidMilestoneCustomField,
-            InvalidUserCustomField,
-            InvalidGroupCustomField,
-        ]);
-        void (null as unknown as InvalidCaseTypo);
+        expectTypeOf<
+            [
+                InvalidPlanCustomField,
+                InvalidRunCustomField,
+                InvalidProjectCustomField,
+                InvalidSuiteCustomField,
+                InvalidSectionCustomField,
+                InvalidMilestoneCustomField,
+                InvalidUserCustomField,
+                InvalidGroupCustomField,
+            ]
+        >().not.toBeNever();
+        expectTypeOf<InvalidCaseTypo>().not.toBeNever();
     });
 
     it('recursively exposes only declared nested object fields', () => {
@@ -129,18 +131,20 @@ describe('schema-derived public response types', () => {
         // @ts-expect-error Recursive milestone children must remain closed.
         type InvalidChildMilestoneField = ChildMilestone['future_milestone_field'];
 
-        void (null as unknown as [
-            InvalidPlanEntryField,
-            InvalidPlanRunField,
-            InvalidProjectGroupField,
-            InvalidCaseLabelField,
-            InvalidTestLabelField,
-            InvalidCaseConfigField,
-            InvalidCaseConfigContextField,
-            InvalidResultConfigField,
-            InvalidResultConfigOptionsField,
-            InvalidChildMilestoneField,
-        ]);
+        expectTypeOf<
+            [
+                InvalidPlanEntryField,
+                InvalidPlanRunField,
+                InvalidProjectGroupField,
+                InvalidCaseLabelField,
+                InvalidTestLabelField,
+                InvalidCaseConfigField,
+                InvalidCaseConfigContextField,
+                InvalidResultConfigField,
+                InvalidResultConfigOptionsField,
+                InvalidChildMilestoneField,
+            ]
+        >().not.toBeNever();
     });
 
     it('preserves intentionally open record fields', () => {
@@ -156,7 +160,7 @@ describe('schema-derived public response types', () => {
 
         // @ts-expect-error Record keys stay open, but their structured values do not.
         type InvalidNestedRecordValue = NestedRecordRow['future_record_value_field'];
-        void (null as unknown as InvalidNestedRecordValue);
+        expectTypeOf<InvalidNestedRecordValue>().not.toBeNever();
     });
 
     it('exports the history-change schema and matching response type from the package root', () => {
